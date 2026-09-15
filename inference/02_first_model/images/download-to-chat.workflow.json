@@ -1,0 +1,208 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "从一个权重文件到第一次对话",
+    "locale": "zh-CN",
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "happy-path",
+        "label": "下载到对话主路径",
+        "focus": [
+          "hub",
+          "weights",
+          "load",
+          "prefill",
+          "decode",
+          "out"
+        ],
+        "note": "顺着主路径走：模型源 → 磁盘 → 内存 → prefill → decode → 终端。"
+      },
+      {
+        "id": "two-runtimes",
+        "label": "运行时的两种入口",
+        "focus": [
+          "weights",
+          "load",
+          "ollama_hub"
+        ],
+        "note": "同一份权重思路：MLX 读目录，ollama 从官方库拉 blobs 自管副本。"
+      }
+    ]
+  },
+  "lanes": [
+    {
+      "id": "fetch",
+      "label": "获取与存储"
+    },
+    {
+      "id": "runtime",
+      "label": "推理运行时"
+    },
+    {
+      "id": "out",
+      "label": "终端"
+    }
+  ],
+  "phases": [
+    {
+      "id": "fetch",
+      "label": "获取",
+      "fromCol": 0,
+      "toCol": 1
+    },
+    {
+      "id": "load",
+      "label": "加载",
+      "fromCol": 2,
+      "toCol": 2
+    },
+    {
+      "id": "generate",
+      "label": "生成",
+      "fromCol": 3,
+      "toCol": 5,
+      "variant": "emphasis"
+    }
+  ],
+  "groups": [],
+  "mainPath": [
+    "hub",
+    "weights",
+    "load",
+    "prefill",
+    "decode",
+    "out"
+  ],
+  "nodes": [
+    {
+      "id": "hub",
+      "lane": "fetch",
+      "col": 0,
+      "type": "external",
+      "label": "ModelScope / HF 镜像",
+      "sublabel": "权重 + tokenizer",
+      "width": 150
+    },
+    {
+      "id": "ollama_hub",
+      "lane": "fetch",
+      "col": 2,
+      "type": "external",
+      "label": "ollama 官方库",
+      "sublabel": "registry.ollama.ai",
+      "width": 140
+    },
+    {
+      "id": "weights",
+      "lane": "fetch",
+      "col": 1,
+      "type": "database",
+      "label": "~/models 权重目录",
+      "sublabel": "8GB bf16 / 2.4GB 4bit",
+      "width": 150,
+      "tag": "可断点续传"
+    },
+    {
+      "id": "load",
+      "lane": "runtime",
+      "col": 2,
+      "type": "backend",
+      "label": "mlx_lm.load",
+      "sublabel": "权重 → 内存数组",
+      "width": 132
+    },
+    {
+      "id": "prefill",
+      "lane": "runtime",
+      "col": 3,
+      "type": "backend",
+      "label": "Prefill",
+      "sublabel": "整段 prompt 并行前向",
+      "width": 148,
+      "tag": "决定 TTFT"
+    },
+    {
+      "id": "decode",
+      "lane": "runtime",
+      "col": 4,
+      "type": "messagebus",
+      "label": "Decode 循环",
+      "sublabel": "逐 token 采样",
+      "width": 132,
+      "tag": "决定 tokens/s"
+    },
+    {
+      "id": "out",
+      "lane": "out",
+      "col": 5,
+      "type": "frontend",
+      "label": "流式打印",
+      "sublabel": "边生成边显示",
+      "width": 132
+    }
+  ],
+  "edges": [
+    {
+      "id": "download",
+      "from": "hub",
+      "to": "weights",
+      "label": "下载 / 续传",
+      "variant": "emphasis"
+    },
+    {
+      "id": "ollama-pull",
+      "from": "ollama_hub",
+      "to": "out",
+      "label": "pull 后直接 run",
+      "variant": "dashed"
+    },
+    {
+      "id": "mmap",
+      "from": "weights",
+      "to": "load",
+      "label": "mmap 加载"
+    },
+    {
+      "id": "forward",
+      "from": "load",
+      "to": "prefill",
+      "variant": "emphasis"
+    },
+    {
+      "id": "kv-start",
+      "from": "prefill",
+      "to": "decode",
+      "label": "KV cache 起步"
+    },
+    {
+      "id": "tokens",
+      "from": "decode",
+      "to": "out",
+      "label": "token 流",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "一个模型 = 结构 + 权重",
+      "items": [
+        "config.json 描述结构：层数、头数、词表大小",
+        "*.safetensors 放权重：文件大小 ≈ 参数量 × 字节数",
+        "tokenizer.json 管分词：文本和 token id 的双向词典"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "为什么小杯能跑",
+      "items": [
+        "4bit 量化后 4B 模型只有约 2.4GB，统一内存轻松容纳",
+        "加载只是建立磁盘到内存的映射，不发生拷贝",
+        "真正决定延迟的是 prefill 和 decode 两段，实验 04 实测"
+      ]
+    }
+  ]
+}

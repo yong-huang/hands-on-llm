@@ -1,0 +1,169 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "一个 token 的 KV 账单",
+    "locale": "zh-CN",
+    "viewBox": [
+      1080,
+      560
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "kv-path",
+        "label": "KV 生成与驻留",
+        "focus": [
+          "ids",
+          "attn",
+          "kv",
+          "dec"
+        ],
+        "note": "每个位置在每层都留下一份 K/V，缓存随上下文线性增长。"
+      },
+      {
+        "id": "observe",
+        "label": "观测口径",
+        "focus": [
+          "kv",
+          "mem"
+        ],
+        "note": "cache 数组字节数是精确口径，活跃内存是系统真实占用。"
+      }
+    ]
+  },
+  "stages": [
+    {
+      "label": "输入"
+    },
+    {
+      "label": "层内计算"
+    },
+    {
+      "label": "KV 张量"
+    },
+    {
+      "label": "解码复用"
+    },
+    {
+      "label": "代价"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "ids",
+      "type": "frontend",
+      "label": "输入 token",
+      "sublabel": "每个位置都要 K/V",
+      "stage": 0,
+      "row": 0,
+      "tag": "×上下文长度"
+    },
+    {
+      "id": "attn",
+      "type": "backend",
+      "label": "注意力层 ×36",
+      "sublabel": "每层各存一份 K/V",
+      "stage": 1,
+      "row": 0,
+      "tag": "8 KV头 × 128 维"
+    },
+    {
+      "id": "kv",
+      "type": "database",
+      "label": "KV 缓存",
+      "sublabel": "144 KiB / token",
+      "stage": 2,
+      "row": 0,
+      "tag": "公式零误差"
+    },
+    {
+      "id": "mem",
+      "type": "database",
+      "label": "活跃内存",
+      "sublabel": "权重 + KV + 工作区",
+      "stage": 2,
+      "row": 2,
+      "tag": "系统口径"
+    },
+    {
+      "id": "dec",
+      "type": "backend",
+      "label": "Decode 读取",
+      "sublabel": "每步追加 1 token",
+      "stage": 3,
+      "row": 0,
+      "tag": "线性增长"
+    },
+    {
+      "id": "cost",
+      "type": "external",
+      "label": "长上下文代价",
+      "sublabel": "8K ≈ 1.1GB · TTFT 线性",
+      "stage": 4,
+      "row": 0,
+      "tag": "并发时按请求叠加"
+    }
+  ],
+  "flows": [
+    {
+      "id": "fwd",
+      "from": "ids",
+      "to": "attn",
+      "label": "前向",
+      "variant": "emphasis"
+    },
+    {
+      "id": "write",
+      "from": "attn",
+      "to": "kv",
+      "label": "写入 K/V",
+      "variant": "emphasis"
+    },
+    {
+      "id": "sample",
+      "from": "kv",
+      "to": "mem",
+      "label": "内存采样",
+      "variant": "dashed",
+      "labelAt": [
+        640,
+        276
+      ]
+    },
+    {
+      "id": "reuse",
+      "from": "kv",
+      "to": "dec",
+      "label": "读取+追加"
+    },
+    {
+      "id": "bill",
+      "from": "dec",
+      "to": "cost",
+      "label": "账单",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "公式怎么用",
+      "items": [
+        "每 token KV = 2(K+V) × 层数 × KV头数 × 头维 × 每参数字节数",
+        "本模型 = 2 × 36 × 8 × 128 × 2B = 144 KiB/token",
+        "10 个 8K 并发请求就是 11GB KV——按请求叠加才是服务端的真实账单"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "每个因子都是优化抓手",
+      "items": [
+        "GQA 砍 KV头数：32 Q头共享 8 组 KV，账单直接 1/4",
+        "KV 量化砍字节：fp16 → int8 再省一半",
+        "滑动窗口/前缀复用砍有效上下文长度"
+      ]
+    }
+  ]
+}

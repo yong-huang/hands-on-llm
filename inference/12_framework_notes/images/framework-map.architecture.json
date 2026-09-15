@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "推理框架版图：Mac 端与数据中心",
+    "locale": "zh-CN",
+    "viewBox": [980, 480],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      { "id": "mac-side", "label": "Mac 端三框架", "focus": ["ollama", "llamacpp", "mlxlm"], "note": "本系列全程实测的三个框架与定位。" },
+      { "id": "dc-side", "label": "数据中心双雄", "focus": ["vllm", "sglang"], "note": "上 GPU 之后要切换的世界：吞吐与调度导向。" }
+    ]
+  },
+  "components": [
+    { "id": "ollama", "type": "backend", "label": "ollama", "sublabel": "模型管家 · :11434", "pos": [90, 100], "size": [150, 62] },
+    { "id": "llamacpp", "type": "backend", "label": "llama.cpp", "sublabel": "GGUF · slots · cache", "pos": [400, 100], "size": [160, 62], "tag": "服务化首选" },
+    { "id": "mlxlm", "type": "backend", "label": "MLX-LM", "sublabel": "本机最快 · Python", "pos": [710, 100], "size": [160, 62], "tag": "开发首选" },
+    { "id": "vllm", "type": "cloud", "label": "vLLM", "sublabel": "PagedAttention · 批量", "pos": [400, 340], "size": [160, 62] },
+    { "id": "sglang", "type": "cloud", "label": "SGLang", "sublabel": "RadixAttention · 结构化", "pos": [710, 340], "size": [160, 62] }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "Mac 端（本系列实测）", "wraps": ["ollama", "llamacpp", "mlxlm"], "pad": 16 },
+    { "kind": "region", "label": "数据中心（CUDA）", "wraps": ["vllm", "sglang"], "pad": 16 }
+  ],
+  "connections": [
+    { "from": "ollama", "to": "llamacpp", "label": "底层复用", "variant": "emphasis" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "本机三框架怎么选",
+      "items": [
+        "日常助手：ollama 一键管模型、一键起服务",
+        "给 agent 用：llama-server，slots / prompt cache / 量化生态全都要",
+        "自己写代码：MLX-LM，本机 decode 最快、与实验脚本无缝"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "上 GPU 会怎么变",
+      "items": [
+        "世界切换到 vLLM/SGLang：显存边界、continuous batching、张量并行",
+        "Mac 上学的两段式模型、KV 公式、量化三角、cache 语义全部平移",
+        "llama.cpp 的经验最先失效的是并发参数：slot 换成了 continuous batching"
+      ]
+    }
+  ]
+}

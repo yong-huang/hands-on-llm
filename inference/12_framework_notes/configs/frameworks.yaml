@@ -1,0 +1,54 @@
+# =============================================================================
+# frameworks.yaml — 实验 12 的推理框架对比矩阵（声明式，结论由 collect 汇总）
+#
+# 数据来源全部指向 results/ 里的实测卡：谁写结论谁给出处。
+# =============================================================================
+frameworks:
+  - name: llama.cpp
+    路线: GGUF
+    平台: 跨平台（CUDA/Metal/CPU）
+    本机实测:
+      decode: "Q4_K_M 91 t/s（实验 05/06 llama-bench）"
+      服务: "OpenAI 兼容 + -np slots + prompt cache（实验 07：命中后 TTFT 4 倍改善）"
+      并发: "slot 交错排队，4 并发吞吐 180 t/s（实验 10）"
+    适合: 服务化、跨平台分发、agent 后端
+  - name: MLX-LM
+    路线: safetensors(affine 量化)
+    平台: Apple Silicon 专属
+    本机实测:
+      decode: "4bit 107 t/s（实验 06，本机最快）"
+      服务: "mlx_lm.server 单流，cache 命中 1.6 倍（实验 08）"
+      并发: "串行公平排队，无 slot 概念（实验 08）"
+    适合: 本机脚本内嵌、实验原型、Python 生态
+  - name: ollama
+    路线: GGUF（llama.cpp 壳）
+    平台: 跨平台
+    本机实测:
+      decode: "4B 91 t/s（实验 02 --verbose）"
+      服务: "模型管理一键化，OpenAI 兼容 :11434（实验 02）"
+    适合: 个人桌面助手、快速换模型
+  - name: vLLM
+    路线: safetensors(AWQ/GPTQ/FP8)
+    平台: Linux + CUDA（不上 Mac：PagedAttention 依赖 CUDA 生态）
+    本机实测: 无（文献要点）
+    适合: Linux + GPU 的线上高吞吐服务
+    要点: "PagedAttention 显存分页、continuous batching、prefix hashing；吞吐导向"
+  - name: SGLang
+    路线: safetensors
+    平台: Linux + CUDA
+    本机实测: 无（文献要点）
+    适合: 复杂调度与结构化输出场景的 GPU 服务
+    要点: "RadixAttention 前缀树缓存、结构化输出快；复杂调度导向"
+
+collect:
+  cards:
+    - name: 性能基线卡
+      path: "results/baseline_card.md"
+    - name: GGUF 量化三角卡
+      path: "results/gguf_quant_card.md"
+    - name: MLX vs GGUF 对比卡
+      path: "results/mlx_gguf_card.md"
+    - name: 并发压测卡
+      path: "results/concurrency_card.md"
+    - name: KV Cache 账本
+      path: "results/kv_cache_card.md"

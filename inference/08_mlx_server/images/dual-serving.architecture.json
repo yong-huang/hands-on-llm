@@ -1,0 +1,173 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "双框架服务对比：同一客户端打两个 OpenAI 兼容服务",
+    "locale": "zh-CN",
+    "viewBox": [
+      980,
+      500
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "mlx-side",
+        "label": "MLX 侧",
+        "focus": [
+          "client",
+          "mlx",
+          "mlxw"
+        ],
+        "note": "mlx_lm.server：单用户取向的轻量端点。"
+      },
+      {
+        "id": "llama-side",
+        "label": "llama.cpp 侧",
+        "focus": [
+          "client",
+          "lserver",
+          "ggufw"
+        ],
+        "note": "llama-server：slots、prompt cache、--cache-reuse 全家桶。"
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "client",
+      "type": "external",
+      "label": "同一套客户端",
+      "sublabel": "openai SDK · 压测脚本",
+      "pos": [
+        90,
+        230
+      ],
+      "size": [
+        150,
+        62
+      ]
+    },
+    {
+      "id": "mlx",
+      "type": "backend",
+      "label": "mlx_lm.server",
+      "sublabel": ":8933 · 单流",
+      "pos": [
+        420,
+        100
+      ],
+      "size": [
+        160,
+        62
+      ]
+    },
+    {
+      "id": "mlxw",
+      "type": "database",
+      "label": "MLX 4bit",
+      "sublabel": "2.1GB · safetensors",
+      "pos": [
+        750,
+        100
+      ],
+      "size": [
+        160,
+        62
+      ]
+    },
+    {
+      "id": "lserver",
+      "type": "backend",
+      "label": "llama-server",
+      "sublabel": ":8932 · -np 2 · cache-reuse",
+      "pos": [
+        420,
+        370
+      ],
+      "size": [
+        160,
+        62
+      ],
+      "tag": "服务功能全"
+    },
+    {
+      "id": "ggufw",
+      "type": "database",
+      "label": "GGUF Q4_K_M",
+      "sublabel": "2.5GB · 单文件",
+      "pos": [
+        750,
+        370
+      ],
+      "size": [
+        160,
+        62
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "MLX 服务（Apple 原生）",
+      "wraps": [
+        "mlx",
+        "mlxw"
+      ],
+      "pad": 16
+    },
+    {
+      "kind": "region",
+      "label": "llama.cpp 服务（跨平台）",
+      "wraps": [
+        "lserver",
+        "ggufw"
+      ],
+      "pad": 16
+    }
+  ],
+  "connections": [
+    {
+      "from": "client",
+      "to": "mlx",
+      "label": "HTTP /v1"
+    },
+    {
+      "from": "client",
+      "to": "lserver",
+      "label": "HTTP /v1",
+      "variant": "emphasis"
+    },
+    {
+      "from": "mlx",
+      "to": "mlxw",
+      "label": "加载"
+    },
+    {
+      "from": "lserver",
+      "to": "ggufw",
+      "label": "mmap",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "对比什么",
+      "items": [
+        "cache：同前缀四连问的 TTFT 曲线，谁的命中收益大",
+        "并发：4 路同时打，看排队怎么推高后发请求的首字延迟",
+        "内存与体积：同为 4bit 档，两边各自吃多少"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "结论怎么读",
+      "items": [
+        "单用户自用：两边体验都好，MLX 生态顺手",
+        "多客户端接入：llama-server 的 slots 与 prompt cache 是现成的服务能力",
+        "换后端不换代码：两个端点都说 OpenAI 方言，客户端零改动"
+      ]
+    }
+  ]
+}

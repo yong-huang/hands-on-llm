@@ -1,0 +1,194 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "一个 token 的诞生：分词、前向与采样",
+    "locale": "zh-CN",
+    "viewBox": [
+      1080,
+      560
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "tokenize-path",
+        "label": "分词与编码",
+        "focus": [
+          "text",
+          "bpe",
+          "fwd"
+        ],
+        "note": "文本先被 BPE 切成 token id，词表是文本与模型之间的词典。"
+      },
+      {
+        "id": "sampling-path",
+        "label": "从 logits 到选择",
+        "focus": [
+          "temp",
+          "topk",
+          "sample",
+          "out"
+        ],
+        "note": "temperature 重排分布，top-k/top-p 砍长尾，最后按概率抽一个。"
+      }
+    ]
+  },
+  "stages": [
+    {
+      "label": "输入"
+    },
+    {
+      "label": "分词"
+    },
+    {
+      "label": "模型前向"
+    },
+    {
+      "label": "采样"
+    },
+    {
+      "label": "输出"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "text",
+      "type": "frontend",
+      "label": "原始文本",
+      "sublabel": "大语言模型的未来是",
+      "stage": 0,
+      "row": 0,
+      "tag": "字符串"
+    },
+    {
+      "id": "bpe",
+      "type": "backend",
+      "label": "BPE 分词",
+      "sublabel": "子词切分 + 查词表",
+      "stage": 1,
+      "row": 0,
+      "tag": "token ≠ 字"
+    },
+    {
+      "id": "fwd",
+      "type": "backend",
+      "label": "模型前向",
+      "sublabel": "36 层 Transformer",
+      "stage": 2,
+      "row": 0,
+      "tag": "logits"
+    },
+    {
+      "id": "temp",
+      "type": "database",
+      "label": "temperature",
+      "sublabel": "logits ÷ T 再 softmax",
+      "stage": 3,
+      "row": 0,
+      "tag": "重排概率"
+    },
+    {
+      "id": "topk",
+      "type": "security",
+      "label": "top-k / top-p",
+      "sublabel": "砍掉长尾候选",
+      "stage": 3,
+      "row": 2,
+      "tag": "151,936 → 几个"
+    },
+    {
+      "id": "sample",
+      "type": "backend",
+      "label": "按概率抽样",
+      "sublabel": "T=0 时即 greedy",
+      "stage": 4,
+      "row": 0,
+      "tag": "随机性来源"
+    },
+    {
+      "id": "out",
+      "type": "frontend",
+      "label": "新 token",
+      "sublabel": "拼回序列 → 下一轮",
+      "stage": 4,
+      "row": 2,
+      "tag": "自回归"
+    }
+  ],
+  "flows": [
+    {
+      "id": "encode",
+      "from": "text",
+      "to": "bpe",
+      "label": "切词 + 编码",
+      "classification": "字符串 → int 数组",
+      "variant": "emphasis"
+    },
+    {
+      "id": "ids",
+      "from": "bpe",
+      "to": "fwd",
+      "label": "token ids",
+      "classification": "词表下标"
+    },
+    {
+      "id": "logits",
+      "from": "fwd",
+      "to": "temp",
+      "label": "logits",
+      "classification": "词表上每个词的分数",
+      "variant": "emphasis"
+    },
+    {
+      "id": "scale",
+      "from": "temp",
+      "to": "topk",
+      "label": "截断",
+      "classification": "过滤长尾",
+      "labelAt": [
+        725,
+        232
+      ]
+    },
+    {
+      "id": "filtered",
+      "from": "topk",
+      "to": "sample",
+      "label": "核内候选",
+      "classification": "重归一化"
+    },
+    {
+      "id": "emit",
+      "from": "sample",
+      "to": "out",
+      "label": "选出一个 id",
+      "classification": "解码回文本",
+      "variant": "emphasis",
+      "labelAt": [
+        945,
+        232
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "确定性从哪来",
+      "items": [
+        "T=0（greedy）每轮恒取第一名，输出完全可复现",
+        "T 越大 softmax 越平，长尾词越有机会中签",
+        "同参数同种子才可复现：实验里固定 seed=42"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "服务端为什么默认 top-p",
+      "items": [
+        "top-p 自适应：概率集中时核很小，发散时核自动变大",
+        "核外候选被直接禁止，杜绝明显胡话",
+        "对 151,936 个候选过滤后通常只剩几个到几十个"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+# =============================================================================
+# capstone.yaml — 实验 13 的收官服务与压测参数
+#
+# 选型依据（来自 results/ 各卡）：llama-server + Q4_K_M 是服务能力最强组合；
+# 压测参数沿用实验 10 的口径，可直接对比。
+# =============================================================================
+service:
+  model_quant: Q4_K_M
+  port: 8901
+  host: "127.0.0.1"
+  ctx: 8192
+  slots: 4
+  cache_reuse: 256
+
+bench:
+  levels: [1, 2, 4, 8]
+  reqs_per_worker: 3
+  max_tokens: 128
+
+prompts:
+  - "用三句话解释 prefill 与 decode 的区别。"
+  - "KV cache 的内存占用怎么估算？给出公式。"
+  - "为什么量化能加速 decode？"
+  - "投机解码什么时候会负优化？"
+  - "continuous batching 解决什么问题？"
+  - "为什么 prefix cache 能降低首字延迟？"

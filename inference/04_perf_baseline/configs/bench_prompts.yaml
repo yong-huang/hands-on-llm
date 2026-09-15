@@ -1,0 +1,93 @@
+# =============================================================================
+# bench_prompts.yaml — 实验 04 的固定基准题组（短/长 × 中/英/代码）
+#
+# 为什么写死在 YAML：基线卡是全系列的对照组，题目一变数据就断代。
+# 8 组覆盖 TTFT 敏感区（长 prompt → prefill 慢）与 decode 敏感区（生成长度）。
+# =============================================================================
+max_new_tokens: 64     # 每题固定生成 64 token：decode 段可比
+warmup: 1              # 每个模型先空跑 1 次短题，排除首次加载的抖动
+
+prompts:
+  - id: cn_short
+    label: "短中文"
+    text: "用一句话解释什么是 KV cache。"
+  - id: cn_long
+    label: "长中文"
+    text: >-
+      大语言模型的推理过程分为两个阶段。第一个阶段叫 prefill，模型一次性读入
+      用户输入的整段提示词，为每个位置计算注意力，这决定了首 token 延迟；
+      第二个阶段叫 decode，模型每次只生成一个 token，然后把新 token 拼回序列
+      再算下一个，如此往复直到遇到终止符。prefill 是计算密集型的并行过程，
+      可以吃满 GPU 的矩阵算力；decode 则是内存带宽受限的串行过程，每一步都
+      要把全部权重从内存过一遍，因此显存带宽往往比算力更决定每秒能吐出多少
+      token。这个两段式的心智模型，是理解一切推理优化技术的基础：量化压缩
+      权重让 decode 少搬字节，KV cache 避免重复计算，投机解码用小模型起草
+      大模型验证来一次吐多个 token。请在读完这段话后回答：decode 阶段的
+      瓶颈通常是算力还是内存带宽？为什么？
+  - id: en_short
+    label: "短英文"
+    text: "Explain speculative decoding in one sentence."
+  - id: en_long
+    label: "长英文"
+    text: >-
+      You are reviewing an inference service. The service reports a time to
+      first token of 850 milliseconds for a 3000-token prompt and a steady
+      state generation speed of 38 tokens per second. The team wants to cut
+      both numbers. Proposed options include: quantizing the model weights
+      from 16 bit to 4 bit, enabling a prompt cache so returning users reuse
+      the prefill of a shared system prompt, moving the service closer to
+      users to reduce network latency, and increasing the max batch size so
+      more requests share each decode step. First, explain which options
+      help the time to first token, which help the steady state speed, and
+      which help neither. Then summarize the tradeoff of raising the batch
+      size for individual request latency.
+  - id: code_short
+    label: "短代码"
+    text: "用 Python 写一个计算斐波那契数列第 n 项的函数。"
+  - id: code_long
+    label: "长代码"
+    text: >-
+      Review this function and explain what is wrong:
+      def running_avg(nums):
+          total = 0
+          for i in range(len(nums)):
+              total += nums[i]
+              avg = total / i
+          return avg
+      The caller reports a ZeroDivisionError on the first element and a
+      slightly wrong average on longer inputs. Explain both symptoms,
+      point out the exact lines responsible, and provide a corrected
+      version of the function with a short docstring and a few example
+      assertions that demonstrate the fix works as expected.
+  - id: tiny
+    label: "超短"
+    text: "Hi"
+  - id: ctx_2k
+    label: "长上下文(~2K字符)"
+    text: >-
+      以下是一段重复的技术备忘录，用于测试长上下文的 prefill 开销。
+      推理服务的请求生命周期包括排队、prefill、decode 与收尾。
+      推理服务的请求生命周期包括排队、prefill、decode 与收尾。
+      推理服务的请求生命周期包括排队、prefill、decode 与收尾。
+      推理服务的请求生命周期包括排队、prefill、decode 与收尾。
+      推理服务的请求生命周期包括排队、prefill、decode 与收尾。
+      推理服务的请求生命周期包括排队、prefill、decode 与收尾。
+      推理服务的请求生命周期包括排队、prefill、decode 与收尾。
+      推理服务的请求生命周期包括排队、prefill、decode 与收尾。
+      推理服务的请求生命周期包括排队、prefill、decode 与收尾。
+      推理服务的请求生命周期包括排队、prefill、decode 与收尾。
+      推理服务的请求生命周期包括排队、prefill、decode 与收尾。
+      推理服务的请求生命周期包括排队、prefill、decode 与收尾。
+      推理服务的请求生命周期包括排队、prefill、decode 与收尾。
+      推理服务的请求生命周期包括排队、prefill、decode 与收尾。
+      推理服务的请求生命周期包括排队、prefill、decode 与收尾。
+      推理服务的请求生命周期包括排队、prefill、decode 与收尾。
+      推理服务的请求生命周期包括排队、prefill、decode 与收尾。
+      推理服务的请求生命周期包括排队、prefill、decode 与收尾。
+      推理服务的请求生命周期包括排队、prefill、decode 与收尾。
+      推理服务的请求生命周期包括排队、prefill、decode 与收尾。
+      推理服务的请求生命周期包括排队、prefill、decode 与收尾。
+      推理服务的请求生命周期包括排队、prefill、decode 与收尾。
+      推理服务的请求生命周期包括排队、prefill、decode 与收尾。
+      推理服务的请求生命周期包括排队、prefill、decode 与收尾。
+      请只回答一个词：这段话重复的主题是什么？

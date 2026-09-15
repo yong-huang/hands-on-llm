@@ -1,0 +1,262 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Mac 单机 LLM 推理栈全景",
+    "locale": "zh-CN",
+    "viewBox": [
+      960,
+      560
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "runtime-routes",
+        "label": "三条接入路线",
+        "focus": [
+          "cli",
+          "mlx",
+          "server",
+          "ollama"
+        ],
+        "note": "同一个终端入口，三条运行时路线：MLX 原生、llama.cpp 的 OpenAI 兼容服务、ollama 托管。"
+      },
+      {
+        "id": "weights-and-metal",
+        "label": "权重与硬件基座",
+        "focus": [
+          "gguf",
+          "mlxw",
+          "ollama_lib",
+          "metal",
+          "unified"
+        ],
+        "note": "权重格式决定走哪条运行时，Metal 与统一内存垫在所有路线之下。"
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "cli",
+      "type": "external",
+      "label": "终端 / Agent",
+      "sublabel": "命令行 · OpenAI SDK",
+      "pos": [
+        125,
+        190
+      ],
+      "size": [
+        140,
+        62
+      ]
+    },
+    {
+      "id": "server",
+      "type": "backend",
+      "label": "llama-server",
+      "sublabel": "llama.cpp · GGUF 路线",
+      "pos": [
+        385,
+        80
+      ],
+      "size": [
+        150,
+        62
+      ]
+    },
+    {
+      "id": "mlx",
+      "type": "backend",
+      "label": "mlx_lm",
+      "sublabel": "Apple MLX · 原生路线",
+      "pos": [
+        385,
+        190
+      ],
+      "size": [
+        150,
+        62
+      ],
+      "tag": "本系列主力"
+    },
+    {
+      "id": "ollama",
+      "type": "backend",
+      "label": "ollama",
+      "sublabel": "模型管家 · :11434",
+      "pos": [
+        385,
+        300
+      ],
+      "size": [
+        150,
+        62
+      ]
+    },
+    {
+      "id": "gguf",
+      "type": "database",
+      "label": "GGUF 权重",
+      "sublabel": "k-quants · Q4_K_M 等",
+      "pos": [
+        685,
+        80
+      ],
+      "size": [
+        150,
+        62
+      ]
+    },
+    {
+      "id": "mlxw",
+      "type": "database",
+      "label": "MLX 权重",
+      "sublabel": "safetensors · 4/8bit",
+      "pos": [
+        685,
+        190
+      ],
+      "size": [
+        150,
+        62
+      ]
+    },
+    {
+      "id": "ollama_lib",
+      "type": "database",
+      "label": "ollama 模型库",
+      "sublabel": "GGUF blobs · 自带副本",
+      "pos": [
+        685,
+        300
+      ],
+      "size": [
+        150,
+        62
+      ]
+    },
+    {
+      "id": "unified",
+      "type": "database",
+      "label": "统一内存",
+      "sublabel": "CPU/GPU 共享 · 64GB",
+      "pos": [
+        385,
+        430
+      ],
+      "size": [
+        150,
+        62
+      ]
+    },
+    {
+      "id": "metal",
+      "type": "cloud",
+      "label": "Metal GPU",
+      "sublabel": "M 系列芯片 GPU 核",
+      "pos": [
+        685,
+        430
+      ],
+      "size": [
+        150,
+        62
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "推理运行时",
+      "wraps": [
+        "server",
+        "mlx",
+        "ollama"
+      ],
+      "pad": 12
+    },
+    {
+      "kind": "region",
+      "label": "权重与模型文件",
+      "wraps": [
+        "gguf",
+        "mlxw",
+        "ollama_lib"
+      ],
+      "pad": 12
+    },
+    {
+      "kind": "region",
+      "label": "Apple Silicon 基座",
+      "wraps": [
+        "unified",
+        "metal"
+      ],
+      "pad": 12
+    }
+  ],
+  "connections": [
+    {
+      "from": "cli",
+      "to": "mlx",
+      "label": "子命令",
+      "variant": "emphasis",
+      "labelAt": [
+        352,
+        281
+      ]
+    },
+    {
+      "from": "cli",
+      "to": "server",
+      "label": "HTTP /v1"
+    },
+    {
+      "from": "cli",
+      "to": "ollama",
+      "label": "HTTP :11434"
+    },
+    {
+      "from": "server",
+      "to": "gguf",
+      "label": "mmap 加载"
+    },
+    {
+      "from": "mlx",
+      "to": "mlxw",
+      "label": "加载",
+      "variant": "emphasis"
+    },
+    {
+      "from": "ollama",
+      "to": "ollama_lib",
+      "label": "托管"
+    },
+    {
+      "from": "unified",
+      "to": "metal",
+      "label": "零拷贝读写"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "统一内存为什么是命根子",
+      "items": [
+        "CPU 与 GPU 共享同一块内存池，没有独立显存，「显存」就是「内存」",
+        "4bit 量化模型体积 ≈ 参数量 × 0.5 字节，模型文件 ≤ 内存一半最稳",
+        "KV cache 和激活值同样吃统一内存，长上下文要提前留余量"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "两条技术栈怎么选",
+      "items": [
+        "GGUF + llama.cpp：生态最广，量化格式最多，服务端功能全",
+        "MLX：Apple 官方框架，为统一内存和 Metal 深度优化，Python 原生",
+        "ollama 站在 llama.cpp 肩上，负责模型管理与一键起服务"
+      ]
+    }
+  ]
+}

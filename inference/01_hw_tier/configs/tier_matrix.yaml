@@ -1,0 +1,25 @@
+# =============================================================================
+# tier_matrix.yaml — 内存档位 → 能跑什么模型（实验 01 的声明式档位表）
+#
+# 脚本按 hw.memsize 实测值，从上往下找第一个满足 min_mem_gb 的档位。
+# 结论与 docs/llm_inference.md 清单对齐：统一内存是 Mac 跑 LLM 的唯一硬约束
+# ——CPU 与 GPU 共享同一块内存，"显存"就是"内存"，没有第二块。
+# 粗略账：4bit 量化模型体积 ≈ 参数量 × 0.5 字节，再留 30%~50% 给 KV cache
+# 与激活值，模型文件 ≤ 统一内存的一半最稳。
+# =============================================================================
+tiers:
+  - tier: "16GB 档"
+    min_mem_gb: 8
+    conclusion: "小杯量化模型专属：4B 4bit 约 2.3GB 可以跑，上下文别开太长"
+    models: "Qwen3-1.7B / Qwen3-4B（4bit）；上下文 ≤ 8K"
+    note: "KV cache 与系统共享内存，浏览器开多了会挤占模型"
+  - tier: "32GB 档"
+    min_mem_gb: 24
+    conclusion: "7-8B 量化推理舒适，是本地助手最普及的档位"
+    models: "Qwen3-8B / Llama-3.1-8B（4bit）；上下文 ≤ 32K"
+    note: "8B 4bit 约 4.5GB，剩余空间足够长上下文 KV cache"
+  - tier: "64GB+ 档"
+    min_mem_gb: 48
+    conclusion: "更自由：4B 全精度、14B 量化随便跑，本系列实验全程无压力"
+    models: "Qwen3-4B bf16 / Qwen3-14B（4bit）；上下文 ≤ 128K"
+    note: "64GB 统一内存默认 GPU 可用上限约为其 75%，可用 sysctl iogpu.wired_limit_mb 查看"

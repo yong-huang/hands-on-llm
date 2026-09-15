@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "一次 GGUF 量化：从 bf16 到三档",
+    "locale": "zh-CN",
+    "viewBox": [
+      1080,
+      420
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "quant-path",
+        "label": "量化主路径",
+        "focus": [
+          "bf16",
+          "convert",
+          "quants",
+          "eval"
+        ],
+        "note": "转换一次导出三档，再过同一套评测——体积、速度、质量的三角就是这么来的。"
+      }
+    ]
+  },
+  "stages": [
+    {
+      "label": "原料"
+    },
+    {
+      "label": "量化器"
+    },
+    {
+      "label": "三档产物"
+    },
+    {
+      "label": "评测"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "bf16",
+      "type": "database",
+      "label": "bf16 权重",
+      "sublabel": "7.5GB · 每参数 2 字节",
+      "stage": 0,
+      "row": 0,
+      "tag": "原始精度"
+    },
+    {
+      "id": "convert",
+      "type": "backend",
+      "label": "k-quants 量化",
+      "sublabel": "分块缩放 · 重要张量 6bit",
+      "stage": 1,
+      "row": 0,
+      "tag": "转换一次"
+    },
+    {
+      "id": "quants",
+      "type": "database",
+      "label": "Q4_K_M / Q5_K_M / Q8_0",
+      "sublabel": "2.5 / 2.9 / 4.3 GB",
+      "stage": 2,
+      "row": 0,
+      "tag": "唯一变量：档位",
+      "width": 210
+    },
+    {
+      "id": "eval",
+      "type": "external",
+      "label": "三角评测",
+      "sublabel": "体积·速度·质量",
+      "stage": 3,
+      "row": 0,
+      "tag": "语料题目固定",
+      "width": 150
+    }
+  ],
+  "flows": [
+    {
+      "id": "read",
+      "from": "bf16",
+      "to": "convert",
+      "label": "读取",
+      "variant": "emphasis",
+      "labelDy": -16
+    },
+    {
+      "id": "export",
+      "from": "convert",
+      "to": "quants",
+      "label": "导出",
+      "variant": "emphasis",
+      "labelDy": -16
+    },
+    {
+      "id": "evaluate",
+      "from": "quants",
+      "to": "eval",
+      "label": "实测",
+      "labelDy": -16
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "为什么 Q4_K_M 是甜点",
+      "items": [
+        "比 Q8_0 小约 40%，每步 decode 少搬字节，速度反而更快",
+        "质量损失在困惑度上只有百分之几，肉眼读答案难分",
+        "k-quant 中块 + 重要张量 6bit，兼容性比 IQ 系列好"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "评测怎么才公平",
+      "items": [
+        "同一权重、同一语料、同一组问题，唯一变量是量化档位",
+        "困惑度只看三档相对值，小语料的绝对值没有意义",
+        "速度用 llama-bench 的 pp/tg 两段，别拿单次生成计时当数据"
+      ]
+    }
+  ]
+}

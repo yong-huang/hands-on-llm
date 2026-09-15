@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "并发压测：梯度、排队与两条曲线",
+    "locale": "zh-CN",
+    "viewBox": [1080, 440],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      { "id": "sweep-path", "label": "压测主路径", "focus": ["pool", "grads", "queue", "engine", "metrics"], "note": "固定服务端，唯一变量是客户端并发梯度 1/2/4/8。" }
+    ]
+  },
+  "stages": [
+    { "label": "客户端" },
+    { "label": "梯度" },
+    { "label": "调度" },
+    { "label": "服务端" },
+    { "label": "观测" }
+  ],
+  "nodes": [
+    { "id": "pool", "type": "frontend", "label": "请求池", "sublabel": "6 道固定题 · 流式", "stage": 0, "row": 0, "tag": "temp=0" },
+    { "id": "grads", "type": "backend", "label": "并发梯度", "sublabel": "1 / 2 / 4 / 8", "stage": 1, "row": 0, "tag": "唯一变量" },
+    { "id": "queue", "type": "messagebus", "label": "Slot 队列", "sublabel": "-np 4 · 超额排队", "stage": 2, "row": 0, "tag": "排队税来源" },
+    { "id": "engine", "type": "backend", "label": "解码引擎", "sublabel": "Q4_K_M · Metal", "stage": 3, "row": 0, "tag": "每 slot 独立 KV" },
+    { "id": "metrics", "type": "external", "label": "吞吐 + TTFT 分位", "sublabel": "P50 / P90 / P99", "stage": 4, "row": 0, "tag": "两线之间是甜点", "width": 160 }
+  ],
+  "flows": [
+    { "id": "issue", "from": "pool", "to": "grads", "label": "按梯度发压", "variant": "emphasis" },
+    { "id": "enqueue", "from": "grads", "to": "queue", "label": "进 slot" },
+    { "id": "decode", "from": "queue", "to": "engine", "label": "slot 内解码", "variant": "emphasis" },
+    { "id": "measure", "from": "engine", "to": "metrics", "label": "计时统计" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "两条曲线的读法",
+      "items": [
+        "吞吐曲线：并发 ≤ slot 数时近似线性，之后进入平台期",
+        "TTFT 曲线：P99 在超过 slot 数后起飞（实测 2.7 秒）",
+        "甜点 = P99 仍 ≤ 500ms 的最大并发，本机为 4"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "排队税",
+      "items": [
+        "并发 8 只比 4 多 9% 吞吐，代价是 P99 首字 2.7 秒",
+        "交互服务宁可限流排队，也不要让用户盯着空白屏幕",
+        "10 个用户的目标应该加机器或缩上下文，而不是硬扛"
+      ]
+    }
+  ]
+}

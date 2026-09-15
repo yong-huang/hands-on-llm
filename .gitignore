@@ -1,0 +1,23 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+.ipynb_checkpoints/
+
+# 实验运行时产物（脚本可重新生成）
+inference/*/tmp/
+inference/*/outputs/
+*.log
+
+# 模型权重只放 ~/models 或 HF 缓存，绝不进仓库
+*.safetensors
+*.gguf
+*.bin
+models/
+
+# 图管线中间产物
+*.png.tmp

@@ -1,0 +1,22 @@
+# =============================================================================
+# speculative.yaml — 实验 11 的声明式投机解码实验设计
+#
+# 无损性：draft+verify 的贪心解码与目标模型直接贪心解码输出完全一致（数学等价），
+# 所以加速比才是干净的对照。负优化演示用「过大的 num_draft_tokens」：起草越多，
+# 被拒绝浪费的 draft 算力越多。
+# =============================================================================
+target: "~/models/mlx/Qwen3-4B-Instruct-2507-4bit"
+draft: "~/models/mlx/Qwen3-0.6B-4bit"
+
+max_tokens: 200
+seed: 0
+num_draft_tokens: 4          # 常用起点
+negative_num_draft_tokens: 24 # 负优化演示：起草 24 个，接受率撑不起开销
+
+tasks:
+  - id: cn_tech
+    label: "中文技术问答"
+    prompt: "详细解释大语言模型推理中 KV cache 的作用、内存占用公式，以及它是如何加速自回归解码的。"
+  - id: en_code
+    label: "英文代码生成"
+    prompt: "Write a Python class implementing an LRU cache with O(1) get and put, with docstrings and example usage."

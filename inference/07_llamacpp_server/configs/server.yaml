@@ -1,0 +1,27 @@
+# =============================================================================
+# server.yaml — 实验 07 的 llama-server 声明式配置与 prompt cache 实验设计
+#
+# llama-server 自带 OpenAI 兼容端点（/v1/chat/completions）。prompt cache 的
+# 原理：slot 内保留上一次请求的 KV，新请求若共享前缀即可跳过 prefill。
+# =============================================================================
+server:
+  model_quant: Q4_K_M            # 实验划 05 的甜点档，GGUF 位于实验 05 清单的目录
+  port: 8932                     # 避开 8080 常用位，减少冲突
+  host: "127.0.0.1"
+  ctx: 8192                      # 上下文窗口（KV cache 上限）
+  slots: 2                       # -np 2：两个并发 slot（实验 10 会展开讲）
+  cache_reuse: 256               # 允许跨请求复用 256 token 粒度的 KV 块
+  log: "tmp/server.log"
+
+cache_experiment:
+  # 长 system 前缀 ≈ 250+ token：四个问题共享它，第一问全价 prefill，后面命中缓存
+  system_prefix: >-
+    你是一名资深的大模型推理服务工程师，长期负责高并发推理集群的容量规划与性能调优。
+    你熟悉 prefill 与 decode 的两段式模型、KV cache 的内存账本、连续批处理的调度
+    策略、分页注意力的显存管理、投机解码的接受率模型，以及量化档位在吞吐与质量
+    之间的取舍。回答要一句话说完，直接给结论，不要展开背景。
+  questions:
+    - "TTFT 由什么决定？"
+    - "decode 阶段的瓶颈是算力还是带宽？"
+    - "continuous batching 解决什么问题？"
+    - "为什么 prefix cache 能降低首字延迟？"

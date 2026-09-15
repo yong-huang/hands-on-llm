@@ -1,0 +1,27 @@
+# =============================================================================
+# models.yaml — 全系列对照组底座模型清单（实验 02 首次引入，之后每个实验都读它）
+#
+# 为什么要声明式：13 个实验测出的 tokens/s / TTFT 只有在「同一个底座模型」上
+# 才可比。模型的名字、来源、大小写在这里，脚本只负责照单执行，不硬编码路径。
+# =============================================================================
+workhorse:
+  name: "Qwen3-4B-Instruct-2507"
+
+  # bf16 全精度：磁盘对照物（解剖用，8GB），也是实验 05 转 GGUF 的原料
+  bf16:
+    repo: "Qwen/Qwen3-4B-Instruct-2507"        # ModelScope 仓库（国内直连快）
+    dir: "~/models/Qwen3-4B-Instruct-2507"      # ensure_modelscope_model 的产物
+    approx_gb: 8.0                              # 名义大小，实机核对用
+
+  # MLX 4bit：全系列实际跑的推理权重（统一内存友好）
+  mlx_4bit:
+    repo: "mlx-community/Qwen3-4B-Instruct-2507-4bit"
+    dir: "~/models/mlx/Qwen3-4B-Instruct-2507-4bit"
+    approx_gb: 2.4
+
+  # ollama 路线用官方库的同族模型：原版 Qwen3-4B（hybrid thinking，会先思考再答）
+  ollama_ref: "qwen3:4b"
+  ollama_pull_gb: 2.6
+  note: >-
+    ollama 的 qwen3:4b 是原版 Qwen3-4B，与本系列主底座 2507-Instruct 同族不同版；
+    对比输出风格时要把这点算进去，不要当同一权重的差异。

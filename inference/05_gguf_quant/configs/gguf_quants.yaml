@@ -1,0 +1,33 @@
+# =============================================================================
+# gguf_quants.yaml — 实验 05 的声明式量化档位与评测参数
+#
+# 三档全部来自 unsloth 镜像的同一权重（Qwen3-4B-Instruct-2507），
+# 唯一变量是量化档位——体积/速度/质量的三角就是这么比出来的。
+# =============================================================================
+gguf:
+  repo: "unsloth/Qwen3-4B-Instruct-2507-GGUF"   # hf-mirror 镜像仓
+  dir: "~/models/gguf/Qwen3-4B-Instruct-2507-GGUF"
+  quants:
+    - name: Q4_K_M
+      approx_gb: 2.5
+      note: "社区甜点：k-quant 中等块 + 重要张量用 6bit，质量/体积平衡点"
+    - name: Q5_K_M
+      approx_gb: 2.9
+      note: "比 Q4_K_M 多约 0.4GB，困惑度更低，速度几乎不损失"
+    - name: Q8_0
+      approx_gb: 4.3
+      note: "8bit 简单缩放：近无损参考档，测质量上限用"
+
+bench:
+  pp_tokens: 512     # llama-bench 的 prefill 段长度
+  tg_tokens: 128     # llama-bench 的 decode 段长度
+  n_threads: 0       # 0 = 自动（Metal 为主时线程影响小）
+
+ppl:
+  corpus: "configs/ppl_corpus.txt"
+  ctx: 512           # 困惑度窗口：小语料上三档间可比即可，不追绝对值
+
+questions:
+  - "用一句话解释：什么是 KV cache？"
+  - "为什么 Q4_K_M 是社区最常用的量化档？"
+  - "把这句话翻译成英文：今天天气很好，我们去公园散步。"

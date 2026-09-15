@@ -1,0 +1,303 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "同前缀两连问：prompt cache 的未命中与命中",
+    "locale": "zh-CN",
+    "viewBox": [
+      1060,
+      620
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "cold-request",
+        "label": "第一问：全价 prefill",
+        "focus": [
+          "client",
+          "lserver",
+          "kv",
+          "model"
+        ],
+        "note": "整段系统前缀第一次进入 slot，KV 全部现算。"
+      },
+      {
+        "id": "warm-request",
+        "label": "第二问：命中缓存",
+        "focus": [
+          "client",
+          "lserver",
+          "kv"
+        ],
+        "note": "前缀 KV 直接复用，只 prefill 新增的问题部分。"
+      }
+    ],
+    "column_fit": "spread"
+  },
+  "participants": [
+    {
+      "id": "client",
+      "type": "external",
+      "label": "openai SDK",
+      "sublabel": "本地客户端"
+    },
+    {
+      "id": "lserver",
+      "type": "backend",
+      "label": "llama-server",
+      "sublabel": ":8932 · slot"
+    },
+    {
+      "id": "kv",
+      "type": "database",
+      "label": "Slot KV Cache",
+      "sublabel": "前缀 → KV"
+    },
+    {
+      "id": "model",
+      "type": "backend",
+      "label": "Qwen3-4B",
+      "sublabel": "Q4_K_M · Metal"
+    }
+  ],
+  "segments": [
+    {
+      "from": 150,
+      "to": 380,
+      "label": "第一问：全价 prefill"
+    },
+    {
+      "from": 390,
+      "to": 566,
+      "label": "第二问：命中缓存"
+    }
+  ],
+  "messages": [
+    {
+      "from": "client",
+      "to": "lserver",
+      "y": 180,
+      "label": "POST /v1/chat/completions（前缀+Q1）",
+      "variant": "emphasis"
+    },
+    {
+      "from": "lserver",
+      "to": "kv",
+      "y": 222,
+      "label": "查前缀：未命中",
+      "variant": "security"
+    },
+    {
+      "from": "lserver",
+      "to": "model",
+      "y": 264,
+      "label": "prefill 整段（~250 token）并写入 K/V",
+      "variant": "emphasis"
+    },
+    {
+      "from": "model",
+      "to": "lserver",
+      "y": 308,
+      "label": "逐 token 采样",
+      "variant": "return"
+    },
+    {
+      "from": "lserver",
+      "to": "client",
+      "y": 350,
+      "label": "SSE 流式回答（TTFT 高）",
+      "variant": "return"
+    },
+    {
+      "from": "client",
+      "to": "lserver",
+      "y": 420,
+      "label": "POST：同前缀 + Q2",
+      "variant": "emphasis"
+    },
+    {
+      "from": "lserver",
+      "to": "kv",
+      "y": 480,
+      "label": "查前缀：命中 ✓ 复用 KV，跳过 prefill",
+      "variant": "emphasis"
+    },
+    {
+      "from": "lserver",
+      "to": "model",
+      "y": 508,
+      "label": "仅 prefill 新增问题（~10 token）"
+    },
+    {
+      "from": "lserver",
+      "to": "client",
+      "y": 508,
+      "label": "SSE 流式回答（TTFT 骤降）",
+      "variant": "return"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "lserver",
+      "from": 174,
+      "to": 356,
+      "type": "backend"
+    },
+    {
+      "participant": "lserver",
+      "from": 414,
+      "to": 534,
+      "type": "backend"
+    },
+    {
+      "participant": "lserver",
+      "from": 174,
+      "to": 356,
+      "type": "backend"
+    },
+    {
+      "participant": "lserver",
+      "from": 414,
+      "to": 534,
+      "type": "backend"
+    },
+    {
+      "participant": "kv",
+      "from": 216,
+      "to": 314,
+      "type": "database"
+    },
+    {
+      "participant": "kv",
+      "from": 446,
+      "to": 500,
+      "type": "database"
+    },
+    {
+      "participant": "kv",
+      "from": 216,
+      "to": 314,
+      "type": "database"
+    },
+    {
+      "participant": "kv",
+      "from": 446,
+      "to": 500,
+      "type": "database"
+    },
+    {
+      "participant": "model",
+      "from": 258,
+      "to": 356,
+      "type": "backend"
+    },
+    {
+      "participant": "model",
+      "from": 478,
+      "to": 524,
+      "type": "backend"
+    },
+    {
+      "participant": "model",
+      "from": 258,
+      "to": 356,
+      "type": "backend"
+    },
+    {
+      "participant": "model",
+      "from": 478,
+      "to": 524,
+      "type": "backend"
+    },
+    {
+      "participant": "lserver",
+      "from": 174,
+      "to": 356,
+      "type": "backend"
+    },
+    {
+      "participant": "lserver",
+      "from": 414,
+      "to": 534,
+      "type": "backend"
+    },
+    {
+      "participant": "lserver",
+      "from": 174,
+      "to": 356,
+      "type": "backend"
+    },
+    {
+      "participant": "lserver",
+      "from": 414,
+      "to": 534,
+      "type": "backend"
+    },
+    {
+      "participant": "kv",
+      "from": 216,
+      "to": 314,
+      "type": "database"
+    },
+    {
+      "participant": "kv",
+      "from": 446,
+      "to": 500,
+      "type": "database"
+    },
+    {
+      "participant": "kv",
+      "from": 216,
+      "to": 314,
+      "type": "database"
+    },
+    {
+      "participant": "kv",
+      "from": 446,
+      "to": 500,
+      "type": "database"
+    },
+    {
+      "participant": "model",
+      "from": 258,
+      "to": 356,
+      "type": "backend"
+    },
+    {
+      "participant": "model",
+      "from": 478,
+      "to": 524,
+      "type": "backend"
+    },
+    {
+      "participant": "model",
+      "from": 258,
+      "to": 356,
+      "type": "backend"
+    },
+    {
+      "participant": "model",
+      "from": 478,
+      "to": 524,
+      "type": "backend"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "cache 为什么快",
+      "items": [
+        "prefill 与序列长度成正比，长前缀是 TTFT 的大头",
+        "命中时前缀 KV 整段复用，只算新增的十几个 token"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "命中的条件",
+      "items": [
+        "同一 slot（并发时请求可能落到不同 slot，命中就失效）"
+      ]
+    }
+  ]
+}

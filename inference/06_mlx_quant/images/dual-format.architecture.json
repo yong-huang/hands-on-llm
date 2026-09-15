@@ -1,0 +1,213 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "双格式对比：同一份权重的两条路",
+    "locale": "zh-CN",
+    "viewBox": [
+      900,
+      545
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "mlx-route",
+        "label": "MLX 路线",
+        "focus": [
+          "bf16",
+          "mlx_conv",
+          "mlx4",
+          "mlx8"
+        ],
+        "note": "affine 量化分两档，Apple Silicon 原生加载。"
+      },
+      {
+        "id": "gguf-route",
+        "label": "GGUF 路线",
+        "focus": [
+          "bf16",
+          "gguf_conv",
+          "gguf4",
+          "gguf8"
+        ],
+        "note": "k-quants 对应档位，单文件分发、跨平台生态。"
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "bf16",
+      "type": "database",
+      "label": "bf16 权重",
+      "sublabel": "7.5GB · 共同原料",
+      "pos": [
+        70,
+        240
+      ],
+      "size": [
+        150,
+        62
+      ]
+    },
+    {
+      "id": "mlx_conv",
+      "type": "backend",
+      "label": "mlx_lm convert",
+      "sublabel": "affine · group 64",
+      "pos": [
+        350,
+        80
+      ],
+      "size": [
+        160,
+        62
+      ]
+    },
+    {
+      "id": "mlx4",
+      "type": "database",
+      "label": "MLX 4bit",
+      "sublabel": "2.1GB · 日常主力",
+      "pos": [
+        660,
+        40
+      ],
+      "size": [
+        160,
+        62
+      ]
+    },
+    {
+      "id": "mlx8",
+      "type": "database",
+      "label": "MLX 8bit",
+      "sublabel": "4.0GB · 近无损",
+      "pos": [
+        660,
+        170
+      ],
+      "size": [
+        160,
+        62
+      ]
+    },
+    {
+      "id": "gguf_conv",
+      "type": "backend",
+      "label": "convert_hf_to_gguf",
+      "sublabel": "k-quants 混合精度",
+      "pos": [
+        350,
+        320
+      ],
+      "size": [
+        160,
+        62
+      ]
+    },
+    {
+      "id": "gguf4",
+      "type": "database",
+      "label": "GGUF Q4_K_M",
+      "sublabel": "2.5GB · 服务甜点",
+      "pos": [
+        660,
+        280
+      ],
+      "size": [
+        160,
+        62
+      ]
+    },
+    {
+      "id": "gguf8",
+      "type": "database",
+      "label": "GGUF Q8_0",
+      "sublabel": "4.3GB · 近无损",
+      "pos": [
+        660,
+        410
+      ],
+      "size": [
+        160,
+        62
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "MLX 路线（Apple 原生）",
+      "wraps": [
+        "mlx_conv",
+        "mlx4",
+        "mlx8"
+      ],
+      "pad": 16
+    },
+    {
+      "kind": "region",
+      "label": "GGUF 路线（跨平台）",
+      "wraps": [
+        "gguf_conv",
+        "gguf4",
+        "gguf8"
+      ],
+      "pad": 16
+    }
+  ],
+  "connections": [
+    {
+      "from": "bf16",
+      "to": "mlx_conv",
+      "label": "读取",
+      "variant": "emphasis"
+    },
+    {
+      "from": "bf16",
+      "to": "gguf_conv",
+      "label": "读取"
+    },
+    {
+      "from": "mlx_conv",
+      "to": "mlx4",
+      "label": "q_bits=4"
+    },
+    {
+      "from": "mlx_conv",
+      "to": "mlx8",
+      "label": "q_bits=8"
+    },
+    {
+      "from": "gguf_conv",
+      "to": "gguf4",
+      "label": "Q4_K_M"
+    },
+    {
+      "from": "gguf_conv",
+      "to": "gguf8",
+      "label": "Q8_0"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "两条路怎么选",
+      "items": [
+        "MLX：统一内存优化深、Python 生态顺手，适合本机脚本与实验",
+        "GGUF：单文件分发、跨平台、服务端功能全，适合托管与服务化",
+        "质量：同 bit 数下两生态都能用，affine 与 k-quant 都是确定性算法"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "对比要控制变量",
+      "items": [
+        "同一份 bf16 原料、同机、同一套提示词与计时口径",
+        "两个运行时的绝对 tok/s 不可直接互比，看各自 4bit→8bit 的相对趋势",
+        "体积与峰值内存才是硬可比项：文件多大、内存就吃多少"
+      ]
+    }
+  ]
+}

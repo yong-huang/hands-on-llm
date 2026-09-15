@@ -1,0 +1,34 @@
+# =============================================================================
+# quant_matrix.yaml — 实验 06 的声明式转换与对比矩阵
+#
+# 全部从本地 bf16 自转换（mlx_lm convert），不依赖社区镜像——转换本身就是本实验
+# 的核心技能。GGUF 对比数据用实验 05 下载的 Q4_K_M / Q8_0 现场实测。
+# =============================================================================
+source:
+  bf16_dir: "~/models/Qwen3-4B-Instruct-2507"
+
+conversions:
+  - name: MLX-4bit(自转)
+    out_dir: "~/models/mlx-converted/Qwen3-4B-Instruct-2507-4bit"
+    q_bits: 4
+    q_group_size: 64
+    q_mode: affine
+    note: "与 mlx-community 版同规格：bits=4, group=64"
+  - name: MLX-8bit(自转)
+    out_dir: "~/models/mlx-converted/Qwen3-4B-Instruct-2507-8bit"
+    q_bits: 8
+    q_group_size: 64
+    q_mode: affine
+    note: "近无损参考档，对应 GGUF Q8_0"
+
+community_4bit: "~/models/mlx/Qwen3-4B-Instruct-2507-4bit"   # 实验 02 下载的社区版
+
+gguf_compare: "~/models/gguf/Qwen3-4B-Instruct-2507-GGUF"     # 实验 05 产物
+gguf_quants: [Q4_K_M, Q8_0]
+
+bench:
+  prompts:
+    - "用一句话解释什么是投机解码。"
+    - "大语言模型推理为什么是内存带宽受限的？"
+  max_tokens: 64
+  warmup: 1

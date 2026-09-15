@@ -1,0 +1,197 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "收官服务拓扑：一台 Mac 的正式推理服务",
+    "locale": "zh-CN",
+    "viewBox": [
+      980,
+      480
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "serving-path",
+        "label": "服务主路径",
+        "focus": [
+          "clients",
+          "server",
+          "gguf",
+          "unified",
+          "metal"
+        ],
+        "note": "OpenAI 客户端打 :8901，Q4_K_M 经 mmap 驻留统一内存由 Metal 计算。"
+      },
+      {
+        "id": "load-path",
+        "label": "压测与档案",
+        "focus": [
+          "loadgen",
+          "server"
+        ],
+        "note": "同一口径的压测器持续打点，全部结果卡汇入实验档案。"
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "clients",
+      "type": "external",
+      "label": "OpenAI 客户端",
+      "sublabel": "Agent · IDE · 脚本",
+      "pos": [
+        80,
+        100
+      ],
+      "size": [
+        150,
+        62
+      ]
+    },
+    {
+      "id": "loadgen",
+      "type": "external",
+      "label": "压测器",
+      "sublabel": "梯度 1/2/4/8",
+      "pos": [
+        80,
+        280
+      ],
+      "size": [
+        150,
+        62
+      ]
+    },
+    {
+      "id": "server",
+      "type": "backend",
+      "label": "llama-server",
+      "sublabel": ":8901 · -np 4 · cache-reuse",
+      "pos": [
+        430,
+        190
+      ],
+      "size": [
+        170,
+        62
+      ],
+      "tag": "正式服务"
+    },
+    {
+      "id": "gguf",
+      "type": "database",
+      "label": "GGUF Q4_K_M",
+      "sublabel": "2.3GB · mmap",
+      "pos": [
+        740,
+        100
+      ],
+      "size": [
+        160,
+        62
+      ]
+    },
+    {
+      "id": "unified",
+      "type": "database",
+      "label": "统一内存",
+      "sublabel": "KV 随请求叠加",
+      "pos": [
+        740,
+        280
+      ],
+      "size": [
+        160,
+        62
+      ]
+    },
+    {
+      "id": "metal",
+      "type": "cloud",
+      "label": "Metal GPU",
+      "sublabel": "批量解码",
+      "pos": [
+        430,
+        370
+      ],
+      "size": [
+        170,
+        62
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Apple Silicon",
+      "wraps": [
+        "gguf",
+        "unified",
+        "metal"
+      ],
+      "pad": 16
+    }
+  ],
+  "connections": [
+    {
+      "from": "clients",
+      "to": "server",
+      "label": "HTTP /v1",
+      "variant": "emphasis"
+    },
+    {
+      "from": "loadgen",
+      "to": "server",
+      "label": "压测打点",
+      "variant": "dashed"
+    },
+    {
+      "from": "server",
+      "to": "gguf",
+      "label": "mmap 加载"
+    },
+    {
+      "from": "gguf",
+      "to": "unified",
+      "label": "驻留",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelAt": [
+        820,
+        221
+      ]
+    },
+    {
+      "from": "unified",
+      "to": "metal",
+      "label": "零拷贝",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelAt": [
+        820,
+        375
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "为什么是这套组合",
+      "items": [
+        "Q4_K_M：体积/速度/质量三角的甜点（实验 05/06）",
+        "llama-server：OpenAI 兼容 + slots + prompt cache（实验 07/08）",
+        "并发甜点 4 路、峰值吞吐 ~195 tok/s（实验 10 口径）"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "服务运行守则",
+      "items": [
+        "交互安全并发 = P99 首字 ≤ 500ms 的最大路数",
+        "长系统提示词放前面，让 prefix cache 一直命中",
+        "KV 账单按请求叠加，上下文是并发能力的第一杠杆"
+      ]
+    }
+  ]
+}

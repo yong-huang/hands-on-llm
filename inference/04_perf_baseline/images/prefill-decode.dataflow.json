@@ -1,0 +1,217 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Prefill 与 Decode：一次请求的两段人生",
+    "locale": "zh-CN",
+    "viewBox": [
+      1080,
+      540
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "two-phases",
+        "label": "两段式主路径",
+        "focus": [
+          "prompt",
+          "prefill",
+          "kv",
+          "decode",
+          "out"
+        ],
+        "note": "prefill 一次并行吃掉整段 prompt，decode 之后每次只算一个 token。"
+      },
+      {
+        "id": "metrics",
+        "label": "指标挂在哪里",
+        "focus": [
+          "ttft",
+          "tpot",
+          "kv"
+        ],
+        "note": "TTFT 挂在 prefill 上，吞吐挂在 decode 上，内存账挂在 KV cache 上。"
+      }
+    ]
+  },
+  "stages": [
+    {
+      "label": "输入"
+    },
+    {
+      "label": "Prefill 阶段"
+    },
+    {
+      "label": "KV Cache"
+    },
+    {
+      "label": "Decode 阶段"
+    },
+    {
+      "label": "输出"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "prompt",
+      "type": "frontend",
+      "label": "Prompt",
+      "sublabel": "整段用户输入",
+      "stage": 0,
+      "row": 0,
+      "tag": "N 个 token"
+    },
+    {
+      "id": "prefill",
+      "type": "backend",
+      "label": "Prefill 并行前向",
+      "sublabel": "N 个位置一次算完",
+      "stage": 1,
+      "row": 0,
+      "tag": "计算密集"
+    },
+    {
+      "id": "ttft",
+      "type": "external",
+      "label": "TTFT",
+      "sublabel": "首 token 延迟",
+      "stage": 1,
+      "row": 2,
+      "tag": "此处计时"
+    },
+    {
+      "id": "kv",
+      "type": "database",
+      "label": "KV Cache",
+      "sublabel": "K/V 张量留驻内存",
+      "stage": 2,
+      "row": 0,
+      "tag": "随上下文增长"
+    },
+    {
+      "id": "mem",
+      "type": "database",
+      "label": "内存峰值采样",
+      "sublabel": "长上下文差异在此",
+      "stage": 2,
+      "row": 2,
+      "tag": "基线卡账本"
+    },
+    {
+      "id": "decode",
+      "type": "backend",
+      "label": "Decode 循环",
+      "sublabel": "每步只算 1 个 token",
+      "stage": 3,
+      "row": 0,
+      "tag": "带宽受限"
+    },
+    {
+      "id": "tpot",
+      "type": "external",
+      "label": "tok/s / TPOT",
+      "sublabel": "每 token 产出速度",
+      "stage": 3,
+      "row": 2,
+      "tag": "此处计时"
+    },
+    {
+      "id": "out",
+      "type": "frontend",
+      "label": "流式回答",
+      "sublabel": "逐 token 推给用户",
+      "stage": 4,
+      "row": 0,
+      "tag": "直到 EOS"
+    }
+  ],
+  "flows": [
+    {
+      "id": "submit",
+      "from": "prompt",
+      "to": "prefill",
+      "label": "一次性提交",
+      "classification": "并行 N 位置",
+      "variant": "emphasis"
+    },
+    {
+      "id": "prefill-kv",
+      "from": "prefill",
+      "to": "kv",
+      "label": "写入 K/V",
+      "classification": "只算这一次"
+    },
+    {
+      "id": "kv-decode",
+      "from": "kv",
+      "to": "decode",
+      "label": "读上下文 + 追加",
+      "classification": "每步读写一次",
+      "variant": "emphasis"
+    },
+    {
+      "id": "emit",
+      "from": "decode",
+      "to": "out",
+      "label": "token 流",
+      "classification": "循环 ×N 步"
+    },
+    {
+      "id": "ttft-metric",
+      "from": "ttft",
+      "to": "prefill",
+      "label": "计时",
+      "classification": "观测",
+      "variant": "dashed",
+      "labelAt": [
+        315,
+        268
+      ]
+    },
+    {
+      "id": "mem-metric",
+      "from": "mem",
+      "to": "kv",
+      "label": "采样",
+      "classification": "观测",
+      "variant": "dashed",
+      "labelAt": [
+        530,
+        268
+      ]
+    },
+    {
+      "id": "tpot-metric",
+      "from": "tpot",
+      "to": "decode",
+      "label": "计时",
+      "classification": "观测",
+      "variant": "dashed",
+      "labelAt": [
+        745,
+        268
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "为什么宣传的 tok/s 看 decode 段",
+      "items": [
+        "prefill 只跑一次，decode 占一个请求 95% 以上的前向次数",
+        "decode 每步要把全部权重过一遍内存，瓶颈是带宽不是算力",
+        "所以量化能加速 decode：权重变小 = 每步少搬字节"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "基线卡怎么用",
+      "items": [
+        "TTFT 随 prompt tokens 线性增长，长系统提示词直接伤害体验",
+        "decode tok/s 对 prompt 长度不敏感，随模型规模下降",
+        "后续每个优化实验（量化/缓存/投机解码）都回来和这张卡对比"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "投机解码：起草、验证与回退",
+    "locale": "zh-CN",
+    "viewBox": [
+      900,
+      540
+    ],
+    "column_fit": "spread",
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "one-round",
+        "label": "一轮起草-验证",
+        "focus": [
+          "driver",
+          "target",
+          "draft"
+        ],
+        "note": "草稿模型一次吐 k 个候选，目标模型一次批量前向全部验证。"
+      }
+    ]
+  },
+  "participants": [
+    {
+      "id": "driver",
+      "type": "external",
+      "label": "解码驱动",
+      "sublabel": "接受率决定收益"
+    },
+    {
+      "id": "draft",
+      "type": "backend",
+      "label": "草稿 0.6B",
+      "sublabel": "小而快"
+    },
+    {
+      "id": "target",
+      "type": "backend",
+      "label": "目标 4B",
+      "sublabel": "大而准"
+    }
+  ],
+  "segments": [
+    {
+      "from": 150,
+      "to": 350,
+      "label": "起草与批量验证（k=4）"
+    },
+    {
+      "from": 390,
+      "to": 490,
+      "label": "接受 / 回退"
+    }
+  ],
+  "messages": [
+    {
+      "from": "driver",
+      "to": "draft",
+      "y": 180,
+      "label": "起草 4 个候选 token",
+      "variant": "default"
+    },
+    {
+      "from": "draft",
+      "to": "driver",
+      "y": 222,
+      "label": "候选序列",
+      "variant": "return"
+    },
+    {
+      "from": "driver",
+      "to": "target",
+      "y": 264,
+      "label": "一次批量前向验证 5 个位置",
+      "variant": "emphasis"
+    },
+    {
+      "from": "target",
+      "to": "driver",
+      "y": 306,
+      "label": "逐位置对照：一致则接受",
+      "variant": "return"
+    },
+    {
+      "from": "driver",
+      "to": "target",
+      "y": 400,
+      "label": "被拒位置回退：按目标分布重采样",
+      "variant": "security"
+    },
+    {
+      "from": "target",
+      "to": "driver",
+      "y": 440,
+      "label": "安全 token + 下一轮起点",
+      "variant": "return"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "draft",
+      "from": 174,
+      "to": 228,
+      "type": "backend"
+    },
+    {
+      "participant": "target",
+      "from": 258,
+      "to": 312,
+      "type": "backend"
+    },
+    {
+      "participant": "target",
+      "from": 394,
+      "to": 446,
+      "type": "backend"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "收益公式",
+      "items": [
+        "接受率 50~66% 时本机只有 0.8~1.1 倍：小草稿不免费、大目标不慢",
+        "k=24 起草开销压过收益，实测掉到 0.23~0.38 倍（负优化）",
+        "草稿与目标分布越接近、目标越慢，投机解码才越赚"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "无损的边界",
+      "items": [
+        "算法上被拒即回退，统计分布与目标模型一致",
+        "批量验证与逐步解码的浮点核不同，实测存在偶发 token 分歧"
+      ]
+    }
+  ]
+}
