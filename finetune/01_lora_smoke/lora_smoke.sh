@@ -30,8 +30,8 @@ do_apply() {
     env_py="$(ensure_llmlab_env)"
     step "apply" "确认 4bit 底座就绪（复用推理系列实验 02 的下载）"
     local m; m="$(model_dir)"
-    [[ -f "$m/config.json" ]] || { echo "错误：底座缺失 $m，先跑 inference/02_first_model" >&2; exit 1; }
-    echo "底座：$m"
+    [[ -f "$m/config.json" ]] || { echo "错误：底座缺失 ${m}，先跑 inference/02_first_model" >&2; exit 1; }
+    echo "底座：${m}"
 
     step "apply" "生成玩具数据集（40 条通用对答，chat 格式）"
     mkdir -p "$TMP"

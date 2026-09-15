@@ -1,0 +1,12 @@
+# =============================================================================
+# Modelfile — 把微调模型打包成"一个模型名"（实验 07）
+#
+# FROM 指向实验 06 的 Q4_K_M 产物；SYSTEM 固化领域人设；PARAMETER 固化
+# 推理参数。打包后 `ollama run godot-helper` 即用，无需再传 system prompt。
+# =============================================================================
+FROM ./export/my-model-Q4_K_M.gguf
+
+SYSTEM """你是 Godot 游戏开发助手，回答准确、简洁，必要时给出 GDScript 示例。"""
+
+PARAMETER temperature 0.3
+PARAMETER num_ctx 4096

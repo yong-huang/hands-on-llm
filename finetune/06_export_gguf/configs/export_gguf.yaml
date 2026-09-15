@@ -1,0 +1,16 @@
+# =============================================================================
+# export_gguf.yaml — 实验 06：合并导出配置
+#
+# 路径：底座(4bit) + LoRA adapter --fuse--> 合并模型(fp16)
+#       --export-gguf--> F16 GGUF --llama-quantize--> 我的模型 Q4_K_M
+# =============================================================================
+model: "~/models/mlx/Qwen3-4B-Instruct-2507-4bit"
+adapter_dir: "../03_qlora_train/adapters"
+fused_dir: "export/fused"          # fuse 的完整产物（fp16，约 8GB）
+gguf_f16: "export/my-model-F16.gguf"
+gguf_q4: "export/my-model-Q4_K_M.gguf"
+quant_type: "Q4_K_M"
+
+verify:
+  port: 8906
+  prompt: "用 GDScript 写一个让角色跳跃的最小示例，并解释 move_and_slide 的作用。"

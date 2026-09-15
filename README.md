@@ -89,10 +89,10 @@ cd ../02_first_model && ./first_model.sh  # 下载 Qwen3 小杯，双路线对�
 | 02 | [领域数据集构造](finetune/02_dataset/README.md) | Godot 问答 120 条：清洗/质检/切分 90/20/10 | ✅ |
 | 03 | [QLoRA 正式训练](finetune/03_qlora_train/README.md) | 600 步真训：loss 曲线三段判读 + checkpoint | ✅ |
 | 04 | [微调评估](finetune/04_eval/README.md) | 领域/通用 10 题前后对比 + 遗忘检查（检出 1 例，附整改预案） | ✅ |
-| 05 | 超参小实验 | r×lr 网格 + 数据混合整改复测 | ⏳ |
-| 06 | 合并与导出 GGUF | fuse → GGUF Q4_K_M → llama.cpp 验证 | ⏳ |
-| 07 | Ollama 打包发布 | Modelfile + 领域 SYSTEM 人设 | ⏳ |
-| 08 | 🏁 你的模型上线 + 微调实验档案 | OpenAI 服务过压测 + 8 实验故事线 | ⏳ |
+| 05 | [超参小实验](finetune/05_hyperparams/README.md) | r×lr 网格 + 数据混合整改复测 | ✅ |
+| 06 | [合并与导出 GGUF](finetune/06_export_gguf/README.md) | fuse → GGUF Q4_K_M → llama.cpp 验证 | ✅ |
+| 07 | [Ollama 打包发布](finetune/07_ollama_package/README.md) | Modelfile + 领域 SYSTEM 人设 | ✅ |
+| 08 | [🏁 你的模型上线 + 微调实验档案](finetune/08_capstone/README.md) | OpenAI 服务过压测 + 8 实验故事线 | ✅ |
 
 **已披露的诚实结论**（实验 04）：首版 600 步在 90 条样本上过拟合——领域改善率
 5/10、通用回退 1 例，整改预案（混入通用数据 / 降 lr / 收窄层数）已写入报告，
@@ -113,8 +113,7 @@ hands-on-llm/
 │   ├── 04_perf_baseline/
 │   ├── 05_gguf_quant/ … 13_capstone/
 ├── finetune/                 # 微调姊妹线（MLX QLoRA，8 实验）
-│   ├── 01_lora_smoke … 04_eval/   # 第一阶段已交付
-│   └── …（05-08 见微调线总表）
+│   ├── 01_lora_smoke/ … 08_capstone/
 ├── results/                  # 全系列实测数据卡（基线/量化/并发/KV/档案）
 │   ├── baseline_card.md      # 实验 04：性能基线卡（全系列对照组）
 │   ├── gguf_quant_card.md    # 实验 05：GGUF 量化三角卡

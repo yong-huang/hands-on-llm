@@ -27,7 +27,7 @@ do_apply() {
     local m data
     m="$(conf model)"
     data="$(conf data_dir)"
-    [[ -f "$m/config.json" ]] || { echo "错误：底座缺失 $m（跑 inference/02_first_model）" >&2; exit 1; }
+    [[ -f "$m/config.json" ]] || { echo "错误：底座缺失 ${m}（跑 inference/02_first_model）" >&2; exit 1; }
     [[ -f "$data/train.jsonl" ]] || {
         echo "错误：缺 $data/train.jsonl —— 先跑 ../02_dataset/dataset.sh" >&2; exit 1; }
     echo "✓ 底座与数据集就绪（train $(wc -l < "$data/train.jsonl") 条）"
@@ -71,7 +71,7 @@ do_observe() {
 do_clean() {
     step "clean" "清理 tmp/（adapters/ 是后续实验的输入，默认保留）"
     rm -rf "$TMP"
-    echo "删除 adapters 的命令：rm -rf $ADAPTERS（实验 04/06 会失效）"
+    echo "删除 adapters 的命令：rm -rf ${ADAPTERS}（实验 04/06 会失效）"
 }
 
 main() {

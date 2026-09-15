@@ -25,7 +25,7 @@ print(json.dumps(yaml.safe_load(open('configs/frameworks.yaml'))['collect']['car
         if [[ -f "$path" ]]; then
             echo "✓ $card"
         else
-            echo "✗ 缺失 $card（对应实验尚未跑或被清理）"
+            echo "✗ 缺失 ${card}（对应实验尚未跑或被清理）"
             missing=1
         fi
     done

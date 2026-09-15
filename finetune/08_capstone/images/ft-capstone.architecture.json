@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "我的模型上线：微调收官服务",
+    "locale": "zh-CN",
+    "viewBox": [1000, 480],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      { "id": "serve-path", "label": "服务主路径", "focus": ["clients", "server", "my_gguf"], "note": "OpenAI 兼容端点 + 我的模型，Godot 助手正式上线。" },
+      { "id": "archive", "label": "实验档案", "focus": ["bench", "archive"], "note": "压测数据与 01-07 全部数据卡汇成微调实验档案。" }
+    ]
+  },
+  "components": [
+    { "id": "clients", "type": "external", "label": "Godot 开发者", "sublabel": "OpenAI 兼容客户端", "pos": [70, 200], "size": [150, 62] },
+    { "id": "server", "type": "backend", "label": "llama-server", "sublabel": ":8902 · 我的模型", "pos": [400, 200], "size": [170, 62], "tag": "正式服务" },
+    { "id": "my_gguf", "type": "database", "label": "my-model Q4_K_M", "sublabel": "微调合并产物 2.3GB", "pos": [720, 200], "size": [170, 62] },
+    { "id": "bench", "type": "external", "label": "压测器", "sublabel": "并发 1/2/4", "pos": [400, 380], "size": [170, 62] },
+    { "id": "archive", "type": "database", "label": "微调实验档案", "sublabel": "01-08 数据一条故事线", "pos": [720, 380], "size": [170, 62], "tag": "results/" }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "收官交付物", "wraps": ["server", "my_gguf", "archive"], "pad": 16 }
+  ],
+  "connections": [
+    { "from": "clients", "to": "server", "label": "HTTP /v1", "variant": "emphasis" },
+    { "from": "server", "to": "my_gguf", "label": "mmap 加载" },
+    { "from": "bench", "to": "server", "label": "压测打点", "variant": "dashed" },
+    { "from": "bench", "to": "archive", "label": "数据汇入", "variant": "dashed" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "收官验收",
+      "items": [
+        "curl /v1/chat/completions 用我的模型对话成功",
+        "压测 0 错误，吞吐与延迟进入报告",
+        "微调实验档案覆盖 01-08 全部关键数据"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "这套微调闭环教会了什么",
+      "items": [
+        "数据质量优先：120 条人工撰写样本 + 通用数据混合",
+        "lr 的影响大于 r：网格实验替代拍脑袋",
+        "评估必须泛化：领域新题 + 通用回归双向检查"
+      ]
+    }
+  ]
+}

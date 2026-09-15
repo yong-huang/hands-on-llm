@@ -1,0 +1,47 @@
+# =============================================================================
+# capstone_ft.yaml — 实验 08：我的模型上线服务与压测参数
+#
+# 服务就是实验 06 的产物：llama-server + my-model-Q4_K_M.gguf。
+# 压测口径沿用推理系列实验 10，但梯度缩短为 1/2/4（Godot 助手的真实并发画像）。
+# =============================================================================
+service:
+  gguf: "../06_export_gguf/export/my-model-Q4_K_M.gguf"
+  port: 8902
+  host: "127.0.0.1"
+  ctx: 4096
+  slots: 4
+  system: "你是 Godot 游戏开发助手，回答准确、简洁，必要时给出 GDScript 示例。"
+
+bench:
+  levels: [1, 2, 4]
+  reqs_per_worker: 3
+  max_tokens: 128
+
+prompts:
+  - "GDScript 里怎么声明带类型的变量？"
+  - "CharacterBody2D 怎么实现跳跃？"
+  - "信号和直接调用方法有什么区别？"
+  - "move_and_slide 和 move_and_collide 怎么选？"
+  - "怎么实现单向平台？"
+  - "Area2D 的 body_entered 什么时候触发？"
+
+archive:
+  cards:
+    - name: 数据集质检与切分
+      path: "finetune/02_dataset/data"
+      kind: dataset
+    - name: QLoRA 训练卡
+      path: "results/qlora_train_card.md"
+      kind: md
+    - name: 首版评估报告
+      path: "results/finetune_eval_report.md"
+      kind: md
+    - name: 整改复测报告
+      path: "results/finetune_eval_report_v2.md"
+      kind: md
+    - name: 超参网格卡
+      path: "results/hyperparams_card.md"
+      kind: md
+    - name: 导出产物报告
+      path: "results/export_gguf_report.md"
+      kind: md

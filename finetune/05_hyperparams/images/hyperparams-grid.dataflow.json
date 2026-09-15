@@ -1,0 +1,168 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "超参网格与整改复测",
+    "locale": "zh-CN",
+    "viewBox": [
+      1080,
+      560
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "grid-path",
+        "label": "网格主路径",
+        "focus": [
+          "godot",
+          "grid4",
+          "pick"
+        ],
+        "note": "4 组配置各 200 步，只变量化 r 与 lr，按最优 Val loss 选组。"
+      },
+      {
+        "id": "remix-path",
+        "label": "整改复测",
+        "focus": [
+          "mixed",
+          "retrain",
+          "retest"
+        ],
+        "note": "最优超参 × 混合数据重训，回应实验 04 的遗忘发现。"
+      }
+    ]
+  },
+  "stages": [
+    {
+      "label": "输入"
+    },
+    {
+      "label": "网格"
+    },
+    {
+      "label": "选优"
+    },
+    {
+      "label": "整改"
+    },
+    {
+      "label": "复测"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "godot",
+      "type": "database",
+      "label": "Godot 数据",
+      "sublabel": "train 90 条",
+      "stage": 0,
+      "row": 0,
+      "tag": "实验 02 产物"
+    },
+    {
+      "id": "grid4",
+      "type": "backend",
+      "label": "4 组网格",
+      "sublabel": "r∈{8,16} × lr 两组",
+      "stage": 1,
+      "row": 0,
+      "tag": "每组 200 步"
+    },
+    {
+      "id": "pick",
+      "type": "backend",
+      "label": "按 Val loss 选优",
+      "sublabel": "5e-5 全面更优",
+      "stage": 2,
+      "row": 0,
+      "tag": "lr > r"
+    },
+    {
+      "id": "mixed",
+      "type": "database",
+      "label": "混合数据",
+      "sublabel": "Godot 90 + 通用 40",
+      "stage": 3,
+      "row": 0,
+      "tag": "整改预案"
+    },
+    {
+      "id": "retrain",
+      "type": "backend",
+      "label": "最优组重训",
+      "sublabel": "r8 · lr5e-5",
+      "stage": 3,
+      "row": 2,
+      "tag": "200 步"
+    },
+    {
+      "id": "retest",
+      "type": "external",
+      "label": "复测评估",
+      "sublabel": "领域 7/10 · 遗忘 0",
+      "stage": 4,
+      "row": 0,
+      "tag": "闭环 ✓"
+    }
+  ],
+  "flows": [
+    {
+      "id": "into-grid",
+      "from": "godot",
+      "to": "grid4",
+      "label": "4 组各训 200 步",
+      "variant": "emphasis"
+    },
+    {
+      "id": "select",
+      "from": "grid4",
+      "to": "pick",
+      "label": "Val loss 对比"
+    },
+    {
+      "id": "prepare",
+      "from": "pick",
+      "to": "mixed",
+      "label": "带最优超参",
+      "variant": "emphasis"
+    },
+    {
+      "id": "retrain",
+      "from": "mixed",
+      "to": "retrain",
+      "label": "重训",
+      "labelAt": [
+        745,
+        280
+      ]
+    },
+    {
+      "id": "retest",
+      "from": "retrain",
+      "to": "retest",
+      "label": "同口径评估",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "网格结论",
+      "items": [
+        "lr 的影响大于 r：5e-5 组 Val loss 2.85 vs 1e-4 组 3.21",
+        "r 翻倍（8→16）只带来次要差异——90 条数据的瓶颈不在秩",
+        "混合数据组 Val loss 2.51 全场最优：通用数据不是干扰是正则"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "整改闭环",
+      "items": [
+        "实验 04 发现：领域改善率 5/10、通用回退 1 例",
+        "整改后复测：领域改善率 7/10、遗忘清零",
+        "教训固化：首版训练就该混入 20%~50% 通用指令"
+      ]
+    }
+  ]
+}

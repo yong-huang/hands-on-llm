@@ -23,3 +23,4 @@ models/
 *.png.tmp
 finetune/*/tmp/
 finetune/*/outputs/
+finetune/07_ollama_package/Modelfile

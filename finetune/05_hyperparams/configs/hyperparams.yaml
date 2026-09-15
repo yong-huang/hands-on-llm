@@ -1,0 +1,30 @@
+# =============================================================================
+# hyperparams.yaml — 实验 05：超参网格 + 数据混合整改
+#
+# 网格设计（一次只变一组）：r∈{8,16} × lr∈{1e-4,5e-5}，每组 200 步
+# （实验 03 的曲线显示 200 步已过快速学习区）。
+# 整改复测：用网格最优超参，在「Godot 90 条 + 通用 40 条」混合数据上重训，
+# 再跑实验 04 的评估对比遗忘是否消失。
+# =============================================================================
+model: "~/models/mlx/Qwen3-4B-Instruct-2507-4bit"
+godot_data: "../02_dataset/data"
+eval_config: "../04_eval/configs/eval_sets.yaml"
+eval_script: "../04_eval/demo_eval.py"
+
+grid:
+  iters: 200
+  batch_size: 4
+  max_seq_length: 1024
+  steps_per_report: 50
+  steps_per_eval: 50
+  save_every: 1000            # 网格点不存中途 checkpoint
+  configs:
+    - { r: 8,  lr: 1.0e-4, tag: "r8_lr1e4" }
+    - { r: 8,  lr: 5.0e-5, tag: "r8_lr5e5" }
+    - { r: 16, lr: 1.0e-4, tag: "r16_lr1e4" }
+    - { r: 16, lr: 5.0e-5, tag: "r16_lr5e5" }
+
+remix:
+  general_pairs: 40           # 混入通用指令条数（占混合集 31%，落在 20~50% 预案区间）
+  iters: 200
+  toy_data_script: "../01_lora_smoke/demo_toy_data.py"

@@ -1,0 +1,188 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "从 LoRA adapter 到我的模型 GGUF",
+    "locale": "zh-CN",
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "export-path",
+        "label": "导出主路径",
+        "focus": [
+          "adapter",
+          "fuse",
+          "gguf16",
+          "quant",
+          "verify"
+        ],
+        "note": "合并 → 转换 → 量化 → 加载验证，四步拿到可分发的产物。"
+      }
+    ]
+  },
+  "lanes": [
+    {
+      "id": "input",
+      "label": "输入"
+    },
+    {
+      "id": "convert",
+      "label": "格式转换"
+    },
+    {
+      "id": "verify",
+      "label": "验证"
+    }
+  ],
+  "phases": [
+    {
+      "id": "merge",
+      "label": "合并",
+      "fromCol": 0,
+      "toCol": 1
+    },
+    {
+      "id": "convert",
+      "label": "转换量化",
+      "fromCol": 2,
+      "toCol": 3,
+      "variant": "emphasis"
+    },
+    {
+      "id": "accept",
+      "label": "验收",
+      "fromCol": 4,
+      "toCol": 5
+    }
+  ],
+  "groups": [],
+  "mainPath": [
+    "adapter",
+    "fuse",
+    "gguf16",
+    "quant",
+    "verify"
+  ],
+  "nodes": [
+    {
+      "id": "adapter",
+      "lane": "input",
+      "col": 0,
+      "type": "database",
+      "label": "LoRA adapter",
+      "sublabel": "16.5M 参数",
+      "width": 140
+    },
+    {
+      "id": "base",
+      "lane": "input",
+      "col": 1,
+      "type": "database",
+      "label": "4bit 底座",
+      "sublabel": "2.1GB",
+      "width": 132
+    },
+    {
+      "id": "fuse",
+      "lane": "convert",
+      "col": 1,
+      "type": "backend",
+      "label": "mlx_lm fuse",
+      "sublabel": "合并 + 反量化",
+      "width": 140,
+      "tag": "--dequantize"
+    },
+    {
+      "id": "gguf16",
+      "lane": "convert",
+      "col": 2,
+      "type": "database",
+      "label": "F16 GGUF",
+      "sublabel": "7.5GB · HF 布局",
+      "width": 132
+    },
+    {
+      "id": "quant",
+      "lane": "convert",
+      "col": 3,
+      "type": "backend",
+      "label": "llama-quantize",
+      "sublabel": "→ Q4_K_M 2.3GB",
+      "width": 148
+    },
+    {
+      "id": "verify",
+      "lane": "verify",
+      "col": 4,
+      "type": "external",
+      "label": "llama-server 验证",
+      "sublabel": "答 Godot 题 ✓",
+      "width": 150
+    },
+    {
+      "id": "ollama",
+      "lane": "verify",
+      "col": 5,
+      "type": "external",
+      "label": "Ollama 打包",
+      "sublabel": "实验 07 衔接",
+      "width": 140,
+      "tag": "可选"
+    }
+  ],
+  "edges": [
+    {
+      "id": "load",
+      "from": "adapter",
+      "to": "fuse",
+      "label": "挂载",
+      "variant": "emphasis"
+    },
+    {
+      "id": "fuse-out",
+      "from": "fuse",
+      "to": "gguf16",
+      "label": "反量化导出",
+      "variant": "emphasis"
+    },
+    {
+      "id": "quantize",
+      "from": "gguf16",
+      "to": "quant",
+      "label": "再量化"
+    },
+    {
+      "id": "accept",
+      "from": "quant",
+      "to": "verify",
+      "label": "加载对话",
+      "variant": "emphasis"
+    },
+    {
+      "id": "base-in",
+      "from": "base",
+      "to": "fuse",
+      "label": "底座"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "两个必须知道的坑",
+      "items": [
+        "fuse 不加 --dequantize 会保留 4bit 的 scales/biases，llama.cpp 无法映射",
+        "MLX 的 GGUF 导出不支持 qwen3 架构——要走 llama.cpp 转换脚本"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "验收标准",
+      "items": [
+        "Q4_K_M 约 2.3GB：每参数 ~4.6 bit，符合量化预期",
+        "llama-server 能加载并正确回答领域问题",
+        "F16 与 Q4 两份产物都在，按场景分发"
+      ]
+    }
+  ]
+}

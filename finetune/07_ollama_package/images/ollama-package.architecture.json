@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Ollama 打包：raw GGUF 与 Modelfile 的差别",
+    "locale": "zh-CN",
+    "viewBox": [1000, 500],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      { "id": "package-path", "label": "打包路径", "focus": ["gguf", "modelfile", "my_model"], "note": "Modelfile 把权重、人设、参数固化成一个模型名。" }
+    ]
+  },
+  "components": [
+    { "id": "gguf", "type": "database", "label": "my-model GGUF", "sublabel": "Q4_K_M · 2.3GB", "pos": [80, 200], "size": [160, 62] },
+    { "id": "modelfile", "type": "backend", "label": "Modelfile", "sublabel": "FROM / SYSTEM / PARAMETER", "pos": [360, 200], "size": [170, 62] },
+    { "id": "my_model", "type": "backend", "label": "godot-helper", "sublabel": "ollama run 即用", "pos": [660, 200], "size": [160, 62], "tag": "一个模型名" }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "ollama 模型定义", "wraps": ["modelfile", "my_model"], "pad": 16 }
+  ],
+  "connections": [
+    { "from": "gguf", "to": "modelfile", "label": "FROM 引用", "variant": "emphasis" },
+    { "from": "modelfile", "to": "my_model", "label": "ollama create", "variant": "emphasis" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "打包带来了什么",
+      "items": [
+        "SYSTEM 人设固化：领域助手的身份不再依赖每次请求传入",
+        "PARAMETER 固化：temperature / num_ctx 有合理默认值",
+        "分发语义：ollama run godot-helper 一条命令即得领域助手"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "与 raw GGUF 跑法的边界",
+      "items": [
+        "权重完全相同——打包不改变模型能力，只固化默认模板与参数",
+        "raw 跑法（llama-server）更灵活：每次请求可覆盖 system 与参数",
+        "ollama 0.34 的 FROM 需要绝对路径，相对路径报 invalid model name"
+      ]
+    }
+  ]
+}
