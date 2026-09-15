@@ -1,0 +1,298 @@
+#!/usr/bin/env python
+"""godot_raw_qa.py — Godot 游戏开发问答原始数据（实验 02 的领域语料源）。
+
+每条 = (question, answer)。答案要求：可独立成立、含可验证事实、
+适度带最小代码片段。清洗与切分由 demo_clean_split.py 完成。
+"""
+
+PAIRS = [
+    # ── GDScript 基础 ─────────────────────────────────────────────
+    ("Godot 里 GDScript 的变量怎么声明？静态类型怎么写？",
+     "用 var 声明变量，冒号后跟类型即为静态类型：var speed: float = 300.0。也可用 := 让编译器自动推断类型（var name := \"Godot\"）。静态类型能在编辑器和编译期给出提示与检查，推荐尽量使用。"),
+    ("GDScript 里 const 和 var 有什么区别？",
+     "const 声明编译期常量，值必须在编写时确定且不可修改，例如 const MAX_HP := 100；var 是运行时变量可随时赋值。常量在性能上略优，且能防止被意外改动。"),
+    ("GDScript 的函数怎么定义？怎么写默认参数和返回类型？",
+     "用 func 关键字：func damage(amount: int) -> void: 表示接受 int 并无返回值。默认参数写作 func heal(amount: int = 10)。有返回值时必须写 -> 类型 并且保证每条路径都有 return。"),
+    ("GDScript 中 onready var 是干什么的？",
+     "onready var hp_bar := $HUD/HPBar 表示等到节点进入场景树（_ready 时机）才执行右侧赋值。这样可以在声明处直接取子节点，而不会因为场景树还没就绪而报错。Godot 4 中写作 @onready var。"),
+    ("Godot 4 的 @export 注解有什么用？",
+     "@export var speed: float = 300.0 会把变量暴露到编辑器检查器（Inspector）里，可以直接在面板上调整而不改代码。还可以导出资源与节点类型，例如 @export var texture: Texture2D，是配置与代码分离的基础手段。"),
+    ("GDScript 里怎么遍历数组和字典？",
+     "数组用 for item in arr，字典默认遍历键：for key in dict，取值用 dict[key] 或 items() 同时遍历键值：for k, v in dict.items()。索引遍历用 for i in arr.size()。"),
+    ("GDScript 怎么写条件与匹配？match 语句是什么？",
+     "条件用 if/elif/else。match 是模式匹配：match state: 里每个分支写一个模式（值、数组、字典、类型等），比长串 if-else 清晰，适合状态机与消息分发。"),
+    ("GDScript 中 signal 怎么声明和发射？",
+     "用 signal health_changed(new_hp) 声明信号，用 health_changed.emit(new_hp) 发射。Godot 4 用 emit 替代了旧版的 emit_signal()，参数签名在声明处定义，发射时按签名传参。"),
+    ("GDScript 的数组和字典是引用还是值拷贝？",
+     "都是引用。把数组赋给另一个变量后两者指向同一份数据，修改会互相影响；需要独立副本时用 arr.duplicate() 或 dict.duplicate()（嵌套结构需传 true 做深拷贝）。"),
+    ("GDScript 怎么格式化字符串？",
+     "推荐 % 或 str().：\"HP: %d/%d\" % [hp, max_hp] 按占位符填充；Godot 4 也支持类似 f-string 的写法：\"HP: %d\" % [hp] 与 \"...\".format()。调试打印直接用 print()。"),
+    ("_ready 和 _init 有什么区别？",
+     "_init 是构造阶段，脚本实例化时调用，此时节点还不在场景树里；_ready 在节点及其全部子节点都进入场景树后调用，适合获取子节点、连接信号等依赖场景树的操作。初始化成员用 _init，初始化依赖树的引用用 _ready。"),
+    ("Godot 里怎么注释代码？文档注释怎么写？",
+     "行注释用 #。给成员写文档注释用 ## 开头，写在声明上一行，会显示在编辑器帮助里：## 玩家当前生命值。@export var hp: int = 100。"),
+    ("GDScript 怎么实现单例（全局管理器）？",
+     "最常用 Autoload：项目设置 → Globals 添加脚本，Godot 会自动实例化为全局节点，任何脚本都能直接用其名字访问，如 GameState.add_score(10)。也可用静态变量 + static func 实现，但 Autoload 与场景树集成更好。"),
+    ("GDScript 中怎么安全地做类型转换？",
+     "显式转换用 int(3.7)（截断为 3）、float(\"3.5\")、str(123)。as 关键字用于对象类型：node as CharacterBody2D 失败时返回 null 而不是报错，适合可选类型检查。"),
+
+    # ── 节点与场景 ─────────────────────────────────────────────
+    ("Godot 的节点（Node）和场景（Scene）是什么关系？",
+     "节点是最小构建单元，具有属性、方法和信号；场景是以某个节点为根的节点树，保存为 .tscn 文件后可像对象一样实例化。场景即可复用的节点组合，游戏本质上是场景树套场景树。"),
+    ("Node2D 和 Control 有什么区别？分别什么时候用？",
+     "Node2D 是 2D 游戏世界的节点基类（位置用像素坐标，受 Camera2D 影响），适合精灵、角色、地图；Control 是 UI 基类（锚点、边距、主题），适合按钮、面板、血条。游戏对象用 Node2D 系，界面用 Control 系。"),
+    ("实例化场景用什么方法？instance 和 instantiate 有什么区别？",
+     "Godot 4 用 instantiate()：var enemy := preload(\"enemy.tscn\").instantiate()，再 add_child(enemy) 加入场景树。instance() 是 Godot 3 的旧写法。preload 在编译期加载，load 在运行时加载。"),
+    ("$符号和 get_node() 是什么关系？",
+     "$HPBar 是 get_node(\"HPBar\") 的语法糖，按路径查找子节点。$HUD/HPBar 等价于 get_node(\"HUD/HPBar\")。找不到节点时报错；可能不存在的节点用 get_node_or_null() 安全获取。"),
+    ("unique name (%) 是什么功能？",
+     "在场景里把节点设为 unique name 后，同场景内可用 %HPBar 直接访问，无需写完整路径。重构层级时引用不失效，是 Godot 4 推荐的节点引用方式。"),
+    ("怎么把子节点从场景树里移除并销毁？",
+     "remove_child(node) 把它移出场景树，node.queue_free() 在当前帧结束时安全销毁。直接 queue_free() 也可以，它会自动先脱离场景树。绝不要在信号回调里立即 free() 正在发信号的节点，容易崩溃。"),
+    ("PackedScene 怎么在运行时加载？preload 和 load 什么时候用哪个？",
+     "const EnemyScene := preload(\"res://scenes/enemy.tscn\") 在脚本加载时载入，适合必然用到的资源；var scene = load(path) 运行时按需加载，适合动态路径。两者都返回 PackedScene，调用 instantiate() 实例化。"),
+    ("场景重载（reload_current_scene）怎么用？",
+     "get_tree().reload_current_scene() 会卸载并重新实例化当前场景，常用于重开一局。若游戏状态放在 Autoload 里，注意重载场景不会重置 Autoload，需要手动 reset。"),
+    ("怎么切换场景？",
+     "get_tree().change_scene_to_file(\"res://scenes/level2.tscn\") 立即切换；或在 Godot 4 用 change_scene_to_packed(preloaded_scene)。切换在当前帧结束时执行，不要假设旧场景的 _exit_tree 之前还能访问新场景。"),
+    ("节点的 process_mode 有什么用？怎么实现暂停时 UI 仍可点击？",
+     "process_mode 决定节点受不受 get_tree().paused 影响。设置暂停：get_tree().paused = true；把暂停菜单的 process_mode 设为 PROCESS_MODE_WHEN_PAUSED，暂停时只有它会继续处理输入与逻辑。"),
+
+    # ── 信号与通信 ─────────────────────────────────────────────
+    ("信号（signal）的观察者模式在 Godot 里怎么用？",
+     "声明方：signal died; 发射方 died.emit()。订阅方：enemy.died.connect(_on_enemy_died)。信号让发射方不需要知道谁在监听，是解耦节点通信的标准方式。"),
+    ("Godot 4 里 connect 的写法和 Godot 3 有什么区别？",
+     "Godot 4 用可调用的写法：button.pressed.connect(_on_pressed)；带参数用 bind：enemy.died.connect(_on_death.bind(reason))，绑定的参数会追加在信号参数之后。Godot 3 的 connect(\"pressed\", self, \"_on\") 写法已废弃。"),
+    ("怎么断开信号连接？怎么查一个信号有没有连接？",
+     "断开：enemy.died.disconnect(_on_enemy_died)。检查：enemy.died.is_connected(_on_enemy_died)。重复 connect 同一个可调用对象会被忽略（默认不会重复连接），跨场景销毁时 Godot 会自动断开指向已释放对象的连接。"),
+    ("父节点怎么监听所有子节点的信号？",
+     "利用信号冒泡写法：for child in get_children(): child.pressed.connect(_on_child_pressed.bind(child))，把子节点 bind 进回调区分来源；也可以在子节点把事件转发给自定义信号，由父节点统一订阅。"),
+    ("await 等待信号怎么用？",
+     "await get_tree().create_timer(1.5).timeout 会挂起当前协程 1.5 秒后继续；await animation_player.animation_finished 等动画播完。await 之后的代码在信号触发时恢复执行，期间函数调用者不会阻塞。"),
+    ("信号和直接调用对方方法相比好在哪里？",
+     "信号反向解耦：发射方不需要引用监听方，新增监听者不改发射方代码；直接调用要求双方互相持有引用，层级重构时容易断。跨层级的\"通知型\"事件用信号，父子节点的直接控制用方法调用。"),
+
+    # ── 生命周期与帧循环 ─────────────────────────────────────────
+    ("_process 和 _physics_process 有什么区别？",
+     "_process(delta) 每渲染帧调用一次，帧率不固定，适合视觉插值、UI 更新；_physics_process(delta) 按固定物理帧率（默认 60Hz）调用，适合移动、碰撞等物理逻辑，保证模拟稳定。移动角色应写在物理帧里。"),
+    ("delta 是什么？为什么移动要乘 delta？",
+     "delta 是距离上一帧的秒数。速度乘 delta（position.x += speed * delta）让移动按秒计算而不是按帧计算，帧率高低不同时移动速度一致，这就是帧率无关性。"),
+    ("Godot 的节点进入和离开场景树时依次调用哪些回调？",
+     "进入：_enter_tree 先于 _ready（子节点 _ready 先于父节点 _ready）；离开：_exit_tree。跨帧资源在 _exit_tree/_ready 里成对处理，比如连接/断开全局信号。"),
+    ("怎么在 Godot 里写延迟执行？",
+     "推荐协程：await get_tree().create_timer(seconds).timeout。需要可取消的计时用 Timer 节点：设置 wait_time 与 one_shot，连接 timeout 信号，start() 启动。场景树外的对象不能用 create_timer，需自管理。"),
+    ("引擎主循环里一帧大致发生了哪些阶段？",
+     "顺序大致是：物理帧（可多次）→ 处理输入 → _process → 渲染。物理与渲染帧率解耦：显示器 144Hz 时物理仍按 60Hz 跑，一帧内 physics_process 可能被调用多次或零次。"),
+
+    # ── 物理：CharacterBody2D ─────────────────────────────────────
+    ("CharacterBody2D 怎么实现重力与跳跃？",
+     "维护 var velocity := Vector2.ZERO；在 _physics_process 里：velocity.y += gravity * delta，跳键按下时 velocity.y = jump_speed，最后 move_and_slide()。is_on_floor() 判断落地，只在地面时允许跳跃。"),
+    ("move_and_slide() 和 move_and_collide() 有什么区别？",
+     "move_and_slide() 自动按 velocity 移动并沿碰撞面滑动，适合角色；move_and_collide() 返回 KinematicCollision2D 详细碰撞信息（法线、碰撞体），需要手动处理反弹或响应，适合子弹、自定义物理。"),
+    ("CharacterBody2D、RigidBody2D、StaticBody2D 分别什么时候用？",
+     "CharacterBody2D：自己控制移动的角色（碰撞由引擎处理，速度由你写）；RigidBody2D：由物理引擎驱动的刚体（施加力/冲量，适合掉落物、炸弹）；StaticBody2D：不动的墙和地板。Area2D 不是物理体，只做范围检测。"),
+    ("RigidBody2D 怎么施加冲量让它弹跳？",
+     "调用 apply_central_impulse(Vector2(0, -500)) 立即改变速度，或 apply_central_force() 持续施力。不要直接改 RigidBody2D 的 position，那会破坏物理模拟；要用 PhysicsServer 或施加冲量。"),
+    ("碰撞层（layer）和掩码（mask）有什么区别？",
+     "layer 是\"我在哪层\"，mask 是\"我检测哪些层\"。玩家 layer=1 mask=2|4 表示玩家被 2、4 层的物体碰撞。配置在检查器的 Collision 部分或代码里 collision_layer/collision_mask 赋位掩码。"),
+    ("Area2D 的 body_entered 信号什么时候触发？",
+     "当启用监测（monitoring）且一个物理体进入 Area2D 范围时触发 body_entered(body)。适合拾取物、触发器、伤害区域。需要对方是 monitorable 的物理体；重叠期间 body_exited 离开时触发。"),
+
+    # ── UI 与 Control ─────────────────────────────────────────────
+    ("Godot 的锚点（anchor）和边距怎么决定 UI 布局？",
+     "Control 的 anchors 定义相对父矩形的四条参考线（0~1），offset 是相对锚点的偏移。左上角贴角：anchor 全 0；全屏拉伸：anchor right/bottom=1。检查器的 Layout 菜单提供常用预设（居中、全屏、底部等）。"),
+    ("VBoxContainer 和 HBoxContainer 是什么？",
+     "容器自动排列子 Control：VBoxContainer 垂直堆叠，HBoxContainer 水平排列，可设 separation 控制间距。容器会接管子节点的位置与大小，手动改子节点坐标会被覆盖，这是新手常见困惑。"),
+    ("怎么让 Label 显示变量并实时刷新？",
+     "label.text = \"分数：%d\" % score，在数值变化处或 _process 里刷新。更优雅的做法：分数变化时 emit signal，由 UI 节点订阅后更新，逻辑与显示解耦。"),
+    ("ProgressBar 怎么做血条平滑过渡？",
+     "显示值与目标值分离：target_hp 变化后，在 _process 里 bar.value = lerpf(bar.value, target_hp, 10 * delta) 做插值逼近，血条就会平滑滑动而不是跳变。"),
+    ("Godot 4 的主题（Theme）怎么统一 UI 风格？",
+     "创建 Theme 资源，设置各 Control 类型的 StyleBox/字体/颜色，然后赋给根 Control 或项目设置 GUI > Theme。子 Control 自动继承主题，覆盖时单独在节点上设置局部主题或主题覆盖。"),
+
+    # ── 动画与 Tween ─────────────────────────────────────────────
+    ("AnimationPlayer 和 Tween 分别适合什么场景？",
+     "AnimationPlayer：编辑器里编排的关键帧动画（属性轨、调用轨、音频轨），可复用可预览；Tween：代码里即时创建的程序化动画，适合 UI 弹跳、相机推移等运行时才知道目标的动画。Godot 4 用 create_tween()。"),
+    ("Godot 4 怎么用 Tween 做一个按钮弹入动画？",
+     "var tw := create_tween(); button.scale = Vector2.ZERO; tw.tween_property(button, \"scale\", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)。链式调用可串联多个属性动画，并行用 set_parallel(true) 或 tw.parallel()。"),
+    ("怎么在动画结束时执行代码？",
+     "AnimationPlayer：连接 animation_finished 信号，或在动画里加 Call Method 轨道直接调函数。Tween：tw.finished 信号，或 tw.tween_callback(_on_done) 在链尾插入回调。"),
+    ("AnimatedSprite2D 怎么播放帧动画并切换动作？",
+     "把 SpriteFrames 资源赋给 AnimatedSprite2D，里面建 idle/run/jump 等动画；代码 sprite.play(\"run\") 播放，切换动作时 play(\"jump\")。用 animation_finished 监听非循环动画结束。"),
+
+    # ── 资源与文件 ─────────────────────────────────────────────
+    ("Resource 和 Node 有什么区别？自定义资源什么时候用？",
+     "Node 是场景树成员有生命周期；Resource 是数据容器（可保存为 .tres/.res），不进入场景树。把敌人属性、武器表做成自定义 Resource（class_name extends Resource + @export 字段），策划在编辑器里填数据，代码统一读取，是数据驱动设计的标准做法。"),
+    ("preload、load、ResourceLoader 有什么区别？",
+     "preload 编译期加载路径常量引用；load 运行时加载；ResourceLoader.load_stream_raw 等提供底层控制。资源默认有缓存：同一路径 load 两次得到同一实例，真正重新加载用 ResourceLoader.load(path, \"\", CACHE_MODE_REPLACE)。"),
+    ("怎么保存和读取玩家数据（存档）？",
+     "用 FileAccess：FileAccess.open(\"user://save.json\", FileAccess.WRITE)，存 JSON.stringify(data)，读用 open(...READ) + JSON.parse。user:// 目录指向用户数据目录，跨平台安全。加密可用 open_encrypted_with_pass。"),
+    ("user:// 和 res:// 有什么区别？",
+     "res:// 是项目资源目录，打包后只读；user:// 是操作系统用户数据目录（可读写），存档、配置、日志都应写在这里。运行时生成的任何文件都不能写进 res://。"),
+    ("Autoload 的数据在场景切换时会丢失吗？",
+     "不会。Autoload 节点挂在根上、独立于 current_scene，场景切换不影响它。这正是把 GameState（分数、背包、关卡进度）放 Autoload 的原因；需要重开一局时给 Autoload 写 reset() 手动清空。"),
+
+    # ── 输入处理 ─────────────────────────────────────────────
+    ("Input Map 是什么？为什么要用动作而不是硬编码按键？",
+     "Input Map 把抽象动作（jump、shoot）映射到按键/手柄/鼠标。代码里 Input.is_action_just_pressed(\"jump\")，换键位、支持手柄都不用改代码。项目设置 → Input Map 里配置。"),
+    ("is_action_pressed、is_action_just_pressed 有什么区别？",
+     "is_action_pressed 按住期间每帧都为 true（适合持续移动）；is_action_just_pressed 只在按下的那一帧为 true（适合跳跃、开火）。对应还有 is_action_released 检测松开帧。"),
+    ("怎么处理手柄和键盘同时输入？",
+     "在 Input Map 的同一动作下添加多个事件（键盘 W + 手柄左摇杆上），代码无需区分设备。摇杆轴用 Input.get_axis(\"move_left\", \"move_right\") 得到 -1~1 的模拟量，实现力度控制。"),
+    ("怎么让 UI 事件不穿透到游戏层？",
+     "Control 默认会消费鼠标事件（mouse_filter 为 STOP）。游戏层的输入用 _unhandled_input 处理而不在 _input 里，这样被 UI 吃掉的事件就不会再传给游戏逻辑，这是 Godot 输入分发的标准分层。"),
+
+    # ── 相机与画面 ─────────────────────────────────────────────
+    ("Camera2D 怎么跟随角色并且不抖？",
+     "把 Camera2D 设为角色子节点，或让相机在 _physics_process 里插值跟随：global_position = global_position.lerp(target, 8 * delta)。把相机的 process_callback 设为物理帧可避免渲染帧与物理帧错位造成的抖动。"),
+    ("怎么限制相机不看到地图外？",
+     "设置 Camera2D 的 limit_left/right/top/bottom 为世界边界像素值，相机会被钳制在矩形内。配合缩放 zoom 属性调整可视范围。"),
+    ("Godot 4 怎么改窗口分辨率和拉伸模式？",
+     "项目设置 → Display → Window 设 viewport 尺寸与 override；Stretch 模式选 canvas_items 让 UI 和游戏随窗口缩放，aspect 选 keep 保持比例。这是适配不同屏幕的核心设置。"),
+
+    # ── 音频 ─────────────────────────────────────────────
+    ("AudioStreamPlayer、AudioStreamPlayer2D、AudioStreamPlayerUI 有什么区别？",
+     "普通版全局播放（背景音乐）；2D 版带位置衰减与声像（世界中的音效）；UI 版只做界面音。播放：player.play()，音量用 volume_db（分贝），循环在 AudioStream 资源里设置。"),
+    ("怎么让多个相同音效同时播放而不互相打断？",
+     "每个 AudioStreamPlayer 同时只能播一个流。方案：AudioStreamPolyphonic 一次挂多路声音；或预先放一池 AudioStreamPlayer 轮流使用；音效短且频繁时用 polyphonic 最简单。"),
+
+    # ── 常见问题与调试 ─────────────────────────────────────
+    ("报错 Invalid get index 'xxx' (on base: 'Node') 是怎么回事？",
+     "运行时访问了节点上不存在的属性/脚本。常见原因：场景里忘了挂脚本、get_node 拿错了节点、或拿到的是通用 Node 而非目标类型。用 print(node.get_class()) 与 node.get_script() 排查，引用尽量用类型化导出变量。"),
+    ("怎么断点调试 GDScript？",
+     "在编辑器行号左侧点击设断点，用调试器面板查看调用栈、变量；或代码里写 breakpoint 语句。远程调试真机导出时可用调试端口。print() 与 push_error() 仍是快速定位的主力。"),
+    ("游戏卡顿怎么定位性能问题？",
+     "用调试器底部的 Monitors 看帧时间与内存；编辑器的 Profiler 面板按函数采样找热点。常见元凶：_process 里每帧实例化对象、过大的贴图、过多的 draw call（合并节点/图集）、物理里做射线过频。"),
+    ("Godot 导出游戏时报资源缺失怎么办？",
+     "检查导出预设的 Filters to export 是否误排除了文件；确认资源在 res:// 内且被引用（或手动加入非资源文件）。Windows 导出需要下载导出模板，模板版本必须与编辑器版本一致。"),
+    ("GDScript 怎么写自定义类的构造函数？",
+     "用 _init：class_name Enemy extends CharacterBody2D 后，写 _init(hp: int = 10): 设置初始状态。带参构造则实例化必须传参：Enemy.new(50)。@onready 在 _init 阶段还没生效，注意顺序。"),
+    ("class_name 是什么？和 extends 一起怎么用？",
+     "class_name Slime extends CharacterBody2D 把脚本注册为全局类型，任何地方可以直接 Slime.new()，还能用 is Slime 做类型检查、作为导出变量类型。一个脚本文件就是一个类。"),
+    ("怎么判断一个节点是不是某个类型？",
+     "用 is：if body is Enemy:；或 is_class(\"CharacterBody2D\") 按引擎类名检查。取类型化引用：var enemy := body as Enemy，失败为 null，随后判空再使用。"),
+
+    # ── 向量与数学 ─────────────────────────────────────────────
+    ("Vector2 的 normalized() 有什么用？什么时候必须用？",
+     "normalized() 把向量缩放成长度 1、只保留方向。移动输入合并后（右+下 得到 (1,1)）长度是 √2，斜着走会更快，必须 normalize() 后再乘速度，这是 2D 移动的标配步骤。"),
+    ("怎么计算两个节点的距离与方向？",
+     "距离：a.global_position.distance_to(b.global_position)；方向向量：a.global_position.direction_to(b.global_position)，返回单位向量，可直接乘速度做追踪弹。"),
+    ("look_at() 怎么让节点朝向目标？",
+     "look_at(target.global_position) 会旋转节点让 -X 朝向目标（Godot 2D 约定）。若素材朝向是 +X，可给节点加一层父级做偏移，或在绘制时旋转贴图。目标在自己正上方等特殊角度会报错，需要判空向量。"),
+    ("lerp 和 lerp_weight 有什么区别？",
+     "lerp(a, b, t) 在两个标量/向量间按比例 t∈[0,1] 插值；lerpf 是标量专用版。平滑跟随常写 position = position.lerp(target, 1 - exp(-speed * delta))，用帧率无关系数避免帧率越高跟得越快。"),
+    ("怎么用点积（dot）判断目标在自己前方还是后方？",
+     "dot(my_forward, to_target) > 0 在前方，< 0 在后方；结合归一化还能得到夹角余弦。配合叉积的 z 分量正负可以进一步判断目标在左侧还是右侧。"),
+    ("GDScript 里 angle 和 rotation 的关系是什么？",
+     "rotation 是节点的旋转弧度；向量有 angle() 方法返回它的方向弧度。让速度对齐朝向：velocity = Vector2.RIGHT.rotated(rotation) * speed，是 2D 朝向移动的标配写法。"),
+
+    # ── TileMap 与关卡 ─────────────────────────────────────────────
+    ("Godot 4.3 之后推荐用 TileMapLayer 还是 TileMap？",
+     "推荐 TileMapLayer：Godot 4.3 把旧 TileMap（多层内置）拆成多个独立 TileMapLayer 节点，每层一个节点，性能更好、控制更直接。旧 TileMap 仍可用但已标记过时。"),
+    ("TileSet 怎么给地块加碰撞？",
+     "在 TileSet 编辑器选中图集 → Tile 选项卡，为需要的地块添加物理层并绘制碰撞多边形。之后这些地块放进 TileMapLayer 会自动生成静态碰撞体，角色可以直接站上去。"),
+    ("怎么在代码里读取或修改某个坐标的地块？",
+     "Godot 4：tile_map_layer.get_cell_source_id(coords)、set_cell(coords, source_id, atlas_coords)，坐标用格子坐标（Vector2i）而不是像素。刷地板/探雾常用 set_cell 动态写地块。"),
+
+    # ── 粒子与特效 ─────────────────────────────────────────────
+    ("GPUParticles2D 怎么做一个一次性爆炸特效？",
+     "给 GPUParticles2D 配 ParticleProcessMaterial：emitting=false，勾选 One Shot，爆炸时 emitting=true 触发一轮。粒子数量、初速度方向（Direction/Spread）、重力、缩放曲线都在材质里调。"),
+    ("GPUParticles2D 和 CPUParticles2D 怎么选？",
+     "GPU 版性能高、功能全，适合大量粒子；CPU 版参数简单、兼容性好（老设备/软件渲染），数量少时无感知差异。导出到低端平台遇到粒子不显示，先换 CPUParticles2D 排查。"),
+    ("怎么让粒子跟随发射节点移动？",
+     "GPUParticles2D 默认在局部空间发射，local_coords=false 时粒子留在世界空间（拖尾效果好），true 时跟随节点（雨滴跟随云）。按特效语义选 local_coords。"),
+
+    # ── 着色器 ─────────────────────────────────────────────
+    ("Godot 的着色器语言是什么？2D 精灵着色器怎么起步？",
+     "Godot 着色器语言基于 GLSL。给 Sprite2D 建着色器：shader_type canvas_item; 然后 void fragment() { COLOR = texture(TEXTURE, UV); } 就是最小模板，可在此改 COLOR 做变色、描边、溶解等效果。"),
+    ("怎么从代码给着色器传参数？",
+     "着色器里声明 uniform float flash : source_color = 1.0;（或普通 float），代码里 material.set_shader_parameter(\"flash\", 1.0)。注意参数名要与 uniform 名完全一致，受伤害闪白就是这么实现的。"),
+    ("着色器报错但看不出哪里错，常见原因有哪些？",
+     "常见：canvas_item 着色器用了 3D 专用函数；uniform 类型拼错；COLOR 只能在 fragment/_light 里写；变量未初始化。编辑器着色器面板会输出行号错误，从第一条错误顺着修，后面往往是连带错误。"),
+    ("2D 想做受击闪白，着色器思路是什么？",
+     "fragment 里把贴图亮度提纯后与白色混合：COLOR.rgb = mix(COLOR.rgb, vec3(1.0), flash); flash 由代码在受击瞬间设 1、随后 Tween 归 0。不需要改贴图，一个 uniform 搞定。"),
+
+    # ── 导航与寻路 ─────────────────────────────────────────────
+    ("NavigationAgent2D 怎么让敌人自动绕障碍追玩家？",
+     "场景里放 NavigationRegion2D 并烘焙可行走区域；敌人挂 NavigationAgent2D，设置 target_position = player.global_position，然后在 _physics_process 里按 agent.get_next_path_position() 方向移动。障碍物需属于导航遮挡几何。"),
+    ("导航区域什么时候需要重新烘焙？",
+     "运行时不变化的关卡用编辑器烘焙即可；有可破坏墙体等动态障碍时，用 NavigationRegion2D 的 rebake 或动态 NavigationObstacle2D 影响避障。避障（velocity 避让）与寻路是两层：前者靠 avoidance，后者靠路径。"),
+    ("get_next_path_position 和 get_final_path_position 有什么区别？",
+     "get_next_path_position() 返回下一步应该走向的最近路径点（每帧调它移动）；get_final_path_position() 是终点。若 agent 已达终点，next 会等于 final，可用来判断到达。"),
+
+    # ── 状态机与游戏逻辑 ─────────────────────────────────────
+    ("怎么用 enum + match 写角色状态机？",
+     "enum State { IDLE, RUN, JUMP }；var state := State.IDLE；物理帧里 match state 分发处理，切换时直接 state = State.RUN 并处理进入/退出逻辑。小型状态机内联即可，复杂时拆成独立的 State 节点或资源。"),
+    ("角色多状态共用动画时，动画切换写在哪里最合适？",
+     "推荐在状态切换函数里统一处理：set_state(new_state) 内根据新状态调 sprite.play()，保证\"状态-动画\"映射只有一处，避免各处零散 play 造成不一致。"),
+    ("怎么实现受击无敌帧（闪烁期间不掉血）？",
+     "维护 invincible 计时器：受击时 invincible = 0.8 并闪烁；伤害判定处 if invincible > 0: return。计时段内通过设置材质 alpha 或精灵 visible 交替实现闪烁，计时归零恢复。"),
+
+    # ── 导出与发布 ─────────────────────────────────────
+    ("导出 Windows/macOS 版本需要什么前置条件？",
+     "编辑器 → 导出 → 添加对应平台预设；首次导出需在编辑器管理里下载与本版本一致的导出模板。macOS 导出还需处理签名/公证（本地测试可用 ad-hoc 签名），Windows 可选 rcedit 改图标与元信息。"),
+    ("怎么改导出游戏的名字和图标？",
+     "项目设置 → Application → Config 设 name 与 icon；导出预设里各平台还有专属字段（Windows 的 rcedit 信息、macOS 的 bundle id）。图标需提供 icns/ico 由 Godot 自动生成入口。"),
+    ("GDScript 脚本编译进游戏了吗？别人能还原我的代码吗？",
+     "导出时脚本以字节码形式打进 pck，不是明文，但可被工具反编译。敏感逻辑不要放客户端（服务器校验），必要时考虑混淆或关键计算上移到服务端。"),
+    ("怎么只更新资源而不重新导出整个游戏？",
+     "导出时勾选 Export with Debug 或使用 pck 补丁方案：把资源导出为独立 .pck，运行时 ProjectSettings.load_resource_pack() 动态加载，实现热更资源。"),
+
+    # ── 工程化与协作 ─────────────────────────────────────
+    ("Godot 项目该把哪些文件加进版本控制忽略列表？",
+     "忽略 .godot/（编辑器缓存，可随时重建）。其余 .tscn/.gd/.tres/project.godot 全部入库。团队协作时建议统一 Godot 小版本号，避免场景文件格式差异造成无意义 diff。"),
+    ("Godot 的 .godot 目录是什么？删了会怎样？",
+     ".godot/ 是编辑器生成的缓存目录（导入的贴图、脚本缓存、全局类缓存等）。删除后下次打开编辑器会自动重建，只是首次会重新导入资源。排查缓存损坏时删它是标准操作。"),
+    ("怎么安装和使用编辑器插件（Addon）？",
+     "把插件目录放进 res://addons/，项目设置 → Plugins 里勾选启用。常用插件如 Dialogic（对话）、Phantom Camera（相机）。选插件时核对 Godot 版本兼容，4.x 与 3.x 插件不通用。"),
+    ("多人协作时 .tscn 场景文件冲突怎么办？",
+     ".tscn 是文本格式可直接比对；减少冲突的实践：拆小场景、节点命名稳定、避免在大场景里频繁挪动大量节点。冲突解决后务必在编辑器里重新打开验证场景完整性。"),
+
+    # ── 存档与配置 ─────────────────────────────────────
+    ("ConfigFile 和 JSON 存配置各适合什么场景？",
+     "ConfigFile 适合 ini 风格的设置（分区+键值，如音量、分辨率），自带 get_value 带默认值；JSON 适合结构复杂的存档数据。两者都写到 user://。也可用自定义 Resource 存档（.tres），类型安全但可读性差。"),
+    ("怎么保存和读取自定义 Resource 作为存档？",
+     "class_name SaveData extends Resource 加 @export 字段；存：ResourceSaver.save(data, \"user://save.tres\")；读：ResourceLoader.load(\"user://save.tres\") as SaveData。注意版本迁移时要处理字段缺失。"),
+
+    # ── 常见坑 ─────────────────────────────────────
+    ("move_and_slide() 为什么不用乘 delta？",
+     "CharacterBody2D.move_and_slide() 内部会按物理帧时长处理位移，你只需把 velocity 设成\"每秒速度\"。相对地，手动改 position 的写法才需要自己乘 delta。两种风格混用是最常见的高速移动 bug 来源。"),
+    ("在 _ready 里 await 场景树相关调用安全吗？",
+     "_ready 时节点已在树里，await get_tree() 安全；但在 _init 里 get_tree() 为 null。若在节点即将被删除时还有未完成的 await，恢复执行后访问已释放节点会报错，需用 is_instance_valid() 自保护。"),
+    ("为什么信号回调里访问场景树节点会报已释放？",
+     "回调触发时目标节点可能已被 queue_free。安全写法：回调里先 if not is_instance_valid(node): return。对跨场景生命周期的信号，用弱引用或在 _exit_tree 里主动 disconnect。"),
+    ("中文路径或中文文件名会导致什么问题？",
+     "Godot 本身支持 UTF-8 路径，但某些导出模板、外部工具（如旧版 rcedit）与第三方库可能出问题。工程资源文件建议统一英文小写加下划线命名，显示文本再走本地化（TranslationServer/翻译 CSV）。"),
+    ("Godot 3 的教程代码在 Godot 4 里常见哪些不兼容？",
+     "高频差异：instance() → instantiate()；yield → await；connect 字符串写法 → connect(callable)；onready → @onready；export → @export；KinematicBody2D → CharacterBody2D；OS.get_ticks_usec → Time.get_ticks_usec()。看教程先确认版本。"),
+
+    # ── 信号与解耦进阶 ─────────────────────────────────────
+    ("EventBus（全局事件总线）在 Godot 里怎么实现？",
+     "建一个 Autoload 脚本集中声明跨系统信号：signal enemy_killed(id)、signal score_changed(v)。各系统 connect 它，发射方 EventBus.enemy_killed.emit(id)。优点是全局解耦，缺点是连接关系不直观，要控制数量避免变成「信号垃圾场」。"),
+    ("自定义信号可以带多少个参数？发射时参数不匹配会怎样？",
+     "参数数量没有硬限制，按需声明。发射时多余的参数被忽略、缺少的补 null（编辑器会告警）。建议把回调真正需要的参数写进 signal 签名，其余用 bind 绑定上下文。"),
+    ("await 一个永远不触发的信号会发生什么？",
+     "协程永久挂起，函数永远不会返回，也不会报错——这是隐性资源泄漏。必须超时的场景改用 Timer 或 create_timer 组合，或先 connect 再带超时逻辑统一处理。"),
+
+    # ── 物理进阶 ─────────────────────────────────────
+    ("怎么实现单向平台（只能从上面站、从下面穿过）？",
+     "平台的碰撞层设为独立层（如 layer 5），角色的 collision_mask 默认不含 5；跳跃后在上升阶段临时把 mask 加上 5 并在下落时移除，或用 one-way collision：在碰撞形状上勾选 One Way Collision，引擎只从指定方向阻挡。"),
+    ("is_on_wall()、is_on_ceiling() 什么时候返回 true？",
+     "在 move_and_slide() 调用后立即检查才有效：分别表示本次滑动中撞到了墙体（接近水平法线）和天花板（法线朝下）。配合 get_wall_normal() 可以做蹬墙跳。"),
+    ("怎么让移动平台带着角色一起走？",
+     "用 AnimatableBody2D（Godot 4）承载平台并用 AnimationPlayer/Tween 驱动其位置，开启 sync_to_physics。CharacterBody2D 站上去后 move_and_slide 的 floor 逻辑会自动跟随平台位移。"),
+
+    # ── 编辑器与效率技巧 ─────────────────────────────────────
+    ("编辑器里怎么快速复用一个节点的属性配置？",
+     "复制节点粘贴（Ctrl+C/V）会带属性；更规范的做法是把可复用配置做成 Resource（如自定义 StyleBox/曲线）保存为 .tres，多处引用同一份。改一处全局生效。"),
+    ("场景太多找节点很慢，有什么导航技巧？",
+     "场景面板支持搜索框按名过滤；编辑器里 Ctrl+点击 $ 引用可直接跳转节点；远程选项卡可查看运行中的场景树并实时检视属性——调试嵌套结构特别有用。"),
+    ("@tool 注解是干什么的？",
+     "@tool 让脚本在编辑器里也运行（不只是游戏运行时），用于自定义 Inspector 行为、编辑器内预览效果（如动态生成地形）。注意 @tool 脚本的改动会即时执行，写坏会影响编辑器，谨慎在 _ready 里放重逻辑。"),
+    ("怎么打印节点的完整信息辅助调试？",
+     "print(node) 输出节点与路径；print(node.get_children()) 看子节点；运行时场景树用编辑器底部「远程」选项卡查看最直观。"),
+    ("Camera2D 的 position_smoothing 是什么？",
+     "开启 position_smoothing_enabled 后相机不瞬移，而是按 position_smoothing_speed 平滑追上目标，天然消除跟随时的小抖动。需要即时响应（如屏震）时可临时关闭或用 offset 做位移。"),
+    ("怎么让游戏在任意帧率下手感一致？",
+     "三件事：移动逻辑放物理帧、速度按秒定义（乘 delta 或走 move_and_slide）、平滑类参数用帧率无关系数（1 - exp(-k * delta)）。固定时间步重放测试可验证手感一致性。"),
+]

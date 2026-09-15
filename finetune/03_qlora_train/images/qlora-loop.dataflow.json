@@ -1,0 +1,168 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "QLoRA 训练循环与 loss 曲线",
+    "locale": "zh-CN",
+    "viewBox": [
+      1080,
+      560
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "train-loop",
+        "label": "训练主循环",
+        "focus": [
+          "batch",
+          "fwd",
+          "loss",
+          "update"
+        ],
+        "note": "前向算 loss、反向只更新 A/B，主干全程冻结。"
+      },
+      {
+        "id": "curve-read",
+        "label": "曲线判读",
+        "focus": [
+          "curve",
+          "ckpt"
+        ],
+        "note": "快速学习区→平台期；val loss 回升即过拟合信号。"
+      }
+    ]
+  },
+  "stages": [
+    {
+      "label": "数据"
+    },
+    {
+      "label": "前向"
+    },
+    {
+      "label": "损失"
+    },
+    {
+      "label": "更新"
+    },
+    {
+      "label": "评估"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "batch",
+      "type": "frontend",
+      "label": "批次",
+      "sublabel": "90 条问答 · batch 4",
+      "stage": 0,
+      "row": 0,
+      "tag": "mask-prompt"
+    },
+    {
+      "id": "fwd",
+      "type": "backend",
+      "label": "前向传播",
+      "sublabel": "4bit 底座 + LoRA 旁路",
+      "stage": 1,
+      "row": 0,
+      "tag": "只算回答 token"
+    },
+    {
+      "id": "loss",
+      "type": "backend",
+      "label": "交叉熵损失",
+      "sublabel": "Train / Val 双曲线",
+      "stage": 2,
+      "row": 0,
+      "tag": "3.08 → 0.02"
+    },
+    {
+      "id": "update",
+      "type": "backend",
+      "label": "反向传播",
+      "sublabel": "Adam 只更新 A/B",
+      "stage": 3,
+      "row": 0,
+      "tag": "16.5M 可训参数"
+    },
+    {
+      "id": "ckpt",
+      "type": "database",
+      "label": "Checkpoint",
+      "sublabel": "每 200 步存档",
+      "stage": 3,
+      "row": 2,
+      "tag": "0000200/0400/0600"
+    },
+    {
+      "id": "curve",
+      "type": "external",
+      "label": "loss 曲线判读",
+      "sublabel": "学习区 · 平台期 · 过拟合",
+      "stage": 4,
+      "row": 0,
+      "tag": "val 不回升 ✓"
+    }
+  ],
+  "flows": [
+    {
+      "id": "feed",
+      "from": "batch",
+      "to": "fwd",
+      "label": "喂批",
+      "variant": "emphasis"
+    },
+    {
+      "id": "compute",
+      "from": "fwd",
+      "to": "loss",
+      "label": "算损失"
+    },
+    {
+      "id": "backprop",
+      "from": "loss",
+      "to": "update",
+      "label": "梯度回传",
+      "variant": "emphasis"
+    },
+    {
+      "id": "eval",
+      "from": "update",
+      "to": "curve",
+      "label": "每 100 步验证"
+    },
+    {
+      "id": "save",
+      "from": "update",
+      "to": "ckpt",
+      "label": "定期存档",
+      "variant": "dashed",
+      "labelAt": [
+        745,
+        300
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "曲线三段判读（本机实测）",
+      "items": [
+        "iter 20~140：快速学习区，loss 3.08 → 0.06",
+        "iter 140~600：平台期，train loss 贴 0.02——90 条已记住",
+        "val loss 4.04 → 3.98 未回升：未见灾难性过拟合，但 train/val 差距提醒泛化有限"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "挂机守则",
+      "items": [
+        "先 100 步 smoke 再挂长训，时长按实测 it/s 估算",
+        "save-every 200：崩溃最多损失 200 步",
+        "插电源、关盖不休眠：sudo pmset -c sleep 0"
+      ]
+    }
+  ]
+}

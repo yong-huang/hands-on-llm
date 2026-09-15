@@ -21,3 +21,5 @@ models/
 
 # 图管线中间产物
 *.png.tmp
+finetune/*/tmp/
+finetune/*/outputs/

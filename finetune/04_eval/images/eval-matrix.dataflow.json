@@ -1,0 +1,151 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "微调评估矩阵：领域/通用 × 基座/微调",
+    "locale": "zh-CN",
+    "viewBox": [
+      1080,
+      560
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "dual-model",
+        "label": "双模型同题作答",
+        "focus": [
+          "prompts",
+          "base",
+          "tuned"
+        ],
+        "note": "同一套题分别问基座与挂 adapter 的微调模型，temp=0 可复现。"
+      },
+      {
+        "id": "verdict",
+        "label": "两份判决",
+        "focus": [
+          "score",
+          "verdict"
+        ],
+        "note": "领域题看提升率，通用题看回退数——一条都不许忘。"
+      }
+    ]
+  },
+  "stages": [
+    {
+      "label": "题集"
+    },
+    {
+      "label": "双模型"
+    },
+    {
+      "label": "评分"
+    },
+    {
+      "label": "判决"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "prompts",
+      "type": "frontend",
+      "label": "评测题集",
+      "sublabel": "领域 10 题 + 通用 10 题",
+      "stage": 0,
+      "row": 1,
+      "tag": "措辞避开训练集"
+    },
+    {
+      "id": "base",
+      "type": "backend",
+      "label": "基座模型",
+      "sublabel": "4bit 原始权重",
+      "stage": 1,
+      "row": 0,
+      "tag": "对照组"
+    },
+    {
+      "id": "tuned",
+      "type": "backend",
+      "label": "微调模型",
+      "sublabel": "挂 LoRA adapter",
+      "stage": 1,
+      "row": 2,
+      "tag": "实验组"
+    },
+    {
+      "id": "score",
+      "type": "backend",
+      "label": "关键词评分",
+      "sublabel": "命中数 / 关键词总数",
+      "stage": 2,
+      "row": 1,
+      "tag": "自动最低标准"
+    },
+    {
+      "id": "verdict",
+      "type": "security",
+      "label": "领域提升 + 遗忘检查",
+      "sublabel": "胜率表 + 盲评模板",
+      "stage": 3,
+      "row": 1,
+      "tag": "双重验收"
+    }
+  ],
+  "flows": [
+    {
+      "id": "to-base",
+      "from": "prompts",
+      "to": "base",
+      "label": "同题作答"
+    },
+    {
+      "id": "to-tuned",
+      "from": "prompts",
+      "to": "tuned",
+      "label": "同题作答",
+      "variant": "emphasis"
+    },
+    {
+      "id": "base-score",
+      "from": "base",
+      "to": "score",
+      "label": "答案 A"
+    },
+    {
+      "id": "tuned-score",
+      "from": "tuned",
+      "to": "score",
+      "label": "答案 B",
+      "variant": "emphasis"
+    },
+    {
+      "id": "judge",
+      "from": "score",
+      "to": "verdict",
+      "label": "对比判定",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "双重验收标准",
+      "items": [
+        "领域题：微调分高于基座的比例就是「领域改善率」",
+        "通用题：任何一题回退都是灾难性遗忘的信号",
+        "关键词命中是最低标准，主观流畅度交给人工盲评表"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "若遗忘明显怎么整改",
+      "items": [
+        "训练集混入 20%~50% 通用指令数据重训",
+        "降学习率或减 epoch，缩小 LoRA 更新幅度",
+        "重训后必须重跑本实验复测，不能只看领域分"
+      ]
+    }
+  ]
+}

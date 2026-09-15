@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "领域数据集流水线：120 条 Godot 问答",
+    "locale": "zh-CN",
+    "viewBox": [1080, 420],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      { "id": "pipeline", "label": "清洗到切分", "focus": ["raw", "dedupe", "filter", "check", "split"], "note": "质量优先：120 条人工撰写问答过三道质检关卡再切分。" }
+    ]
+  },
+  "stages": [
+    { "label": "语料" },
+    { "label": "去重" },
+    { "label": "过滤" },
+    { "label": "质检" },
+    { "label": "切分" }
+  ],
+  "nodes": [
+    { "id": "raw", "type": "frontend", "label": "原始问答", "sublabel": "120 条人工撰写", "stage": 0, "row": 0, "tag": "Godot 领域" },
+    { "id": "dedupe", "type": "backend", "label": "近似去重", "sublabel": "问题归一化判重", "stage": 1, "row": 0, "tag": "去空白标点" },
+    { "id": "filter", "type": "security", "label": "长度过滤", "sublabel": "30~600 字符", "stage": 2, "row": 0, "tag": "过短无益 过长截断" },
+    { "id": "check", "type": "backend", "label": "格式校验", "sublabel": "三段式 · 角色齐全 · 非空", "stage": 3, "row": 0, "tag": "assert 全过" },
+    { "id": "split", "type": "database", "label": "90 / 20 / 10", "sublabel": "train / valid / test", "stage": 4, "row": 0, "tag": "间隔采样防聚簇", "width": 170 }
+  ],
+  "flows": [
+    { "id": "load", "from": "raw", "to": "dedupe", "label": "载入", "variant": "emphasis" },
+    { "id": "unique", "from": "dedupe", "to": "filter", "label": "唯一集" },
+    { "id": "quality", "from": "filter", "to": "check", "label": "有效样本" },
+    { "id": "split", "from": "check", "to": "split", "label": "切分", "variant": "emphasis" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "质量为什么大于数量",
+      "items": [
+        "90 条训练样本足以让 LoRA 学会领域措辞与事实风格",
+        "一条含糊的答案会教模型含糊——人工撰写时逐条过目",
+        "验证集 20 条间隔采样，避免相邻主题聚在同一侧"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "评估题是另一套题",
+      "items": [
+        "领域评估 10 题措辞与训练集不同，考泛化不考背诵",
+        "训练集里的原题评测出来的提升是记忆不是能力",
+        "通用 10 题负责灾难性遗忘检查（实验 04）"
+      ]
+    }
+  ]
+}

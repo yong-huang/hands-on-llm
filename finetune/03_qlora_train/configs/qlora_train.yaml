@@ -1,0 +1,21 @@
+# =============================================================================
+# qlora_train.yaml — 实验 03：QLoRA 正式训练配置
+#
+# 用实验 02 的 Godot 数据集正式训练：4bit 底座 + LoRA（QLoRA）。
+# 时长预期：M5 Pro 上 batch 4 约 2 it/s，600 步约 5~6 分钟。
+# =============================================================================
+model: "~/models/mlx/Qwen3-4B-Instruct-2507-4bit"
+data_dir: "../02_dataset/data"                # 实验 02 的产物（train/valid/test.jsonl）
+adapter_path: "adapters"
+
+train:
+  iters: 600
+  batch_size: 4
+  learning_rate: 1.0e-4
+  max_seq_length: 1024
+  num_layers: -1                # 全部 36 层挂 LoRA（约 16.5M 可训参数）
+  steps_per_report: 20
+  steps_per_eval: 100
+  save_every: 200
+  seed: 0
+  mask_prompt: true

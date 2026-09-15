@@ -1,0 +1,180 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "LoRA：冻结主干，旁路 ΔW=BA",
+    "locale": "zh-CN",
+    "viewBox": [
+      960,
+      520
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "lora-path",
+        "label": "低秩旁路",
+        "focus": [
+          "x",
+          "a_mat",
+          "b_mat",
+          "out"
+        ],
+        "note": "可训练参数只有 A 和 B：r×(in+out)，r=8 时仅 1650 万个。"
+      },
+      {
+        "id": "frozen-path",
+        "label": "冻结主干",
+        "focus": [
+          "x",
+          "w_main",
+          "out"
+        ],
+        "note": "40 亿参数的 4bit 主干全程冻结，只做前向。"
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "x",
+      "type": "frontend",
+      "label": "输入 x",
+      "sublabel": "当前 token 表示",
+      "pos": [
+        70,
+        200
+      ],
+      "size": [
+        130,
+        62
+      ]
+    },
+    {
+      "id": "w_main",
+      "type": "database",
+      "label": "主干 W（冻结）",
+      "sublabel": "4bit · 40 亿参数不动",
+      "pos": [
+        360,
+        200
+      ],
+      "size": [
+        170,
+        62
+      ],
+      "tag": "QLoRA 底座"
+    },
+    {
+      "id": "a_mat",
+      "type": "backend",
+      "label": "A：r×in",
+      "sublabel": "降维 · 可训练",
+      "pos": [
+        360,
+        70
+      ],
+      "size": [
+        170,
+        62
+      ]
+    },
+    {
+      "id": "b_mat",
+      "type": "backend",
+      "label": "B：out×r",
+      "sublabel": "升维 · 可训练",
+      "pos": [
+        600,
+        70
+      ],
+      "size": [
+        170,
+        62
+      ]
+    },
+    {
+      "id": "out",
+      "type": "external",
+      "label": "W·x + B·A(x)",
+      "sublabel": "原输出 + LoRA 修正",
+      "pos": [
+        600,
+        200
+      ],
+      "size": [
+        170,
+        62
+      ],
+      "tag": "16.5M 可训参数 ≈ 0.41%"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "低秩旁路（可训练）",
+      "wraps": [
+        "a_mat",
+        "b_mat"
+      ],
+      "pad": 16
+    }
+  ],
+  "connections": [
+    {
+      "from": "x",
+      "to": "w_main",
+      "label": "主干前向",
+      "labelAt": [
+        320,
+        175
+      ]
+    },
+    {
+      "from": "x",
+      "to": "a_mat",
+      "label": "降维",
+      "variant": "emphasis"
+    },
+    {
+      "from": "a_mat",
+      "to": "b_mat",
+      "label": "r 维瓶颈",
+      "variant": "emphasis"
+    },
+    {
+      "from": "b_mat",
+      "to": "out",
+      "label": "B·A(x)",
+      "variant": "emphasis",
+      "labelAt": [
+        700,
+        170
+      ]
+    },
+    {
+      "from": "w_main",
+      "to": "out",
+      "label": "W·x"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "为什么有效",
+      "items": [
+        "微调的权重更新量近似低秩：r=8 就能表达领域偏移",
+        "只训 A/B 两个小矩阵：优化器状态缩小数百倍，4bit 底座上也能训",
+        "alpha/r 控制修正强度：alpha=16、r=8 即 2 倍缩放"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "实验 01 的验收",
+      "items": [
+        "手算 16,515,072 与 adapters.safetensors 实测零误差",
+        "100 步 smoke：loss 3.06 → 0.31，管线全链路畅通",
+        "峰值内存 4.9GB——64GB 档机器可以边聊边训"
+      ]
+    }
+  ]
+}

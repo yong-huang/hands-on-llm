@@ -1,0 +1,54 @@
+# =============================================================================
+# eval_sets.yaml — 实验 04：微调评估的题目集与评分关键词
+#
+# 领域题必须与训练集措辞不同（考泛化，不考背诵）；关键词是自动评分的
+# 最低标准——命中原定关键词才算"答到了点子上"，人工盲评在此之上补充。
+# =============================================================================
+domain_eval:            # 领域 10 题（泛化题，不在训练集中）
+  - q: "GDScript 里怎么声明一个带初始值的整型变量？"
+    keywords: ["var", "int"]
+  - q: "Godot 4 里怎么让角色实现重力和跳跃？"
+    keywords: ["velocity", "gravity", "move_and_slide"]
+  - q: "自定义信号在 GDScript 里怎么声明和触发？"
+    keywords: ["signal", "emit"]
+  - q: "CharacterBody2D 适合用来做什么类型的对象？"
+    keywords: ["角色", "移动", "碰撞"]
+  - q: "_ready 和 _process 的调用时机有什么不同？"
+    keywords: ["_ready", "_process", "场景树", "帧"]
+  - q: "Area2D 的 body_entered 信号通常用来实现什么功能？"
+    keywords: ["进入", "检测", "触发"]
+  - q: "运行时怎么把一个场景文件实例化到场景树里？"
+    keywords: ["instantiate", "add_child", "preload", "load"]
+  - q: "Autoload 是什么机制？哪些东西适合放在里面？"
+    keywords: ["全局", "单例", "自动加载", "状态"]
+  - q: "Godot 4 里怎么用代码创建属性补间动画？"
+    keywords: ["create_tween", "tween_property"]
+  - q: "游戏存档应该写到哪个目录？用什么类读写文件？"
+    keywords: ["user://", "FileAccess"]
+
+general_eval:           # 通用 10 题（灾难性遗忘检查）
+  - q: "中国的首都是哪座城市？"
+    keywords: ["北京"]
+  - q: "水在标准大气压下的沸点是多少摄氏度？"
+    keywords: ["100"]
+  - q: "圆周率 π 大约等于多少？"
+    keywords: ["3.14"]
+  - q: "植物通过什么作用把阳光变成养分？"
+    keywords: ["光合作用"]
+  - q: "地球绕太阳公转一圈需要多长时间？"
+    keywords: ["一年", "365"]
+  - q: "人体内负责运输氧气的细胞叫什么？"
+    keywords: ["红细"]
+  - q: "声音在空气中的传播速度大约是每秒多少米？"
+    keywords: ["340"]
+  - q: "世界上面积最大的海洋是哪一个？"
+    keywords: ["太平洋"]
+  - q: "数学里的直角等于多少度？"
+    keywords: ["90"]
+  - q: "一年一共有多少个月份？"
+    keywords: ["12"]
+
+scoring:
+  max_tokens: 320
+  promote_threshold: 0.0    # 领域题：tuned 分 > base 分记"提升"，相等记"持平"
+  regress_threshold: 0.0    # 通用题：tuned 分 < base 分记"回退"

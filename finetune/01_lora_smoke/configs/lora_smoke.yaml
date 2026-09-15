@@ -1,0 +1,30 @@
+# =============================================================================
+# lora_smoke.yaml — 实验 01：LoRA smoke run 的声明式参数
+#
+# 底座直接用推理系列已下载的 MLX 4bit 模型 = QLoRA（4bit 底座 + LoRA 旁路）。
+# 玩具数据集：40 条通用指令对，只为验证"训练管线能跑、loss 会降"。
+# =============================================================================
+model: "~/models/mlx/Qwen3-4B-Instruct-2507-4bit"
+adapter_path: "adapters"
+
+lora:
+  r: 8                   # 低秩秩：ΔW=BA 中 B(out×r)、A(r×in) 的公共维度
+  alpha: 16              # 缩放系数 alpha/r=2：LoRA 输出乘 2 后加回 W
+  num_layers: -1         # -1 = 全部 36 层都挂旁路（手算验证按此口径）
+  dropout: 0.0
+
+train:
+  iters: 100
+  batch_size: 4
+  learning_rate: 1.0e-4
+  max_seq_length: 512
+  steps_per_report: 10
+  steps_per_eval: 50
+  save_every: 100
+  seed: 0
+  mask_prompt: true
+
+toy_data:
+  train: 32
+  valid: 4
+  test: 4
