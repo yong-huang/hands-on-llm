@@ -1,0 +1,9 @@
+# 机器档位档案（由 hw_tier.sh 生成于 2026-09-16 13:32:19）
+chip        = Apple M5 Pro
+memory_gb   = 64
+cpu_cores   = 18
+disk_free_gb= 37
+macos       = 26.5.2
+tier        = 64GB+ 档
+conclusion  = 更自由：4B 全精度、14B 量化随便跑，本系列实验全程无压力
+models      = Qwen3-4B bf16 / Qwen3-14B（4bit）；上下文 ≤ 128K

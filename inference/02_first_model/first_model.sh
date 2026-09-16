@@ -29,7 +29,10 @@ PY
 
 do_apply() {
     local bf16_repo bf16_dir mlx_short mlx_dir ollama_ref
-    IFS=$'\n' read -r -d '' bf16_repo bf16_dir mlx_short mlx_dir ollama_ref < <(read_manifest; printf '\0')
+    local mf; mf=$(mktemp)
+    read_manifest > "$mf"; printf '\0' >> "$mf"
+    IFS=$'\n' read -r -d '' bf16_repo bf16_dir mlx_short mlx_dir ollama_ref < "$mf"
+    rm -f "$mf"
 
     step "apply" "bf16 全精度权重（ModelScope 直连，约 8GB，已有则秒过）"
     ensure_modelscope_model "$bf16_repo" >/dev/null
@@ -51,7 +54,10 @@ do_apply() {
 
 do_observe() {
     local bf16_repo bf16_dir mlx_short mlx_dir ollama_ref
-    IFS=$'\n' read -r -d '' bf16_repo bf16_dir mlx_short mlx_dir ollama_ref < <(read_manifest; printf '\0')
+    local mf; mf=$(mktemp)
+    read_manifest > "$mf"; printf '\0' >> "$mf"
+    IFS=$'\n' read -r -d '' bf16_repo bf16_dir mlx_short mlx_dir ollama_ref < "$mf"
+    rm -f "$mf"
     local env_py
     env_py="$(ensure_llmlab_env)"
 
@@ -69,9 +75,14 @@ do_observe() {
     echo "[看什么] 与路线一回答的『风格差异』——注意它是原版 Qwen3-4B，可能带思考过程"
     if ollama show "$ollama_ref" >/dev/null 2>&1; then
         # --think=false：原版 Qwen3 支持，别再依赖在 prompt 里写 /no_think
+        # 原始输出留档；展示层只保留最后一个 </think> 之后的正文，
+        # 隐藏思考尾巴与标签（原始输出含 think 残留，可对照留档文件）
+        local raw; raw=$(mktemp)
         ollama run "$ollama_ref" --think=false --verbose \
-            "用一句话解释：什么是大模型推理？" 2>&1 \
-            | LC_ALL=C sed 's/\x1b\[[0-9;?]*[a-zA-Z]//g' | grep -vE "^\s*$" | tail -12
+            "用一句话解释：什么是大模型推理？" > "$raw" 2>&1 || true
+        LC_ALL=C sed 's/\x1b\[[0-9;?]*[a-zA-Z]//g' "$raw" \
+            | awk '/<\/think>/{s=NR+1} {a[NR]=$0} END{for(i=(s?s:1);i<=NR;i++) print a[i]}' \
+            | sed -E 's|</?think>||g' | grep -vE "^[[:space:]]*$" | tail -12
     else
         echo "跳过：$ollama_ref 不在本地库（apply 阶段 pull 失败）；可先读实验 05 的 GGUF 路线"
     fi

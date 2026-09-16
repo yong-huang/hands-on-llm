@@ -1,4 +1,4 @@
-# 导出产物报告（生成于 2026-09-15 23:40:12）
+# 导出产物报告（生成于 2026-09-16 20:08:52）
 
 - 路径：LoRA adapter + 4bit 底座 --fuse--> fp16 合并模型 --export-gguf--> F16 GGUF --llama-quantize--> Q4_K_M
 - Q4_K_M 每参数约 4.97 bit，符合 k-quants 中块预期（~4.5~5 bit 有效）

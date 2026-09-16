@@ -46,8 +46,9 @@ PARAMETER num_ctx 4096
 PARAMETER temperature 0.3
 ```
 
-`ollama show --modelfile` 确认三件套已固化进模型定义。对话测试（问
-look_at 朝向问题）正常应答——**一个模型名即得领域助手**。
+`ollama show --modelfile` 确认三件套已固化进模型定义。对话测试（训练分布内
+的基础 GDScript 题）正常应答——**一个模型名即得领域助手**。验证题刻意取
+分布内的简单题：本幕验证的是「打包」，模型能力上限见实验 04 的评估报告。
 
 ### 4.2 Modelfile 三件套
 

@@ -38,7 +38,16 @@ do_observe() {
     ollama show "$MODEL_NAME" --modelfile 2>/dev/null | grep -E "^(SYSTEM|PARAMETER)" | head -3 || true
 
     step "observe" "第二幕：对话验证（自带 SYSTEM 人设，无需再传）"
-    ollama run "$MODEL_NAME" "GDScript 里怎么让节点只朝向目标一次而不持续跟随？" 2>&1 | tail -6
+    # 原版 Qwen3 即便 --think=false 也可能漏出思考尾巴与 </think> 标签：
+    # 展示层只保留最后一个 </think> 之后的正文
+    local raw; raw=$(mktemp)
+    # 验证题取训练分布内的基础题：本幕验证的是「打包」，不是模型能力上限
+    # （能力边界见实验 04 的评估报告）
+    ollama run "$MODEL_NAME" --think=false --verbose \
+        "GDScript 里怎么声明一个带类型的变量？" > "$raw" 2>&1 || true
+    LC_ALL=C sed 's/\x1b\[[0-9;?]*[a-zA-Z]//g' "$raw" \
+        | awk '/<\/think>/{s=NR+1} {a[NR]=$0} END{for(i=(s?s:1);i<=NR;i++) print a[i]}' \
+        | sed -E 's|</?think>||g' | grep -vE "^[[:space:]]*$" | tail -14
 
     step "observe" "第三幕：与 raw GGUF 跑法对比"
     echo "raw 跑法（llama-server + Q4_K_M，无 Modelfile）："

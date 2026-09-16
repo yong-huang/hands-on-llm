@@ -78,6 +78,7 @@ do_observe() {
 
     step "observe" "第四关：同题答案并排（temp=0，肉眼审质量）"
     local question q f out_file i=0
+    python3 -c "import yaml; [print(q) for q in yaml.safe_load(open('configs/gguf_quants.yaml'))['questions']]" > "$TMP/questions.txt"
     while IFS= read -r question; do
         i=$((i + 1))
         for q in Q4_K_M Q5_K_M Q8_0; do
@@ -92,7 +93,7 @@ do_observe() {
                 echo
             } >> "$TMP/answers.txt"
         done
-    done < <(python3 -c "import yaml; [print(q) for q in yaml.safe_load(open('configs/gguf_quants.yaml'))['questions']]")
+    done < "$TMP/questions.txt"
     cat "$TMP/answers.txt"
 
     step "observe" "汇总：量化三角卡 → results/gguf_quant_card.md"

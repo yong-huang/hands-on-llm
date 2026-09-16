@@ -9,13 +9,13 @@ source:
 
 conversions:
   - name: MLX-4bit(自转)
-    out_dir: "~/models/mlx-converted/Qwen3-4B-Instruct-2507-4bit"
+    out_dir: "converted/Qwen3-4B-Instruct-2507-4bit"
     q_bits: 4
     q_group_size: 64
     q_mode: affine
     note: "与 mlx-community 版同规格：bits=4, group=64"
   - name: MLX-8bit(自转)
-    out_dir: "~/models/mlx-converted/Qwen3-4B-Instruct-2507-8bit"
+    out_dir: "converted/Qwen3-4B-Instruct-2507-8bit"
     q_bits: 8
     q_group_size: 64
     q_mode: affine

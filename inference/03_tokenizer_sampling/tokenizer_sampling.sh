@@ -25,7 +25,10 @@ PY
 
 do_apply() {
     local bf16_dir mlx_dir
-    IFS=$'\n' read -r -d '' bf16_dir mlx_dir < <(read_paths; printf '\0')
+    local mf; mf=$(mktemp)
+    read_paths > "$mf"; printf '\0' >> "$mf"
+    IFS=$'\n' read -r -d '' bf16_dir mlx_dir < "$mf"
+    rm -f "$mf"
 
     step "apply" "确保底座权重就绪（与实验 02 共用，已下载则秒过）"
     ensure_modelscope_model "Qwen/Qwen3-4B-Instruct-2507" >/dev/null
@@ -36,7 +39,10 @@ do_apply() {
 
 do_observe() {
     local bf16_dir mlx_dir
-    IFS=$'\n' read -r -d '' bf16_dir mlx_dir < <(read_paths; printf '\0')
+    local mf; mf=$(mktemp)
+    read_paths > "$mf"; printf '\0' >> "$mf"
+    IFS=$'\n' read -r -d '' bf16_dir mlx_dir < "$mf"
+    rm -f "$mf"
     local env_py
     env_py="$(ensure_llmlab_env)"
 

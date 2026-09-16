@@ -121,6 +121,7 @@ do_observe() {
     step "observe" "网格：4 组 × 200 步（约 15 分钟）"
     echo "[看什么] lr 与 r 谁对 Val loss 影响更大——一次只变一组参数"
     local best_tag="" best_val=""
+    confj grid.configs | python3 -c "import sys,json;[print(json.dumps(x)) for x in json.load(sys.stdin)]" > "$TMP/grid_configs.jsonl"
     while IFS= read -r c; do
         local r lr tag
         r=$(python3 -c "import json,sys;print(json.loads(sys.argv[1])['r'])" "$c")
@@ -132,7 +133,7 @@ do_observe() {
         if [[ -z "$best_val" ]] || python3 -c "import sys; sys.exit(0 if float('$v') < float('$best_val') else 1)"; then
             best_val="$v"; best_tag="$tag"
         fi
-    done < <(confj grid.configs | python3 -c "import sys,json;[print(json.dumps(x)) for x in json.load(sys.stdin)]")
+    done < "$TMP/grid_configs.jsonl"
     echo "网格最优：${best_tag}（Val loss ${best_val}）"
 
     step "observe" "整改复测：最优超参 × 混合数据重训"

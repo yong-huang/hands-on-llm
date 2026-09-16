@@ -31,8 +31,11 @@ do_apply() {
     step "apply" "从本地 bf16 自转换 MLX 4bit / 8bit（首次约几分钟，已有则跳过）"
     local env_py
     env_py="$(ensure_llmlab_env)"
-    local c out
-    for c in $(yqj conversions | python3 -c "import sys,json;[print(json.dumps(x)) for x in json.load(sys.stdin)]"); do
+    local c out bits name
+    # JSON 数组含空格，不能直接进 for：落盘后逐行读
+    mkdir -p "$TMP"
+    yqj conversions | python3 -c "import sys,json;[print(json.dumps(x)) for x in json.load(sys.stdin)]" > "$TMP/conversions.jsonl"
+    while IFS= read -r c; do
         out=$(python3 -c "import json,sys;print(json.loads(sys.argv[1])['out_dir'])" "$c")
         bits=$(python3 -c "import json,sys;print(json.loads(sys.argv[1])['q_bits'])" "$c")
         name=$(python3 -c "import json,sys;print(json.loads(sys.argv[1])['name'])" "$c")
@@ -46,7 +49,7 @@ do_apply() {
                 --mlx-path "$out"
             echo "$name 完成：$(du -sh "$out" | cut -f1)"
         fi
-    done
+    done < "$TMP/conversions.jsonl"
 }
 
 do_observe() {

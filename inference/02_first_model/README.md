@@ -75,16 +75,18 @@ Peak memory: 2.345 GB
 ### 4.3 路线二：ollama 托管对话
 
 ```
-</think>
-大模型推理是指训练完成的大规模语言模型接收新输入后，通过内部计算生成预测或响应的过程。
-total duration:       10.29s     load duration:  1.69ms
-prompt eval count:    19 token(s)     prompt eval rate:  44.53 tokens/s
-eval count:           935 token(s)    eval rate:         91.35 tokens/s
+大模型推理是已训练好的大型语言模型接收用户输入并生成相应输出的实时计算过程。
+total duration:       16.27s     load duration:  2.22ms
+prompt eval count:    19 token(s)     prompt eval rate:  45.84 tokens/s
+eval count:           1378 token(s)   eval rate:         84.92 tokens/s
 ```
 
-输出里残留的 `</think>` 是**活教材**：ollama 的 `qwen3:4b` 是原版混合思考模型
-（`--think=false` 已压制思考内容，但收尾标签仍会漏出来），与本系列主底座
-2507-Instruct（纯指令版）同族不同版——对比输出风格时要记得这个差异。
+两点值得注意（都是**活教材**）：
+- `qwen3:4b` 是原版混合思考模型：即使 `--think=false`，原始输出里仍有思考
+  残留与 `</think>` 标签（1378 个生成 token 里大部分是隐藏思考）——脚本的
+  展示层已过滤：只显示最后一个 `</think>` 之后的正文；
+- 它与本系列主底座 2507-Instruct（纯指令版）同族不同版——对比输出风格时
+  要把这个差异算进去。
 
 ### 4.4 为什么同一模型有两份权重
 

@@ -1,4 +1,4 @@
-# QLoRA 训练卡（生成于 2026-09-15 21:58:23）
+# QLoRA 训练卡（生成于 2026-09-16 16:10:09）
 
 - 模型：Qwen3-4B（4bit 底座）+ LoRA r=8 全层；数据：Godot 问答 train 90 条
 - 训练：600 iters · batch 4 · lr 1e-4 · mask-prompt；峰值内存约 5GB
