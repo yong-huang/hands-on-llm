@@ -1,3 +1,10 @@
+# ============================================================================
+# hands-on-llm 忽略规则
+#
+# 原则：能由脚本重新生成的实验产物一律不进仓库；
+#       results/ 下的数据卡与 loss 曲线是对照组证据，必须入库。
+# ============================================================================
+
 # macOS
 .DS_Store
 
@@ -8,19 +15,23 @@ __pycache__/
 *.egg-info/
 .ipynb_checkpoints/
 
-# 实验运行时产物（脚本可重新生成）
+# 实验运行时产物（tmp/ 可重建；*.log 训练日志可重跑生成）
 inference/*/tmp/
 inference/*/outputs/
+finetune/*/tmp/
+finetune/*/outputs/
 *.log
+nohup.out
 
-# 模型权重只放 ~/models 或 HF 缓存，绝不进仓库
+# 模型权重与量化产物：只放 ~/models 或各实验 export/，绝不进仓库
+# （LoRA adapter 的 adapter_config.json 例外：1KB 元数据，入库存档）
 *.safetensors
 *.gguf
 *.bin
 models/
 
+# 由脚本生成的机器特定文件（含绝对路径，不入库）
+finetune/07_ollama_package/Modelfile
+
 # 图管线中间产物
 *.png.tmp
-finetune/*/tmp/
-finetune/*/outputs/
-finetune/07_ollama_package/Modelfile
