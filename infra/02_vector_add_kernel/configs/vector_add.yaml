@@ -1,0 +1,11 @@
+# =============================================================================
+# vector_add.yaml — 实验 02：Metal Kernel 向量加法参数
+#
+# CUDA↔Metal 启动配置对照：
+#   CUDA  : vecAdd<<<gridDim, blockDim>>>(a, b, c, n)   // 每线程算 1 元素
+#   Metal : threadgroupsPerGrid × threadsPerThreadgroup // 同上语义
+# =============================================================================
+n_elements: 268435456       # 256M 元素（1GB fp32）×3 = 3GB 内存读写
+threads_per_threadgroup: 256   # = CUDA 的 blockDim.x（每线程组 256 线程）
+iterations: 20
+verify_tolerance: 1.0e-5

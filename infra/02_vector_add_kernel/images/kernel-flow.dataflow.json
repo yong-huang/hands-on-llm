@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "向量加法 Kernel 的执行流",
+    "locale": "zh-CN",
+    "viewBox": [1080, 420],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      { "id": "kernel-flow", "label": "Host-Device 协作", "focus": ["host", "launch", "grid", "verify"], "note": "Host 写元数据并发射 Kernel，GPU 上百万线程各算一个元素。" }
+    ]
+  },
+  "stages": [
+    { "label": "Host" },
+    { "label": "发射" },
+    { "label": "Device" },
+    { "label": "验证" }
+  ],
+  "nodes": [
+    { "id": "host", "type": "frontend", "label": "Host 侧准备", "sublabel": "分配缓冲 · 装载数据", "stage": 0, "row": 0, "tag": "统一内存免拷贝" },
+    { "id": "launch", "type": "backend", "label": "发射 Kernel", "sublabel": "threadgroups × 256 线程", "stage": 1, "row": 0, "tag": "≈ <<<grid, block>>>" },
+    { "id": "grid", "type": "cloud", "label": "百万线程并行", "sublabel": "每线程算一个元素", "stage": 2, "row": 0, "tag": "1,048,576 组" },
+    { "id": "verify", "type": "external", "label": "回读验证", "sublabel": "与 CPU 结果全等", "stage": 3, "row": 0, "tag": "最大误差 0" }
+  ],
+  "flows": [
+    { "id": "alloc", "from": "host", "to": "launch", "label": "发射", "variant": "emphasis" },
+    { "id": "exec", "from": "launch", "to": "grid", "label": "调度", "variant": "emphasis" },
+    { "id": "check", "from": "grid", "to": "verify", "label": "回读" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "三方对垒实测（256M 元素）",
+      "items": [
+        "NumPy CPU：2351 ms（1 GB/s）",
+        "MLX 内置算子：68 ms（47 GB/s）",
+        "手写 Metal Kernel：72 ms（44 GB/s）——与内置算子同速"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "手写 Kernel 的两个纪律",
+      "items": [
+        "网格必须覆盖全部元素：本例 256M % 256 == 0 恰好整除",
+        "非整除要加边界保护：if (i >= n) return;"
+      ]
+    }
+  ]
+}

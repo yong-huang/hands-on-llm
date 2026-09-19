@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "GPU Pod 调度对比",
+    "locale": "zh-CN",
+    "viewBox": [1080, 380],
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    { "label": "提交" },
+    { "label": "过滤" },
+    { "label": "结果" }
+  ],
+  "nodes": [
+    { "id": "fit", "type": "frontend", "label": "gpu-fit（1 卡）", "sublabel": "容量 4 足够", "stage": 0, "row": 0, "tag": "Running ✓" },
+    { "id": "sched", "type": "backend", "label": "kube-scheduler", "sublabel": "过滤 → 打分 → 绑定", "stage": 1, "row": 0, "tag": "核心组件" },
+    { "id": "result", "type": "external", "label": "事件归因", "sublabel": "FailedScheduling", "stage": 2, "row": 0, "tag": "排障起点" }
+  ],
+  "flows": [
+    { "id": "f1", "from": "fit", "to": "sched", "label": "恰好满足", "variant": "emphasis" },
+    { "id": "f2", "from": "sched", "to": "result", "label": "Running", "variant": "emphasis" }
+  ],
+  "cards": [
+    { "dot": "rose", "title": "排障第一现场", "items": ["FailedScheduling = Insufficient nvidia.com/gpu", "生产 GPU Pod 排障最常见原因", "解决：加节点或释放资源"] }
+  ]
+}

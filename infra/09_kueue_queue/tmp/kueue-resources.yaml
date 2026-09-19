@@ -1,0 +1,25 @@
+apiVersion: kueue.x-k8s.io/v1beta1
+kind: ClusterQueue
+metadata:
+  name: gpu-cq
+spec:
+  namespaceSelector: {}
+  resourceGroups:
+    - coveredResources: ["nvidia.com/gpu", "cpu", "memory"]
+      flavors:
+        - name: default-flavor
+          resources:
+            - name: nvidia.com/gpu
+              nominalQuota: 4
+            - name: cpu
+              nominalQuota: 32
+            - name: memory
+              nominalQuota: 64Gi
+---
+apiVersion: kueue.x-k8s.io/v1beta1
+kind: LocalQueue
+metadata:
+  name: godot-lq
+  namespace: default
+spec:
+  clusterQueue: gpu-cq

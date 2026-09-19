@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "KWOK 模拟大规模 GPU 集群",
+    "locale": "zh-CN",
+    "viewBox": [1000, 440],
+    "quality_profile": "showcase"
+  },
+  "components": [
+    { "id": "kwokctl", "type": "backend", "label": "kwokctl", "sublabel": "集群管理", "pos": [80, 170], "size": [150, 62] },
+    { "id": "api", "type": "cloud", "label": "kube-apiserver", "sublabel": "binary 运行时", "pos": [340, 170], "size": [160, 62] },
+    { "id": "scheduler", "type": "backend", "label": "kube-scheduler", "sublabel": "行为与真集群一致", "pos": [600, 170], "size": [160, 62], "tag": "核心" },
+    { "id": "fake_nodes", "type": "database", "label": "800 卡假节点", "sublabel": "100 × 8 卡 · 纯 etcd", "pos": [340, 330], "size": [170, 62] },
+    { "id": "test_pods", "type": "frontend", "label": "GPU Pods", "sublabel": "50 train + 30 hog", "pos": [600, 330], "size": [160, 62] }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "KWOK 模拟集群", "wraps": ["api", "scheduler", "fake_nodes", "test_pods"], "pad": 16 }
+  ],
+  "connections": [
+    { "from": "kwokctl", "to": "api", "label": "创建" },
+    { "from": "api", "to": "scheduler", "label": "调度" },
+    { "from": "scheduler", "to": "fake_nodes", "label": "绑定", "variant": "emphasis" },
+    { "from": "test_pods", "to": "scheduler", "label": "压力", "variant": "dashed" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "KWOK 与 Kind 的本质区别", "items": ["Kind：真 Docker 容器做节点，有 kubelet，能跑真 Pod", "KWOK：纯 etcd 数据 + API 对象，Pod 只记录状态不执行", "调度测试用 KWOK，功能验证用 Kind"] }
+  ]
+}

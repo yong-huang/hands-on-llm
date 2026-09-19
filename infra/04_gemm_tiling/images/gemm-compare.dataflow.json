@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "GEMM 四种实现：访存模式决定一切",
+    "locale": "zh-CN",
+    "viewBox": [
+      1080,
+      560
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "compare",
+        "label": "四种实现",
+        "focus": [
+          "naive",
+          "blas",
+          "broadcast",
+          "matmul"
+        ],
+        "note": "同一道 1024³ 矩阵乘，四种实现的吞吐差 5 个数量级。"
+      }
+    ]
+  },
+  "stages": [
+    {
+      "label": "输入"
+    },
+    {
+      "label": "朴素"
+    },
+    {
+      "label": "向量化"
+    },
+    {
+      "label": "分块内核"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "naive",
+      "type": "frontend",
+      "label": "三重循环",
+      "sublabel": "256³ · 0.01 GFLOPS",
+      "stage": 0,
+      "row": 0,
+      "tag": "比 BLAS 慢 2 万倍"
+    },
+    {
+      "id": "blas",
+      "type": "backend",
+      "label": "CPU BLAS",
+      "sublabel": "256³ · 238 GFLOPS",
+      "stage": 1,
+      "row": 0,
+      "tag": "向量化 + 分块"
+    },
+    {
+      "id": "broadcast",
+      "type": "backend",
+      "label": "GPU 广播版",
+      "sublabel": "21.6 GFLOPS",
+      "stage": 2,
+      "row": 0,
+      "tag": "无分块被带宽掐死"
+    },
+    {
+      "id": "matmul",
+      "type": "backend",
+      "label": "mx.matmul",
+      "sublabel": "2371 GFLOPS",
+      "stage": 2,
+      "row": 2,
+      "tag": "分块内核 110 倍"
+    }
+  ],
+  "flows": [
+    {
+      "id": "cpu",
+      "from": "naive",
+      "to": "blas",
+      "label": "向量化",
+      "variant": "emphasis"
+    },
+    {
+      "id": "gpu-naive",
+      "from": "blas",
+      "to": "broadcast",
+      "label": "上 GPU",
+      "variant": "dashed"
+    },
+    {
+      "id": "gpu-tiled",
+      "from": "broadcast",
+      "to": "matmul",
+      "label": "分块内核",
+      "variant": "emphasis",
+      "labelAt": [
+        640,
+        290
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "反直觉的第一课",
+      "items": [
+        "GPU 朴素广播版（21.6 GFLOPS）比 CPU BLAS（238）还慢",
+        "中间张量 512³ fp32 = 512MB——无分块被带宽掐死",
+        "上了 GPU 不等于快：访存模式决定一切"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "分块内核为什么快",
+      "items": [
+        "一次取数做满一整块乘加：计算/访存比陡增",
+        "mx.matmul 的 Metal 内核已做好 tiling + 共享内存复用",
+        "2371 GFLOPS 是朴素广播的 110 倍"
+      ]
+    }
+  ]
+}

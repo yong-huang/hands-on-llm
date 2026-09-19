@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Kind 集群 + 仿真 GPU 资源上报",
+    "locale": "zh-CN",
+    "viewBox": [960, 440],
+    "quality_profile": "showcase"
+  },
+  "components": [
+    { "id": "plugin", "type": "backend", "label": "device plugin（仿真）", "sublabel": "node status patch", "pos": [80, 170], "size": [180, 62] },
+    { "id": "node", "type": "backend", "label": "Kind 节点", "sublabel": "ai-infra-control-plane", "pos": [380, 170], "size": [170, 62] },
+    { "id": "cap", "type": "database", "label": "nvidia.com/gpu = 4", "sublabel": "capacity/allocatable", "pos": [680, 170], "size": [180, 62], "tag": "仿真容量" },
+    { "id": "pod", "type": "frontend", "label": "GPU Pod", "sublabel": "requests nvidia.com/gpu=1", "pos": [380, 330], "size": [170, 62], "tag": "Running ✓" }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "Kind 集群", "wraps": ["node", "cap", "pod"], "pad": 16 }
+  ],
+  "connections": [
+    { "from": "plugin", "to": "node", "label": "注入容量", "variant": "emphasis" },
+    { "from": "node", "to": "cap", "label": "上报" },
+    { "from": "pod", "to": "node", "label": "调度到节点" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "仿真 vs 真实", "items": ["调度语义完全一致", "差异只在资源是否真实存在", "生产环境由 NVIDIA device plugin DaemonSet 上报"] }
+  ]
+}

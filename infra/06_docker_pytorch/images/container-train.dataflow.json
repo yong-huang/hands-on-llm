@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Docker 容器化训练流水线",
+    "locale": "zh-CN",
+    "viewBox": [1080, 420],
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    { "label": "代码" },
+    { "label": "构建" },
+    { "label": "运行" },
+    { "label": "验收" }
+  ],
+  "nodes": [
+    { "id": "code", "type": "frontend", "label": "训练脚本", "sublabel": "train_mnist.py", "stage": 0, "row": 0, "tag": "合成数据" },
+    { "id": "build", "type": "backend", "label": "docker build", "sublabel": "python:3.12-slim + torch", "stage": 1, "row": 0, "tag": "镜像可复现" },
+    { "id": "run", "type": "backend", "label": "docker run", "sublabel": "容器内 3 epochs", "stage": 2, "row": 0, "tag": "CPU 模式" },
+    { "id": "check", "type": "external", "label": "验收", "sublabel": "loss 下降 + acc > 随机", "stage": 3, "row": 0, "tag": "训练生效 ✓" }
+  ],
+  "flows": [
+    { "id": "f1", "from": "code", "to": "build", "label": "COPY", "variant": "emphasis" },
+    { "id": "f2", "from": "build", "to": "run", "label": "启动", "variant": "emphasis" },
+    { "id": "f3", "from": "run", "to": "check", "label": "验证", "classification": "loss 下降" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "容器化的意义", "items": ["依赖固化在镜像里，任何机器结果一致", "Mac 无 GPU 直传是结构性限制，CPU 验证流程已足够"] }
+  ]
+}

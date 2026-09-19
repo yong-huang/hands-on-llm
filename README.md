@@ -98,6 +98,45 @@ cd ../02_first_model && ./first_model.sh  # 下载 Qwen3 小杯，双路线对�
 5/10、通用回退 1 例，整改预案（混入通用数据 / 降 lr / 收窄层数）已写入报告，
 将在实验 05 网格实验中复测。
 
+## AI Infra 线（infra/）
+
+第三条姊妹线：AI 基础设施 30 项（GPU 计算基础 → K8s 编排 → 推理引擎 →
+优化技术 → 网关与 Agent → 综合平台）。原清单按 NVIDIA/CUDA 编写；本仓库
+在 **Apple Silicon 上平行迁移到 Metal/MLX**（每个实验附 CUDA↔Metal 对照表），
+K8s 线用 KWOK 模拟。规划全文见 [`docs/llm_infra.md`](docs/llm_infra.md)。
+
+| # | 实验 | 一句话目标 | 状态 |
+|---|---|---|---|
+| 01 | [Metal 设备查询](infra/01_metal_device/README.md) | 设备信息 + CUDA↔Metal 对照 + 双框架带宽基线 | ✅ |
+| 02 | [向量加法 Kernel](infra/02_vector_add_kernel/README.md) | 手写 Metal Kernel，三方对垒（CPU/内置/手写） | ✅ |
+| 03 | [并行归约](infra/03_reduction/README.md) | 两段式归约：正确但慢 100 倍的框架价值课 | ✅ |
+| 04 | [GEMM 优化](infra/04_gemm_tiling/README.md) | 朴素比 BLAS 慢 2 万倍；分块内核快 110 倍 | ✅ |
+| 05 | [性能分析](infra/05_profiler/README.md) | torch.profiler 解剖 Transformer Block 热点 | ✅ |
+| 06-30 | 后续六阶段 | K8s 编排 / 推理引擎 / 优化 / 网关 / 综合平台 | ⏳ |
+
+**已披露的诚实结论**（实验 03）：手写两段归约比框架 mx.sum 慢约 100 倍——
+理解原理与使用内建工具同样重要，这个差距本身就是框架工程价值的度量。
+
+## AI Infra 线（infra/）
+
+第三条姊妹线：AI 基础设施 30 项（GPU 计算 → K8s 编排 → 推理引擎 → 优化 → 网关 → 综合平台）。原清单按 NVIDIA/CUDA 编写，本仓库在 **Apple Silicon 上平行迁移到 Metal/MLX**（每实验附 CUDA↔Metal 对照表），K8s 线用 KWOK 模拟。规划全文见 [`docs/llm_infra.md`](docs/llm_infra.md)。
+
+| # | 实验 | 一句话目标 | 状态 |
+|---|---|---|---|
+| 01 | [Metal 设备查询](infra/01_metal_device/README.md) | 设备信息 + CUDA↔Metal 对照 + 双框架带宽基线 | ✅ |
+| 02 | [向量加法 Kernel](infra/02_vector_add_kernel/README.md) | 手写 Metal Kernel，三方对垒（CPU/内置/手写） | ✅ |
+| 03 | [并行归约](infra/03_reduction/README.md) | 两段式归约：正确但慢 100 倍的框架价值课 | ✅ |
+| 04 | [GEMM 优化](infra/04_gemm_tiling/README.md) | 朴素比 BLAS 慢 2 万倍；分块内核快 110 倍 | ✅ |
+| 05 | [性能分析](infra/05_profiler/README.md) | torch.profiler 解剖 Transformer Block 热点 | ✅ |
+| 06 | 容器化训练 | Docker CPU 镜像内完成训练 | ✅ |
+| 07 | Kind 集群 + GPU 资源 | 仿真 GPU 上报 + Pod 调度验证 | ✅ |
+| 08 | GPU Pod 调度 | 恰好满足 vs 超卖的调度行为对比 | ✅ |
+| 09 | Kueue 队列 | 配额内排序：3 个 Job 跑 2 等 1 | ✅ |
+| 10 | KWOK 模拟集群 | 100 节点 800 卡的调度压力测试 | ✅ |
+| 11-30 | 后续四阶段 | 推理引擎/优化/网关/综合平台 | ⏳ |
+
+**已披露的诚实结论**（实验 03）：手写两段归约正确但比框架 mx.sum 慢约 100 倍——理解原理与使用内建工具同样重要。
+
 ## 仓库结构
 
 ```
@@ -114,6 +153,8 @@ hands-on-llm/
 │   ├── 05_gguf_quant/ … 13_capstone/
 ├── finetune/                 # 微调姊妹线（MLX QLoRA，8 实验）
 │   ├── 01_lora_smoke/ … 08_capstone/
+├── infra/                    # AI Infra 线（Metal/K8s/服务，30 实验规划）
+│   ├── 01_metal_device … 05_profiler/
 ├── results/                  # 全系列实测数据卡（基线/量化/并发/KV/档案）
 │   ├── baseline_card.md      # 实验 04：性能基线卡（全系列对照组）
 │   ├── gguf_quant_card.md    # 实验 05：GGUF 量化三角卡
@@ -136,4 +177,4 @@ hands-on-llm/
 
 ## License
 
-待定（默认保留所有权利；如需开源请先与作者确认）。
+[MIT](LICENSE)

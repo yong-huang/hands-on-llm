@@ -1,0 +1,13 @@
+# =============================================================================
+# kind-cluster.yaml — 实验 07：Kind 集群配置
+#
+# NVIDIA device plugin 需要 NVIDIA 驱动（Mac 无）——本实验用 node status
+# patch 注入仿真 GPU 资源（调度语义与真实完全一致，README 对照标注）。
+# =============================================================================
+cluster_name: ai-infra
+k8s_version: v1.31.0   # 本机已缓存 kindest/node:v1.31.0，免拉取
+
+# 仿真 GPU：节点容量注入的键与数量
+fake_gpu:
+  key: "nvidia.com/gpu"
+  count: 4               # 节点上"虚拟 4 卡"，供实验 08/09 的调度与配额使用

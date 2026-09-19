@@ -1,0 +1,10 @@
+# =============================================================================
+# profiler.yaml — 实验 05：PyTorch Profiler 参数（Transformer Block 前向）
+# =============================================================================
+d_model: 512
+n_heads: 8
+ff_dim: 2048
+seq_len: 512
+steps: 5                  # 前向次数：profiler 采样窗口
+trace_name: "transformer_block_trace"
+top_k: 12                 # 热点算子表行数

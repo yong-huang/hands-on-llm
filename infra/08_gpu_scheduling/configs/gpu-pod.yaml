@@ -1,0 +1,14 @@
+# =============================================================================
+# gpu-pod.yaml — 实验 08：GPU Pod 的资源请求
+#
+# requests/limits 用实验 07 注入的仿真 nvidia.com/gpu——调度语义与真实
+# NVIDIA device plugin 完全一致（Mac 无 N 卡，README 对照标注）。
+# =============================================================================
+pods:
+  - name: gpu-fit           # 恰好满足：Running
+    gpu: 1
+    image: registry.k8s.io/pause:3.10
+  - name: gpu-oversold      # 超卖：节点容量 4，剩余 3 但请求 8 → Pending
+    gpu: 8
+    image: registry.k8s.io/pause:3.10
+    expect_pending: true

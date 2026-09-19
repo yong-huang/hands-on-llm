@@ -1,0 +1,9064 @@
+ {
+    "schemaVersion": 1,
+    "deviceProperties": [],
+    
+      "trace_id": "3F3EF074296B453894BC6A75CD416835",
+      "host_name": "Mac",
+    "displayTimeUnit": "ms",
+    "baseTimeNanoseconds": 1782967788000000000,
+    "traceEvents": [
+    
+  {
+    "ph": "M",
+    "name": "thread_name",
+    "ts": 6691685351132.000,
+    "pid": 48221,
+    "tid": 7694319,
+    "args": {
+      "name": "thread 7694319 ()"
+    }
+  },
+  {
+    "ph": "M",
+    "name": "thread_sort_index",
+    "ts": 6691685351132.000,
+    "pid": 48221,
+    "tid": 7694319,
+    "args": {
+      "sort_index": 7694319
+    }
+  },
+  {
+    "ph": "M",
+    "name": "thread_name",
+    "ts": 6691685351132.000,
+    "pid": 48221,
+    "tid": 7694319,
+    "args": {
+      "name": "thread 7694319 ()"
+    }
+  },
+  {
+    "ph": "M",
+    "name": "thread_sort_index",
+    "ts": 6691685351132.000,
+    "pid": 48221,
+    "tid": 7694319,
+    "args": {
+      "sort_index": 7694319
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::layer_norm",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685351424.587,
+    "dur": 298.075
+    ,
+    "args": {
+      "External id": 1,"Record function id": 0, "Sequence number": 144, "Fwd thread id": 0, "Ev Idx": 0
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::native_layer_norm",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685351429.629,
+    "dur": 292.783
+    ,
+    "args": {
+      "External id": 2,"Record function id": 0, "Sequence number": 144, "Fwd thread id": 0, "Ev Idx": 1
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty_like",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685351579.842,
+    "dur": 27.225
+    ,
+    "args": {
+      "External id": 3,"Record function id": 0, "Ev Idx": 2
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685351584.175,
+    "dur": 22.017
+    ,
+    "args": {
+      "External id": 4,"Record function id": 0, "Ev Idx": 3
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685351608.150,
+    "dur": 1.334
+    ,
+    "args": {
+      "External id": 5,"Record function id": 0, "Ev Idx": 4
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685351609.609,
+    "dur": 0.625
+    ,
+    "args": {
+      "External id": 6,"Record function id": 0, "Ev Idx": 5
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685351709.495,
+    "dur": 5.125
+    ,
+    "args": {
+      "External id": 7,"Record function id": 0, "Ev Idx": 6
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685351715.537,
+    "dur": 0.375
+    ,
+    "args": {
+      "External id": 8,"Record function id": 0, "Ev Idx": 7
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685351716.370,
+    "dur": 0.208
+    ,
+    "args": {
+      "External id": 9,"Record function id": 0, "Ev Idx": 8
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::transpose",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685351774.073,
+    "dur": 13.351
+    ,
+    "args": {
+      "External id": 10,"Record function id": 0, "Sequence number": 145, "Fwd thread id": 0, "Ev Idx": 9
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685351779.823,
+    "dur": 2.416
+    ,
+    "args": {
+      "External id": 11,"Record function id": 0, "Ev Idx": 10
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::linear",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685351815.899,
+    "dur": 218.373
+    ,
+    "args": {
+      "External id": 12,"Record function id": 0, "Sequence number": 146, "Fwd thread id": 0, "Ev Idx": 11
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685351823.441,
+    "dur": 4.042
+    ,
+    "args": {
+      "External id": 13,"Record function id": 0, "Ev Idx": 12
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::flatten",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685351829.358,
+    "dur": 2.041
+    ,
+    "args": {
+      "External id": 14,"Record function id": 0, "Ev Idx": 13
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685351830.941,
+    "dur": 0.333
+    ,
+    "args": {
+      "External id": 15,"Record function id": 0, "Ev Idx": 14
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::flatten",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685351831.566,
+    "dur": 0.375
+    ,
+    "args": {
+      "External id": 16,"Record function id": 0, "Ev Idx": 15
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685351831.733,
+    "dur": 0.125
+    ,
+    "args": {
+      "External id": 17,"Record function id": 0, "Ev Idx": 16
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::unflatten",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352041.231,
+    "dur": 8.583
+    ,
+    "args": {
+      "External id": 18,"Record function id": 0, "Sequence number": 147, "Fwd thread id": 0, "Ev Idx": 17
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352043.772,
+    "dur": 5.750
+    ,
+    "args": {
+      "External id": 19,"Record function id": 0, "Sequence number": 147, "Fwd thread id": 0, "Ev Idx": 18
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::unsqueeze",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352201.570,
+    "dur": 10.184
+    ,
+    "args": {
+      "External id": 20,"Record function id": 0, "Sequence number": 148, "Fwd thread id": 0, "Ev Idx": 19
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352205.861,
+    "dur": 2.625
+    ,
+    "args": {
+      "External id": 21,"Record function id": 0, "Ev Idx": 20
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::transpose",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352218.713,
+    "dur": 4.500
+    ,
+    "args": {
+      "External id": 22,"Record function id": 0, "Sequence number": 149, "Fwd thread id": 0, "Ev Idx": 21
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352220.629,
+    "dur": 1.417
+    ,
+    "args": {
+      "External id": 23,"Record function id": 0, "Ev Idx": 22
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::squeeze",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352228.213,
+    "dur": 4.750
+    ,
+    "args": {
+      "External id": 24,"Record function id": 0, "Sequence number": 150, "Fwd thread id": 0, "Ev Idx": 23
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352231.671,
+    "dur": 0.542
+    ,
+    "args": {
+      "External id": 25,"Record function id": 0, "Ev Idx": 24
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::contiguous",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352237.421,
+    "dur": 288.969
+    ,
+    "args": {
+      "External id": 26,"Record function id": 0, "Sequence number": 151, "Fwd thread id": 0, "Ev Idx": 25
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::clone",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352239.004,
+    "dur": 287.219
+    ,
+    "args": {
+      "External id": 27,"Record function id": 0, "Sequence number": 151, "Fwd thread id": 0, "Ev Idx": 26
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty_like",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352240.796,
+    "dur": 5.809
+    ,
+    "args": {
+      "External id": 28,"Record function id": 0, "Ev Idx": 27
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352241.546,
+    "dur": 4.934
+    ,
+    "args": {
+      "External id": 29,"Record function id": 0, "Ev Idx": 28
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::copy_",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352363.908,
+    "dur": 161.023
+    ,
+    "args": {
+      "External id": 30,"Record function id": 0, "Ev Idx": 29
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::alias",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352495.788,
+    "dur": 3.417
+    ,
+    "args": {
+      "External id": 31,"Record function id": 0, "Ev Idx": 30
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::alias",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352499.830,
+    "dur": 0.250
+    ,
+    "args": {
+      "External id": 32,"Record function id": 0, "Ev Idx": 31
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::select",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352533.723,
+    "dur": 4.958
+    ,
+    "args": {
+      "External id": 33,"Record function id": 0, "Sequence number": 152, "Fwd thread id": 0, "Ev Idx": 32
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352536.515,
+    "dur": 0.583
+    ,
+    "args": {
+      "External id": 34,"Record function id": 0, "Ev Idx": 33
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::select",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352539.390,
+    "dur": 1.125
+    ,
+    "args": {
+      "External id": 35,"Record function id": 0, "Sequence number": 153, "Fwd thread id": 0, "Ev Idx": 34
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352539.931,
+    "dur": 0.209
+    ,
+    "args": {
+      "External id": 36,"Record function id": 0, "Ev Idx": 35
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::select",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352540.848,
+    "dur": 0.875
+    ,
+    "args": {
+      "External id": 37,"Record function id": 0, "Sequence number": 154, "Fwd thread id": 0, "Ev Idx": 36
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352541.265,
+    "dur": 0.166
+    ,
+    "args": {
+      "External id": 38,"Record function id": 0, "Ev Idx": 37
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352545.598,
+    "dur": 1.934
+    ,
+    "args": {
+      "External id": 39,"Record function id": 0, "Sequence number": 155, "Fwd thread id": 0, "Ev Idx": 38
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::transpose",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352548.615,
+    "dur": 1.500
+    ,
+    "args": {
+      "External id": 40,"Record function id": 0, "Sequence number": 156, "Fwd thread id": 0, "Ev Idx": 39
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352549.282,
+    "dur": 0.458
+    ,
+    "args": {
+      "External id": 41,"Record function id": 0, "Ev Idx": 40
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352552.490,
+    "dur": 0.875
+    ,
+    "args": {
+      "External id": 42,"Record function id": 0, "Sequence number": 157, "Fwd thread id": 0, "Ev Idx": 41
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::transpose",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352553.948,
+    "dur": 0.875
+    ,
+    "args": {
+      "External id": 43,"Record function id": 0, "Sequence number": 158, "Fwd thread id": 0, "Ev Idx": 42
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352554.365,
+    "dur": 0.167
+    ,
+    "args": {
+      "External id": 44,"Record function id": 0, "Ev Idx": 43
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352555.948,
+    "dur": 0.750
+    ,
+    "args": {
+      "External id": 45,"Record function id": 0, "Sequence number": 159, "Fwd thread id": 0, "Ev Idx": 44
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::transpose",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352557.157,
+    "dur": 0.875
+    ,
+    "args": {
+      "External id": 46,"Record function id": 0, "Sequence number": 160, "Fwd thread id": 0, "Ev Idx": 45
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352557.573,
+    "dur": 0.167
+    ,
+    "args": {
+      "External id": 47,"Record function id": 0, "Ev Idx": 46
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352559.948,
+    "dur": 0.917
+    ,
+    "args": {
+      "External id": 48,"Record function id": 0, "Sequence number": 161, "Fwd thread id": 0, "Ev Idx": 47
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352561.532,
+    "dur": 0.583
+    ,
+    "args": {
+      "External id": 49,"Record function id": 0, "Sequence number": 162, "Fwd thread id": 0, "Ev Idx": 48
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352562.698,
+    "dur": 0.500
+    ,
+    "args": {
+      "External id": 50,"Record function id": 0, "Sequence number": 163, "Fwd thread id": 0, "Ev Idx": 49
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::scaled_dot_product_attention",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352567.948,
+    "dur": 1100.011
+    ,
+    "args": {
+      "External id": 51,"Record function id": 0, "Sequence number": 164, "Fwd thread id": 0, "Ev Idx": 50
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::_scaled_dot_product_attention_math",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352570.782,
+    "dur": 1096.469
+    ,
+    "args": {
+      "External id": 52,"Record function id": 0, "Sequence number": 164, "Fwd thread id": 0, "Ev Idx": 51
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::mul",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352573.240,
+    "dur": 50.868
+    ,
+    "args": {
+      "External id": 53,"Record function id": 0, "Sequence number": 164, "Fwd thread id": 0, "Ev Idx": 52
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::mul",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352597.216,
+    "dur": 26.017
+    ,
+    "args": {
+      "External id": 54,"Record function id": 0, "Ev Idx": 53
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::to",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352604.508,
+    "dur": 10.184
+    ,
+    "args": {
+      "External id": 55,"Record function id": 0, "Ev Idx": 54
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::_to_copy",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352606.175,
+    "dur": 8.433
+    ,
+    "args": {
+      "External id": 56,"Record function id": 0, "Ev Idx": 55
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352608.425,
+    "dur": 1.725
+    ,
+    "args": {
+      "External id": 57,"Record function id": 0, "Ev Idx": 56
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::copy_",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352610.525,
+    "dur": 4.000
+    ,
+    "args": {
+      "External id": 58,"Record function id": 0, "Ev Idx": 57
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::transpose",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352625.025,
+    "dur": 1.458
+    ,
+    "args": {
+      "External id": 59,"Record function id": 0, "Sequence number": 165, "Fwd thread id": 0, "Ev Idx": 58
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352625.650,
+    "dur": 0.375
+    ,
+    "args": {
+      "External id": 60,"Record function id": 0, "Ev Idx": 59
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::mul",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352626.733,
+    "dur": 7.334
+    ,
+    "args": {
+      "External id": 61,"Record function id": 0, "Sequence number": 166, "Fwd thread id": 0, "Ev Idx": 60
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::mul",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352627.775,
+    "dur": 5.833
+    ,
+    "args": {
+      "External id": 62,"Record function id": 0, "Ev Idx": 61
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::to",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352629.858,
+    "dur": 1.625
+    ,
+    "args": {
+      "External id": 63,"Record function id": 0, "Ev Idx": 62
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::_to_copy",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352630.025,
+    "dur": 1.417
+    ,
+    "args": {
+      "External id": 64,"Record function id": 0, "Ev Idx": 63
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352630.317,
+    "dur": 0.291
+    ,
+    "args": {
+      "External id": 65,"Record function id": 0, "Ev Idx": 64
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::copy_",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352630.775,
+    "dur": 0.625
+    ,
+    "args": {
+      "External id": 66,"Record function id": 0, "Ev Idx": 65
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::matmul",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352635.067,
+    "dur": 282.927
+    ,
+    "args": {
+      "External id": 67,"Record function id": 0, "Sequence number": 167, "Fwd thread id": 0, "Ev Idx": 66
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::expand",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352654.918,
+    "dur": 4.375
+    ,
+    "args": {
+      "External id": 68,"Record function id": 0, "Sequence number": 167, "Fwd thread id": 0, "Ev Idx": 67
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352658.168,
+    "dur": 0.333
+    ,
+    "args": {
+      "External id": 69,"Record function id": 0, "Ev Idx": 68
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::reshape",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352660.043,
+    "dur": 6.708
+    ,
+    "args": {
+      "External id": 70,"Record function id": 0, "Sequence number": 168, "Fwd thread id": 0, "Ev Idx": 69
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::_reshape_alias",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352663.251,
+    "dur": 3.292
+    ,
+    "args": {
+      "External id": 71,"Record function id": 0, "Sequence number": 168, "Fwd thread id": 0, "Ev Idx": 70
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::expand",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352667.335,
+    "dur": 1.041
+    ,
+    "args": {
+      "External id": 72,"Record function id": 0, "Sequence number": 169, "Fwd thread id": 0, "Ev Idx": 71
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352667.918,
+    "dur": 0.208
+    ,
+    "args": {
+      "External id": 73,"Record function id": 0, "Ev Idx": 72
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::reshape",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352668.543,
+    "dur": 1.309
+    ,
+    "args": {
+      "External id": 74,"Record function id": 0, "Sequence number": 170, "Fwd thread id": 0, "Ev Idx": 73
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::_reshape_alias",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352669.085,
+    "dur": 0.683
+    ,
+    "args": {
+      "External id": 75,"Record function id": 0, "Sequence number": 170, "Fwd thread id": 0, "Ev Idx": 74
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::bmm",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352671.268,
+    "dur": 242.559
+    ,
+    "args": {
+      "External id": 76,"Record function id": 0, "Sequence number": 171, "Fwd thread id": 0, "Ev Idx": 75
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::_unsafe_view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685352915.119,
+    "dur": 2.375
+    ,
+    "args": {
+      "External id": 77,"Record function id": 0, "Sequence number": 172, "Fwd thread id": 0, "Ev Idx": 76
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::_safe_softmax",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685353064.523,
+    "dur": 521.235
+    ,
+    "args": {
+      "External id": 78,"Record function id": 0, "Sequence number": 173, "Fwd thread id": 0, "Ev Idx": 77
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::softmax",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685353069.208,
+    "dur": 316.135
+    ,
+    "args": {
+      "External id": 79,"Record function id": 0, "Ev Idx": 78
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::_softmax",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685353209.653,
+    "dur": 174.648
+    ,
+    "args": {
+      "External id": 80,"Record function id": 0, "Ev Idx": 79
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::isneginf",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685353387.093,
+    "dur": 74.243
+    ,
+    "args": {
+      "External id": 81,"Record function id": 0, "Ev Idx": 80
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::all",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685353462.378,
+    "dur": 19.350
+    ,
+    "args": {
+      "External id": 82,"Record function id": 0, "Ev Idx": 81
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::scalar_tensor",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685353483.020,
+    "dur": 9.542
+    ,
+    "args": {
+      "External id": 83,"Record function id": 0, "Ev Idx": 82
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685353485.145,
+    "dur": 1.875
+    ,
+    "args": {
+      "External id": 84,"Record function id": 0, "Ev Idx": 83
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::fill_",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685353487.978,
+    "dur": 4.459
+    ,
+    "args": {
+      "External id": 85,"Record function id": 0, "Ev Idx": 84
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::where",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685353493.913,
+    "dur": 84.702
+    ,
+    "args": {
+      "External id": 86,"Record function id": 0, "Ev Idx": 85
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::matmul",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685353587.549,
+    "dur": 77.660
+    ,
+    "args": {
+      "External id": 87,"Record function id": 0, "Sequence number": 174, "Fwd thread id": 0, "Ev Idx": 86
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::expand",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685353589.549,
+    "dur": 5.917
+    ,
+    "args": {
+      "External id": 88,"Record function id": 0, "Sequence number": 174, "Fwd thread id": 0, "Ev Idx": 87
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685353592.508,
+    "dur": 1.208
+    ,
+    "args": {
+      "External id": 89,"Record function id": 0, "Ev Idx": 88
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::reshape",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685353596.008,
+    "dur": 4.041
+    ,
+    "args": {
+      "External id": 90,"Record function id": 0, "Sequence number": 175, "Fwd thread id": 0, "Ev Idx": 89
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685353597.008,
+    "dur": 2.958
+    ,
+    "args": {
+      "External id": 91,"Record function id": 0, "Sequence number": 175, "Fwd thread id": 0, "Ev Idx": 90
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::expand",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685353600.674,
+    "dur": 1.625
+    ,
+    "args": {
+      "External id": 92,"Record function id": 0, "Sequence number": 176, "Fwd thread id": 0, "Ev Idx": 91
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685353601.341,
+    "dur": 0.583
+    ,
+    "args": {
+      "External id": 93,"Record function id": 0, "Ev Idx": 92
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::reshape",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685353602.466,
+    "dur": 4.833
+    ,
+    "args": {
+      "External id": 94,"Record function id": 0, "Sequence number": 177, "Fwd thread id": 0, "Ev Idx": 93
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::_reshape_alias",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685353604.716,
+    "dur": 2.333
+    ,
+    "args": {
+      "External id": 95,"Record function id": 0, "Sequence number": 177, "Fwd thread id": 0, "Ev Idx": 94
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::bmm",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685353607.883,
+    "dur": 54.410
+    ,
+    "args": {
+      "External id": 96,"Record function id": 0, "Sequence number": 178, "Fwd thread id": 0, "Ev Idx": 95
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::_unsafe_view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685353662.959,
+    "dur": 1.667
+    ,
+    "args": {
+      "External id": 97,"Record function id": 0, "Sequence number": 179, "Fwd thread id": 0, "Ev Idx": 96
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::to",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685353666.126,
+    "dur": 0.542
+    ,
+    "args": {
+      "External id": 98,"Record function id": 0, "Sequence number": 180, "Fwd thread id": 0, "Ev Idx": 97
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::to",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685353666.834,
+    "dur": 0.042
+    ,
+    "args": {
+      "External id": 99,"Record function id": 0, "Sequence number": 180, "Fwd thread id": 0, "Ev Idx": 98
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::permute",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685353818.590,
+    "dur": 5.292
+    ,
+    "args": {
+      "External id": 100,"Record function id": 0, "Sequence number": 180, "Fwd thread id": 0, "Ev Idx": 99
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685353821.340,
+    "dur": 0.583
+    ,
+    "args": {
+      "External id": 101,"Record function id": 0, "Ev Idx": 100
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::reshape",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685353828.340,
+    "dur": 22.184
+    ,
+    "args": {
+      "External id": 102,"Record function id": 0, "Sequence number": 181, "Fwd thread id": 0, "Ev Idx": 101
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::clone",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685353829.815,
+    "dur": 18.875
+    ,
+    "args": {
+      "External id": 103,"Record function id": 0, "Sequence number": 181, "Fwd thread id": 0, "Ev Idx": 102
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty_like",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685353831.149,
+    "dur": 3.541
+    ,
+    "args": {
+      "External id": 104,"Record function id": 0, "Ev Idx": 103
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685353831.940,
+    "dur": 2.500
+    ,
+    "args": {
+      "External id": 105,"Record function id": 0, "Ev Idx": 104
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::copy_",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685353835.440,
+    "dur": 12.667
+    ,
+    "args": {
+      "External id": 106,"Record function id": 0, "Ev Idx": 105
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::alias",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685353839.607,
+    "dur": 0.750
+    ,
+    "args": {
+      "External id": 107,"Record function id": 0, "Ev Idx": 106
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::alias",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685353840.524,
+    "dur": 0.166
+    ,
+    "args": {
+      "External id": 108,"Record function id": 0, "Ev Idx": 107
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::_unsafe_view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685353849.024,
+    "dur": 1.208
+    ,
+    "args": {
+      "External id": 109,"Record function id": 0, "Sequence number": 182, "Fwd thread id": 0, "Ev Idx": 108
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::linear",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685353855.524,
+    "dur": 106.696
+    ,
+    "args": {
+      "External id": 110,"Record function id": 0, "Sequence number": 183, "Fwd thread id": 0, "Ev Idx": 109
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685353859.792,
+    "dur": 0.875
+    ,
+    "args": {
+      "External id": 111,"Record function id": 0, "Ev Idx": 110
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685353966.678,
+    "dur": 1.583
+    ,
+    "args": {
+      "External id": 112,"Record function id": 0, "Sequence number": 184, "Fwd thread id": 0, "Ev Idx": 111
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::transpose",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685353973.678,
+    "dur": 2.583
+    ,
+    "args": {
+      "External id": 113,"Record function id": 0, "Sequence number": 185, "Fwd thread id": 0, "Ev Idx": 112
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685353974.970,
+    "dur": 0.291
+    ,
+    "args": {
+      "External id": 114,"Record function id": 0, "Ev Idx": 113
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::add",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354108.725,
+    "dur": 16.250
+    ,
+    "args": {
+      "External id": 115,"Record function id": 0, "Sequence number": 186, "Fwd thread id": 0, "Ev Idx": 114
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::layer_norm",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354157.201,
+    "dur": 18.976
+    ,
+    "args": {
+      "External id": 116,"Record function id": 0, "Sequence number": 187, "Fwd thread id": 0, "Ev Idx": 115
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::native_layer_norm",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354159.117,
+    "dur": 16.935
+    ,
+    "args": {
+      "External id": 117,"Record function id": 0, "Sequence number": 187, "Fwd thread id": 0, "Ev Idx": 116
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty_like",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354163.992,
+    "dur": 1.643
+    ,
+    "args": {
+      "External id": 118,"Record function id": 0, "Ev Idx": 117
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354164.534,
+    "dur": 1.018
+    ,
+    "args": {
+      "External id": 119,"Record function id": 0, "Ev Idx": 118
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354166.469,
+    "dur": 0.666
+    ,
+    "args": {
+      "External id": 120,"Record function id": 0, "Ev Idx": 119
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354167.344,
+    "dur": 0.750
+    ,
+    "args": {
+      "External id": 121,"Record function id": 0, "Ev Idx": 120
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354173.802,
+    "dur": 0.500
+    ,
+    "args": {
+      "External id": 122,"Record function id": 0, "Ev Idx": 121
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354174.802,
+    "dur": 0.167
+    ,
+    "args": {
+      "External id": 123,"Record function id": 0, "Ev Idx": 122
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354175.219,
+    "dur": 0.125
+    ,
+    "args": {
+      "External id": 124,"Record function id": 0, "Ev Idx": 123
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::linear",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354196.944,
+    "dur": 82.036
+    ,
+    "args": {
+      "External id": 125,"Record function id": 0, "Sequence number": 188, "Fwd thread id": 0, "Ev Idx": 124
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354199.902,
+    "dur": 1.084
+    ,
+    "args": {
+      "External id": 126,"Record function id": 0, "Ev Idx": 125
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::flatten",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354202.236,
+    "dur": 1.500
+    ,
+    "args": {
+      "External id": 127,"Record function id": 0, "Ev Idx": 126
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354203.361,
+    "dur": 0.250
+    ,
+    "args": {
+      "External id": 128,"Record function id": 0, "Ev Idx": 127
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::flatten",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354203.861,
+    "dur": 0.458
+    ,
+    "args": {
+      "External id": 129,"Record function id": 0, "Ev Idx": 128
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354204.027,
+    "dur": 0.125
+    ,
+    "args": {
+      "External id": 130,"Record function id": 0, "Ev Idx": 129
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::gelu",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354289.039,
+    "dur": 9.916
+    ,
+    "args": {
+      "External id": 131,"Record function id": 0, "Sequence number": 189, "Fwd thread id": 0, "Ev Idx": 130
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::linear",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354303.289,
+    "dur": 48.327
+    ,
+    "args": {
+      "External id": 132,"Record function id": 0, "Sequence number": 190, "Fwd thread id": 0, "Ev Idx": 131
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354304.955,
+    "dur": 0.584
+    ,
+    "args": {
+      "External id": 133,"Record function id": 0, "Ev Idx": 132
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::flatten",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354305.789,
+    "dur": 0.541
+    ,
+    "args": {
+      "External id": 134,"Record function id": 0, "Ev Idx": 133
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354306.039,
+    "dur": 0.208
+    ,
+    "args": {
+      "External id": 135,"Record function id": 0, "Ev Idx": 134
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::flatten",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354306.497,
+    "dur": 0.250
+    ,
+    "args": {
+      "External id": 136,"Record function id": 0, "Ev Idx": 135
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354306.580,
+    "dur": 0.125
+    ,
+    "args": {
+      "External id": 137,"Record function id": 0, "Ev Idx": 136
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::add",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354355.325,
+    "dur": 7.166
+    ,
+    "args": {
+      "External id": 138,"Record function id": 0, "Sequence number": 191, "Fwd thread id": 0, "Ev Idx": 137
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::layer_norm",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354400.009,
+    "dur": 9.892
+    ,
+    "args": {
+      "External id": 139,"Record function id": 0, "Sequence number": 192, "Fwd thread id": 0, "Ev Idx": 138
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::native_layer_norm",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354400.509,
+    "dur": 9.351
+    ,
+    "args": {
+      "External id": 140,"Record function id": 0, "Sequence number": 192, "Fwd thread id": 0, "Ev Idx": 139
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty_like",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354402.426,
+    "dur": 1.292
+    ,
+    "args": {
+      "External id": 141,"Record function id": 0, "Ev Idx": 140
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354402.884,
+    "dur": 0.792
+    ,
+    "args": {
+      "External id": 142,"Record function id": 0, "Ev Idx": 141
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354404.176,
+    "dur": 0.542
+    ,
+    "args": {
+      "External id": 143,"Record function id": 0, "Ev Idx": 142
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354404.843,
+    "dur": 0.416
+    ,
+    "args": {
+      "External id": 144,"Record function id": 0, "Ev Idx": 143
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354408.093,
+    "dur": 0.291
+    ,
+    "args": {
+      "External id": 145,"Record function id": 0, "Ev Idx": 144
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354408.718,
+    "dur": 0.125
+    ,
+    "args": {
+      "External id": 146,"Record function id": 0, "Ev Idx": 145
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354409.026,
+    "dur": 0.125
+    ,
+    "args": {
+      "External id": 147,"Record function id": 0, "Ev Idx": 146
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::transpose",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354433.110,
+    "dur": 3.583
+    ,
+    "args": {
+      "External id": 148,"Record function id": 0, "Sequence number": 193, "Fwd thread id": 0, "Ev Idx": 147
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354434.693,
+    "dur": 0.542
+    ,
+    "args": {
+      "External id": 149,"Record function id": 0, "Ev Idx": 148
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::linear",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354455.211,
+    "dur": 45.743
+    ,
+    "args": {
+      "External id": 150,"Record function id": 0, "Sequence number": 194, "Fwd thread id": 0, "Ev Idx": 149
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354456.544,
+    "dur": 0.667
+    ,
+    "args": {
+      "External id": 151,"Record function id": 0, "Ev Idx": 150
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::flatten",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354457.461,
+    "dur": 0.417
+    ,
+    "args": {
+      "External id": 152,"Record function id": 0, "Ev Idx": 151
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354457.628,
+    "dur": 0.208
+    ,
+    "args": {
+      "External id": 153,"Record function id": 0, "Ev Idx": 152
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::flatten",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354458.003,
+    "dur": 0.291
+    ,
+    "args": {
+      "External id": 154,"Record function id": 0, "Ev Idx": 153
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354458.128,
+    "dur": 0.125
+    ,
+    "args": {
+      "External id": 155,"Record function id": 0, "Ev Idx": 154
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::unflatten",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354508.204,
+    "dur": 4.375
+    ,
+    "args": {
+      "External id": 156,"Record function id": 0, "Sequence number": 195, "Fwd thread id": 0, "Ev Idx": 155
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354509.829,
+    "dur": 2.584
+    ,
+    "args": {
+      "External id": 157,"Record function id": 0, "Sequence number": 195, "Fwd thread id": 0, "Ev Idx": 156
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::unsqueeze",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354515.204,
+    "dur": 5.084
+    ,
+    "args": {
+      "External id": 158,"Record function id": 0, "Sequence number": 196, "Fwd thread id": 0, "Ev Idx": 157
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354519.121,
+    "dur": 0.500
+    ,
+    "args": {
+      "External id": 159,"Record function id": 0, "Ev Idx": 158
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::transpose",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354521.371,
+    "dur": 2.292
+    ,
+    "args": {
+      "External id": 160,"Record function id": 0, "Sequence number": 197, "Fwd thread id": 0, "Ev Idx": 159
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354522.079,
+    "dur": 1.167
+    ,
+    "args": {
+      "External id": 161,"Record function id": 0, "Ev Idx": 160
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::squeeze",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354526.329,
+    "dur": 4.000
+    ,
+    "args": {
+      "External id": 162,"Record function id": 0, "Sequence number": 198, "Fwd thread id": 0, "Ev Idx": 161
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354529.329,
+    "dur": 0.334
+    ,
+    "args": {
+      "External id": 163,"Record function id": 0, "Ev Idx": 162
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::contiguous",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354533.972,
+    "dur": 17.167
+    ,
+    "args": {
+      "External id": 164,"Record function id": 0, "Sequence number": 199, "Fwd thread id": 0, "Ev Idx": 163
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::clone",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354534.931,
+    "dur": 16.125
+    ,
+    "args": {
+      "External id": 165,"Record function id": 0, "Sequence number": 199, "Fwd thread id": 0, "Ev Idx": 164
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty_like",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354536.597,
+    "dur": 1.417
+    ,
+    "args": {
+      "External id": 166,"Record function id": 0, "Ev Idx": 165
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354536.806,
+    "dur": 1.125
+    ,
+    "args": {
+      "External id": 167,"Record function id": 0, "Ev Idx": 166
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::copy_",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354538.431,
+    "dur": 12.166
+    ,
+    "args": {
+      "External id": 168,"Record function id": 0, "Ev Idx": 167
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::alias",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354544.389,
+    "dur": 0.667
+    ,
+    "args": {
+      "External id": 169,"Record function id": 0, "Ev Idx": 168
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::alias",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354545.222,
+    "dur": 0.250
+    ,
+    "args": {
+      "External id": 170,"Record function id": 0, "Ev Idx": 169
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::select",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354556.972,
+    "dur": 6.851
+    ,
+    "args": {
+      "External id": 171,"Record function id": 0, "Sequence number": 200, "Fwd thread id": 0, "Ev Idx": 170
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354562.364,
+    "dur": 0.292
+    ,
+    "args": {
+      "External id": 172,"Record function id": 0, "Ev Idx": 171
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::select",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354564.489,
+    "dur": 0.917
+    ,
+    "args": {
+      "External id": 173,"Record function id": 0, "Sequence number": 201, "Fwd thread id": 0, "Ev Idx": 172
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354564.906,
+    "dur": 0.167
+    ,
+    "args": {
+      "External id": 174,"Record function id": 0, "Ev Idx": 173
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::select",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354565.698,
+    "dur": 0.708
+    ,
+    "args": {
+      "External id": 175,"Record function id": 0, "Sequence number": 202, "Fwd thread id": 0, "Ev Idx": 174
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354566.031,
+    "dur": 0.125
+    ,
+    "args": {
+      "External id": 176,"Record function id": 0, "Ev Idx": 175
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354568.239,
+    "dur": 0.792
+    ,
+    "args": {
+      "External id": 177,"Record function id": 0, "Sequence number": 203, "Fwd thread id": 0, "Ev Idx": 176
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::transpose",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354569.864,
+    "dur": 1.000
+    ,
+    "args": {
+      "External id": 178,"Record function id": 0, "Sequence number": 204, "Fwd thread id": 0, "Ev Idx": 177
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354570.239,
+    "dur": 0.292
+    ,
+    "args": {
+      "External id": 179,"Record function id": 0, "Ev Idx": 178
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354572.823,
+    "dur": 0.625
+    ,
+    "args": {
+      "External id": 180,"Record function id": 0, "Sequence number": 205, "Fwd thread id": 0, "Ev Idx": 179
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::transpose",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354573.989,
+    "dur": 0.709
+    ,
+    "args": {
+      "External id": 181,"Record function id": 0, "Sequence number": 206, "Fwd thread id": 0, "Ev Idx": 180
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354574.239,
+    "dur": 0.209
+    ,
+    "args": {
+      "External id": 182,"Record function id": 0, "Ev Idx": 181
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354575.739,
+    "dur": 0.625
+    ,
+    "args": {
+      "External id": 183,"Record function id": 0, "Sequence number": 207, "Fwd thread id": 0, "Ev Idx": 182
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::transpose",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354576.823,
+    "dur": 0.666
+    ,
+    "args": {
+      "External id": 184,"Record function id": 0, "Sequence number": 208, "Fwd thread id": 0, "Ev Idx": 183
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354577.114,
+    "dur": 0.167
+    ,
+    "args": {
+      "External id": 185,"Record function id": 0, "Ev Idx": 184
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354579.239,
+    "dur": 0.709
+    ,
+    "args": {
+      "External id": 186,"Record function id": 0, "Sequence number": 209, "Fwd thread id": 0, "Ev Idx": 185
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354580.698,
+    "dur": 0.583
+    ,
+    "args": {
+      "External id": 187,"Record function id": 0, "Sequence number": 210, "Fwd thread id": 0, "Ev Idx": 186
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354581.906,
+    "dur": 0.708
+    ,
+    "args": {
+      "External id": 188,"Record function id": 0, "Sequence number": 211, "Fwd thread id": 0, "Ev Idx": 187
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::scaled_dot_product_attention",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354586.323,
+    "dur": 417.206
+    ,
+    "args": {
+      "External id": 189,"Record function id": 0, "Sequence number": 212, "Fwd thread id": 0, "Ev Idx": 188
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::_scaled_dot_product_attention_math",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354589.281,
+    "dur": 413.998
+    ,
+    "args": {
+      "External id": 190,"Record function id": 0, "Sequence number": 212, "Fwd thread id": 0, "Ev Idx": 189
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::mul",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354591.239,
+    "dur": 23.393
+    ,
+    "args": {
+      "External id": 191,"Record function id": 0, "Sequence number": 212, "Fwd thread id": 0, "Ev Idx": 190
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::mul",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354596.341,
+    "dur": 17.583
+    ,
+    "args": {
+      "External id": 192,"Record function id": 0, "Ev Idx": 191
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::to",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354601.382,
+    "dur": 9.167
+    ,
+    "args": {
+      "External id": 193,"Record function id": 0, "Ev Idx": 192
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::_to_copy",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354602.466,
+    "dur": 8.041
+    ,
+    "args": {
+      "External id": 194,"Record function id": 0, "Ev Idx": 193
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354604.841,
+    "dur": 1.916
+    ,
+    "args": {
+      "External id": 195,"Record function id": 0, "Ev Idx": 194
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::copy_",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354607.216,
+    "dur": 3.208
+    ,
+    "args": {
+      "External id": 196,"Record function id": 0, "Ev Idx": 195
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::transpose",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354615.049,
+    "dur": 1.250
+    ,
+    "args": {
+      "External id": 197,"Record function id": 0, "Sequence number": 213, "Fwd thread id": 0, "Ev Idx": 196
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354615.507,
+    "dur": 0.375
+    ,
+    "args": {
+      "External id": 198,"Record function id": 0, "Ev Idx": 197
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::mul",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354616.466,
+    "dur": 5.208
+    ,
+    "args": {
+      "External id": 199,"Record function id": 0, "Sequence number": 214, "Fwd thread id": 0, "Ev Idx": 198
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::mul",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354617.049,
+    "dur": 4.333
+    ,
+    "args": {
+      "External id": 200,"Record function id": 0, "Ev Idx": 199
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::to",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354618.591,
+    "dur": 1.333
+    ,
+    "args": {
+      "External id": 201,"Record function id": 0, "Ev Idx": 200
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::_to_copy",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354618.757,
+    "dur": 1.125
+    ,
+    "args": {
+      "External id": 202,"Record function id": 0, "Ev Idx": 201
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354619.007,
+    "dur": 0.250
+    ,
+    "args": {
+      "External id": 203,"Record function id": 0, "Ev Idx": 202
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::copy_",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354619.466,
+    "dur": 0.375
+    ,
+    "args": {
+      "External id": 204,"Record function id": 0, "Ev Idx": 203
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::matmul",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354622.216,
+    "dur": 134.214
+    ,
+    "args": {
+      "External id": 205,"Record function id": 0, "Sequence number": 215, "Fwd thread id": 0, "Ev Idx": 204
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::expand",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354624.274,
+    "dur": 2.125
+    ,
+    "args": {
+      "External id": 206,"Record function id": 0, "Sequence number": 215, "Fwd thread id": 0, "Ev Idx": 205
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354625.649,
+    "dur": 0.250
+    ,
+    "args": {
+      "External id": 207,"Record function id": 0, "Ev Idx": 206
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::reshape",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354626.691,
+    "dur": 2.667
+    ,
+    "args": {
+      "External id": 208,"Record function id": 0, "Sequence number": 216, "Fwd thread id": 0, "Ev Idx": 207
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::_reshape_alias",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354628.233,
+    "dur": 1.041
+    ,
+    "args": {
+      "External id": 209,"Record function id": 0, "Sequence number": 216, "Fwd thread id": 0, "Ev Idx": 208
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::expand",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354629.691,
+    "dur": 0.667
+    ,
+    "args": {
+      "External id": 210,"Record function id": 0, "Sequence number": 217, "Fwd thread id": 0, "Ev Idx": 209
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354629.983,
+    "dur": 0.166
+    ,
+    "args": {
+      "External id": 211,"Record function id": 0, "Ev Idx": 210
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::reshape",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354630.524,
+    "dur": 0.917
+    ,
+    "args": {
+      "External id": 212,"Record function id": 0, "Sequence number": 218, "Fwd thread id": 0, "Ev Idx": 211
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::_reshape_alias",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354630.899,
+    "dur": 0.500
+    ,
+    "args": {
+      "External id": 213,"Record function id": 0, "Sequence number": 218, "Fwd thread id": 0, "Ev Idx": 212
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::bmm",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354632.358,
+    "dur": 121.113
+    ,
+    "args": {
+      "External id": 214,"Record function id": 0, "Sequence number": 219, "Fwd thread id": 0, "Ev Idx": 213
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::_unsafe_view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354754.138,
+    "dur": 1.833
+    ,
+    "args": {
+      "External id": 215,"Record function id": 0, "Sequence number": 220, "Fwd thread id": 0, "Ev Idx": 214
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::_safe_softmax",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354757.680,
+    "dur": 200.748
+    ,
+    "args": {
+      "External id": 216,"Record function id": 0, "Sequence number": 221, "Fwd thread id": 0, "Ev Idx": 215
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::softmax",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354760.221,
+    "dur": 110.945
+    ,
+    "args": {
+      "External id": 217,"Record function id": 0, "Ev Idx": 216
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::_softmax",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354767.763,
+    "dur": 103.195
+    ,
+    "args": {
+      "External id": 218,"Record function id": 0, "Ev Idx": 217
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::isneginf",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354872.041,
+    "dur": 31.560
+    ,
+    "args": {
+      "External id": 219,"Record function id": 0, "Ev Idx": 218
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::all",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354904.226,
+    "dur": 8.750
+    ,
+    "args": {
+      "External id": 220,"Record function id": 0, "Ev Idx": 219
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::scalar_tensor",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354913.601,
+    "dur": 5.208
+    ,
+    "args": {
+      "External id": 221,"Record function id": 0, "Ev Idx": 220
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354914.351,
+    "dur": 0.750
+    ,
+    "args": {
+      "External id": 222,"Record function id": 0, "Ev Idx": 221
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::fill_",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354915.726,
+    "dur": 3.000
+    ,
+    "args": {
+      "External id": 223,"Record function id": 0, "Ev Idx": 222
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::where",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354919.518,
+    "dur": 35.517
+    ,
+    "args": {
+      "External id": 224,"Record function id": 0, "Ev Idx": 223
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::matmul",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354959.511,
+    "dur": 42.768
+    ,
+    "args": {
+      "External id": 225,"Record function id": 0, "Sequence number": 222, "Fwd thread id": 0, "Ev Idx": 224
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::expand",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354960.303,
+    "dur": 2.000
+    ,
+    "args": {
+      "External id": 226,"Record function id": 0, "Sequence number": 222, "Fwd thread id": 0, "Ev Idx": 225
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354961.303,
+    "dur": 0.250
+    ,
+    "args": {
+      "External id": 227,"Record function id": 0, "Ev Idx": 226
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::reshape",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354962.553,
+    "dur": 1.416
+    ,
+    "args": {
+      "External id": 228,"Record function id": 0, "Sequence number": 223, "Fwd thread id": 0, "Ev Idx": 227
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354962.844,
+    "dur": 1.084
+    ,
+    "args": {
+      "External id": 229,"Record function id": 0, "Sequence number": 223, "Fwd thread id": 0, "Ev Idx": 228
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::expand",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354964.386,
+    "dur": 0.875
+    ,
+    "args": {
+      "External id": 230,"Record function id": 0, "Sequence number": 224, "Fwd thread id": 0, "Ev Idx": 229
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354964.803,
+    "dur": 0.208
+    ,
+    "args": {
+      "External id": 231,"Record function id": 0, "Ev Idx": 230
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::reshape",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354965.428,
+    "dur": 1.916
+    ,
+    "args": {
+      "External id": 232,"Record function id": 0, "Sequence number": 225, "Fwd thread id": 0, "Ev Idx": 231
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::_reshape_alias",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354966.261,
+    "dur": 0.875
+    ,
+    "args": {
+      "External id": 233,"Record function id": 0, "Sequence number": 225, "Fwd thread id": 0, "Ev Idx": 232
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::bmm",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685354967.636,
+    "dur": 33.018
+    ,
+    "args": {
+      "External id": 234,"Record function id": 0, "Sequence number": 226, "Fwd thread id": 0, "Ev Idx": 233
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::_unsafe_view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355001.029,
+    "dur": 0.875
+    ,
+    "args": {
+      "External id": 235,"Record function id": 0, "Sequence number": 227, "Fwd thread id": 0, "Ev Idx": 234
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::to",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355002.571,
+    "dur": 0.250
+    ,
+    "args": {
+      "External id": 236,"Record function id": 0, "Sequence number": 228, "Fwd thread id": 0, "Ev Idx": 235
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::to",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355002.987,
+    "dur": 0.042
+    ,
+    "args": {
+      "External id": 237,"Record function id": 0, "Sequence number": 228, "Fwd thread id": 0, "Ev Idx": 236
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::permute",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355009.987,
+    "dur": 2.959
+    ,
+    "args": {
+      "External id": 238,"Record function id": 0, "Sequence number": 228, "Fwd thread id": 0, "Ev Idx": 237
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355011.779,
+    "dur": 0.292
+    ,
+    "args": {
+      "External id": 239,"Record function id": 0, "Ev Idx": 238
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::reshape",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355014.321,
+    "dur": 10.684
+    ,
+    "args": {
+      "External id": 240,"Record function id": 0, "Sequence number": 229, "Fwd thread id": 0, "Ev Idx": 239
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::clone",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355014.946,
+    "dur": 9.018
+    ,
+    "args": {
+      "External id": 241,"Record function id": 0, "Sequence number": 229, "Fwd thread id": 0, "Ev Idx": 240
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty_like",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355015.487,
+    "dur": 1.167
+    ,
+    "args": {
+      "External id": 242,"Record function id": 0, "Ev Idx": 241
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355015.696,
+    "dur": 0.875
+    ,
+    "args": {
+      "External id": 243,"Record function id": 0, "Ev Idx": 242
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::copy_",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355016.862,
+    "dur": 6.768
+    ,
+    "args": {
+      "External id": 244,"Record function id": 0, "Ev Idx": 243
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::alias",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355018.362,
+    "dur": 0.542
+    ,
+    "args": {
+      "External id": 245,"Record function id": 0, "Ev Idx": 244
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::alias",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355019.029,
+    "dur": 0.167
+    ,
+    "args": {
+      "External id": 246,"Record function id": 0, "Ev Idx": 245
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::_unsafe_view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355024.214,
+    "dur": 0.625
+    ,
+    "args": {
+      "External id": 247,"Record function id": 0, "Sequence number": 230, "Fwd thread id": 0, "Ev Idx": 246
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::linear",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355027.755,
+    "dur": 49.602
+    ,
+    "args": {
+      "External id": 248,"Record function id": 0, "Sequence number": 231, "Fwd thread id": 0, "Ev Idx": 247
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355030.464,
+    "dur": 0.666
+    ,
+    "args": {
+      "External id": 249,"Record function id": 0, "Ev Idx": 248
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355079.732,
+    "dur": 1.100
+    ,
+    "args": {
+      "External id": 250,"Record function id": 0, "Sequence number": 232, "Fwd thread id": 0, "Ev Idx": 249
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::transpose",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355082.957,
+    "dur": 1.375
+    ,
+    "args": {
+      "External id": 251,"Record function id": 0, "Sequence number": 233, "Fwd thread id": 0, "Ev Idx": 250
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355083.540,
+    "dur": 0.209
+    ,
+    "args": {
+      "External id": 252,"Record function id": 0, "Ev Idx": 251
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::add",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355088.165,
+    "dur": 5.500
+    ,
+    "args": {
+      "External id": 253,"Record function id": 0, "Sequence number": 234, "Fwd thread id": 0, "Ev Idx": 252
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::layer_norm",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355103.540,
+    "dur": 8.852
+    ,
+    "args": {
+      "External id": 254,"Record function id": 0, "Sequence number": 235, "Fwd thread id": 0, "Ev Idx": 253
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::native_layer_norm",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355104.124,
+    "dur": 8.184
+    ,
+    "args": {
+      "External id": 255,"Record function id": 0, "Sequence number": 235, "Fwd thread id": 0, "Ev Idx": 254
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty_like",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355106.082,
+    "dur": 0.875
+    ,
+    "args": {
+      "External id": 256,"Record function id": 0, "Ev Idx": 255
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355106.249,
+    "dur": 0.666
+    ,
+    "args": {
+      "External id": 257,"Record function id": 0, "Ev Idx": 256
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355107.165,
+    "dur": 0.500
+    ,
+    "args": {
+      "External id": 258,"Record function id": 0, "Ev Idx": 257
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355107.790,
+    "dur": 0.417
+    ,
+    "args": {
+      "External id": 259,"Record function id": 0, "Ev Idx": 258
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355110.790,
+    "dur": 0.268
+    ,
+    "args": {
+      "External id": 260,"Record function id": 0, "Ev Idx": 259
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355111.433,
+    "dur": 0.125
+    ,
+    "args": {
+      "External id": 261,"Record function id": 0, "Ev Idx": 260
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355111.767,
+    "dur": 0.083
+    ,
+    "args": {
+      "External id": 262,"Record function id": 0, "Ev Idx": 261
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::linear",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355118.600,
+    "dur": 39.309
+    ,
+    "args": {
+      "External id": 263,"Record function id": 0, "Sequence number": 236, "Fwd thread id": 0, "Ev Idx": 262
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355119.725,
+    "dur": 0.625
+    ,
+    "args": {
+      "External id": 264,"Record function id": 0, "Ev Idx": 263
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::flatten",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355120.767,
+    "dur": 0.666
+    ,
+    "args": {
+      "External id": 265,"Record function id": 0, "Ev Idx": 264
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355121.183,
+    "dur": 0.167
+    ,
+    "args": {
+      "External id": 266,"Record function id": 0, "Ev Idx": 265
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::flatten",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355121.558,
+    "dur": 0.292
+    ,
+    "args": {
+      "External id": 267,"Record function id": 0, "Ev Idx": 266
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355121.683,
+    "dur": 0.084
+    ,
+    "args": {
+      "External id": 268,"Record function id": 0, "Ev Idx": 267
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::gelu",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355161.950,
+    "dur": 5.584
+    ,
+    "args": {
+      "External id": 269,"Record function id": 0, "Sequence number": 237, "Fwd thread id": 0, "Ev Idx": 268
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::linear",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355170.075,
+    "dur": 35.577
+    ,
+    "args": {
+      "External id": 270,"Record function id": 0, "Sequence number": 238, "Fwd thread id": 0, "Ev Idx": 269
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355171.117,
+    "dur": 0.542
+    ,
+    "args": {
+      "External id": 271,"Record function id": 0, "Ev Idx": 270
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::flatten",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355171.825,
+    "dur": 0.393
+    ,
+    "args": {
+      "External id": 272,"Record function id": 0, "Ev Idx": 271
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355171.968,
+    "dur": 0.209
+    ,
+    "args": {
+      "External id": 273,"Record function id": 0, "Ev Idx": 272
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::flatten",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355172.343,
+    "dur": 0.292
+    ,
+    "args": {
+      "External id": 274,"Record function id": 0, "Ev Idx": 273
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355172.468,
+    "dur": 0.125
+    ,
+    "args": {
+      "External id": 275,"Record function id": 0, "Ev Idx": 274
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::add",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355207.944,
+    "dur": 3.583
+    ,
+    "args": {
+      "External id": 276,"Record function id": 0, "Sequence number": 239, "Fwd thread id": 0, "Ev Idx": 275
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::layer_norm",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355233.712,
+    "dur": 6.791
+    ,
+    "args": {
+      "External id": 277,"Record function id": 0, "Sequence number": 240, "Fwd thread id": 0, "Ev Idx": 276
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::native_layer_norm",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355234.003,
+    "dur": 6.459
+    ,
+    "args": {
+      "External id": 278,"Record function id": 0, "Sequence number": 240, "Fwd thread id": 0, "Ev Idx": 277
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty_like",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355235.128,
+    "dur": 0.834
+    ,
+    "args": {
+      "External id": 279,"Record function id": 0, "Ev Idx": 278
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355235.295,
+    "dur": 0.625
+    ,
+    "args": {
+      "External id": 280,"Record function id": 0, "Ev Idx": 279
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355236.170,
+    "dur": 0.417
+    ,
+    "args": {
+      "External id": 281,"Record function id": 0, "Ev Idx": 280
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355236.712,
+    "dur": 0.375
+    ,
+    "args": {
+      "External id": 282,"Record function id": 0, "Ev Idx": 281
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355239.087,
+    "dur": 0.250
+    ,
+    "args": {
+      "External id": 283,"Record function id": 0, "Ev Idx": 282
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355239.587,
+    "dur": 0.125
+    ,
+    "args": {
+      "External id": 284,"Record function id": 0, "Ev Idx": 283
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355239.920,
+    "dur": 0.125
+    ,
+    "args": {
+      "External id": 285,"Record function id": 0, "Ev Idx": 284
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::transpose",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355249.587,
+    "dur": 1.375
+    ,
+    "args": {
+      "External id": 286,"Record function id": 0, "Sequence number": 241, "Fwd thread id": 0, "Ev Idx": 285
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355250.170,
+    "dur": 0.167
+    ,
+    "args": {
+      "External id": 287,"Record function id": 0, "Ev Idx": 286
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::linear",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355260.753,
+    "dur": 76.846
+    ,
+    "args": {
+      "External id": 288,"Record function id": 0, "Sequence number": 242, "Fwd thread id": 0, "Ev Idx": 287
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355261.753,
+    "dur": 0.542
+    ,
+    "args": {
+      "External id": 289,"Record function id": 0, "Ev Idx": 288
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::flatten",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355262.503,
+    "dur": 0.375
+    ,
+    "args": {
+      "External id": 290,"Record function id": 0, "Ev Idx": 289
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355262.670,
+    "dur": 0.125
+    ,
+    "args": {
+      "External id": 291,"Record function id": 0, "Ev Idx": 290
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::flatten",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355262.962,
+    "dur": 0.250
+    ,
+    "args": {
+      "External id": 292,"Record function id": 0, "Ev Idx": 291
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355263.087,
+    "dur": 0.083
+    ,
+    "args": {
+      "External id": 293,"Record function id": 0, "Ev Idx": 292
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::unflatten",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355343.474,
+    "dur": 3.500
+    ,
+    "args": {
+      "External id": 294,"Record function id": 0, "Sequence number": 243, "Fwd thread id": 0, "Ev Idx": 293
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355344.432,
+    "dur": 2.417
+    ,
+    "args": {
+      "External id": 295,"Record function id": 0, "Sequence number": 243, "Fwd thread id": 0, "Ev Idx": 294
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::unsqueeze",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355348.182,
+    "dur": 3.792
+    ,
+    "args": {
+      "External id": 296,"Record function id": 0, "Sequence number": 244, "Fwd thread id": 0, "Ev Idx": 295
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355349.807,
+    "dur": 0.750
+    ,
+    "args": {
+      "External id": 297,"Record function id": 0, "Ev Idx": 296
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::transpose",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355353.641,
+    "dur": 1.933
+    ,
+    "args": {
+      "External id": 298,"Record function id": 0, "Sequence number": 245, "Fwd thread id": 0, "Ev Idx": 297
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355354.307,
+    "dur": 0.809
+    ,
+    "args": {
+      "External id": 299,"Record function id": 0, "Ev Idx": 298
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::squeeze",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355356.824,
+    "dur": 2.959
+    ,
+    "args": {
+      "External id": 300,"Record function id": 0, "Sequence number": 246, "Fwd thread id": 0, "Ev Idx": 299
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355358.324,
+    "dur": 0.459
+    ,
+    "args": {
+      "External id": 301,"Record function id": 0, "Ev Idx": 300
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::contiguous",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355361.366,
+    "dur": 15.042
+    ,
+    "args": {
+      "External id": 302,"Record function id": 0, "Sequence number": 247, "Fwd thread id": 0, "Ev Idx": 301
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::clone",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355361.949,
+    "dur": 14.375
+    ,
+    "args": {
+      "External id": 303,"Record function id": 0, "Sequence number": 247, "Fwd thread id": 0, "Ev Idx": 302
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty_like",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355362.783,
+    "dur": 2.833
+    ,
+    "args": {
+      "External id": 304,"Record function id": 0, "Ev Idx": 303
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355363.158,
+    "dur": 2.416
+    ,
+    "args": {
+      "External id": 305,"Record function id": 0, "Ev Idx": 304
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::copy_",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355365.824,
+    "dur": 10.042
+    ,
+    "args": {
+      "External id": 306,"Record function id": 0, "Ev Idx": 305
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::alias",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355368.324,
+    "dur": 0.875
+    ,
+    "args": {
+      "External id": 307,"Record function id": 0, "Ev Idx": 306
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::alias",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355369.408,
+    "dur": 0.291
+    ,
+    "args": {
+      "External id": 308,"Record function id": 0, "Ev Idx": 307
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::select",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355397.259,
+    "dur": 8.292
+    ,
+    "args": {
+      "External id": 309,"Record function id": 0, "Sequence number": 248, "Fwd thread id": 0, "Ev Idx": 308
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355401.384,
+    "dur": 1.208
+    ,
+    "args": {
+      "External id": 310,"Record function id": 0, "Ev Idx": 309
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::select",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355408.092,
+    "dur": 1.334
+    ,
+    "args": {
+      "External id": 311,"Record function id": 0, "Sequence number": 249, "Fwd thread id": 0, "Ev Idx": 310
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355408.634,
+    "dur": 0.250
+    ,
+    "args": {
+      "External id": 312,"Record function id": 0, "Ev Idx": 311
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::select",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355409.884,
+    "dur": 0.833
+    ,
+    "args": {
+      "External id": 313,"Record function id": 0, "Sequence number": 250, "Fwd thread id": 0, "Ev Idx": 312
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355410.259,
+    "dur": 0.167
+    ,
+    "args": {
+      "External id": 314,"Record function id": 0, "Ev Idx": 313
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355414.134,
+    "dur": 2.142
+    ,
+    "args": {
+      "External id": 315,"Record function id": 0, "Sequence number": 251, "Fwd thread id": 0, "Ev Idx": 314
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::transpose",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355418.484,
+    "dur": 1.959
+    ,
+    "args": {
+      "External id": 316,"Record function id": 0, "Sequence number": 252, "Fwd thread id": 0, "Ev Idx": 315
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355419.401,
+    "dur": 0.500
+    ,
+    "args": {
+      "External id": 317,"Record function id": 0, "Ev Idx": 316
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355423.276,
+    "dur": 0.750
+    ,
+    "args": {
+      "External id": 318,"Record function id": 0, "Sequence number": 253, "Fwd thread id": 0, "Ev Idx": 317
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::transpose",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355424.693,
+    "dur": 1.000
+    ,
+    "args": {
+      "External id": 319,"Record function id": 0, "Sequence number": 254, "Fwd thread id": 0, "Ev Idx": 318
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355425.109,
+    "dur": 0.250
+    ,
+    "args": {
+      "External id": 320,"Record function id": 0, "Ev Idx": 319
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355426.901,
+    "dur": 0.667
+    ,
+    "args": {
+      "External id": 321,"Record function id": 0, "Sequence number": 255, "Fwd thread id": 0, "Ev Idx": 320
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::transpose",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355428.026,
+    "dur": 0.750
+    ,
+    "args": {
+      "External id": 322,"Record function id": 0, "Sequence number": 256, "Fwd thread id": 0, "Ev Idx": 321
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355428.359,
+    "dur": 0.167
+    ,
+    "args": {
+      "External id": 323,"Record function id": 0, "Ev Idx": 322
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355432.651,
+    "dur": 1.375
+    ,
+    "args": {
+      "External id": 324,"Record function id": 0, "Sequence number": 257, "Fwd thread id": 0, "Ev Idx": 323
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355434.818,
+    "dur": 0.875
+    ,
+    "args": {
+      "External id": 325,"Record function id": 0, "Sequence number": 258, "Fwd thread id": 0, "Ev Idx": 324
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355436.276,
+    "dur": 0.833
+    ,
+    "args": {
+      "External id": 326,"Record function id": 0, "Sequence number": 259, "Fwd thread id": 0, "Ev Idx": 325
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::scaled_dot_product_attention",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355440.443,
+    "dur": 538.694
+    ,
+    "args": {
+      "External id": 327,"Record function id": 0, "Sequence number": 260, "Fwd thread id": 0, "Ev Idx": 326
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::_scaled_dot_product_attention_math",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355443.026,
+    "dur": 535.819
+    ,
+    "args": {
+      "External id": 328,"Record function id": 0, "Sequence number": 260, "Fwd thread id": 0, "Ev Idx": 327
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::mul",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355444.318,
+    "dur": 30.809
+    ,
+    "args": {
+      "External id": 329,"Record function id": 0, "Sequence number": 260, "Fwd thread id": 0, "Ev Idx": 328
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::mul",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355449.127,
+    "dur": 25.167
+    ,
+    "args": {
+      "External id": 330,"Record function id": 0, "Ev Idx": 329
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::to",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355456.211,
+    "dur": 10.208
+    ,
+    "args": {
+      "External id": 331,"Record function id": 0, "Ev Idx": 330
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::_to_copy",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355457.336,
+    "dur": 9.041
+    ,
+    "args": {
+      "External id": 332,"Record function id": 0, "Ev Idx": 331
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355459.502,
+    "dur": 2.667
+    ,
+    "args": {
+      "External id": 333,"Record function id": 0, "Ev Idx": 332
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::copy_",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355462.502,
+    "dur": 3.584
+    ,
+    "args": {
+      "External id": 334,"Record function id": 0, "Ev Idx": 333
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::transpose",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355475.544,
+    "dur": 1.685
+    ,
+    "args": {
+      "External id": 335,"Record function id": 0, "Sequence number": 261, "Fwd thread id": 0, "Ev Idx": 334
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355476.211,
+    "dur": 0.458
+    ,
+    "args": {
+      "External id": 336,"Record function id": 0, "Ev Idx": 335
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::mul",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355477.437,
+    "dur": 6.833
+    ,
+    "args": {
+      "External id": 337,"Record function id": 0, "Sequence number": 262, "Fwd thread id": 0, "Ev Idx": 336
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::mul",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355478.229,
+    "dur": 5.708
+    ,
+    "args": {
+      "External id": 338,"Record function id": 0, "Ev Idx": 337
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::to",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355480.229,
+    "dur": 1.583
+    ,
+    "args": {
+      "External id": 339,"Record function id": 0, "Ev Idx": 338
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::_to_copy",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355480.395,
+    "dur": 1.375
+    ,
+    "args": {
+      "External id": 340,"Record function id": 0, "Ev Idx": 339
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355480.645,
+    "dur": 0.292
+    ,
+    "args": {
+      "External id": 341,"Record function id": 0, "Ev Idx": 340
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::copy_",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355481.104,
+    "dur": 0.625
+    ,
+    "args": {
+      "External id": 342,"Record function id": 0, "Ev Idx": 341
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::matmul",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355484.812,
+    "dur": 107.802
+    ,
+    "args": {
+      "External id": 343,"Record function id": 0, "Sequence number": 263, "Fwd thread id": 0, "Ev Idx": 342
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::expand",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355486.854,
+    "dur": 2.041
+    ,
+    "args": {
+      "External id": 344,"Record function id": 0, "Sequence number": 263, "Fwd thread id": 0, "Ev Idx": 343
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355488.104,
+    "dur": 0.250
+    ,
+    "args": {
+      "External id": 345,"Record function id": 0, "Ev Idx": 344
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::reshape",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355489.187,
+    "dur": 3.042
+    ,
+    "args": {
+      "External id": 346,"Record function id": 0, "Sequence number": 264, "Fwd thread id": 0, "Ev Idx": 345
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::_reshape_alias",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355490.687,
+    "dur": 1.333
+    ,
+    "args": {
+      "External id": 347,"Record function id": 0, "Sequence number": 264, "Fwd thread id": 0, "Ev Idx": 346
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::expand",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355493.312,
+    "dur": 0.875
+    ,
+    "args": {
+      "External id": 348,"Record function id": 0, "Sequence number": 265, "Fwd thread id": 0, "Ev Idx": 347
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355493.770,
+    "dur": 0.209
+    ,
+    "args": {
+      "External id": 349,"Record function id": 0, "Ev Idx": 348
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::reshape",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355494.395,
+    "dur": 1.250
+    ,
+    "args": {
+      "External id": 350,"Record function id": 0, "Sequence number": 266, "Fwd thread id": 0, "Ev Idx": 349
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::_reshape_alias",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355494.895,
+    "dur": 0.667
+    ,
+    "args": {
+      "External id": 351,"Record function id": 0, "Sequence number": 266, "Fwd thread id": 0, "Ev Idx": 350
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::bmm",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355496.229,
+    "dur": 93.468
+    ,
+    "args": {
+      "External id": 352,"Record function id": 0, "Sequence number": 267, "Fwd thread id": 0, "Ev Idx": 351
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::_unsafe_view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355590.531,
+    "dur": 1.458
+    ,
+    "args": {
+      "External id": 353,"Record function id": 0, "Sequence number": 268, "Fwd thread id": 0, "Ev Idx": 352
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::_safe_softmax",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355593.364,
+    "dur": 322.320
+    ,
+    "args": {
+      "External id": 354,"Record function id": 0, "Sequence number": 269, "Fwd thread id": 0, "Ev Idx": 353
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::softmax",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355594.364,
+    "dur": 94.971
+    ,
+    "args": {
+      "External id": 355,"Record function id": 0, "Ev Idx": 354
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::_softmax",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355594.864,
+    "dur": 93.846
+    ,
+    "args": {
+      "External id": 356,"Record function id": 0, "Ev Idx": 355
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::isneginf",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355690.376,
+    "dur": 91.095
+    ,
+    "args": {
+      "External id": 357,"Record function id": 0, "Ev Idx": 356
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::all",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355782.405,
+    "dur": 20.958
+    ,
+    "args": {
+      "External id": 358,"Record function id": 0, "Ev Idx": 357
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::scalar_tensor",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355804.155,
+    "dur": 55.911
+    ,
+    "args": {
+      "External id": 359,"Record function id": 0, "Ev Idx": 358
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355805.196,
+    "dur": 1.209
+    ,
+    "args": {
+      "External id": 360,"Record function id": 0, "Ev Idx": 359
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::fill_",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355806.780,
+    "dur": 52.994
+    ,
+    "args": {
+      "External id": 361,"Record function id": 0, "Ev Idx": 360
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::where",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355860.774,
+    "dur": 49.952
+    ,
+    "args": {
+      "External id": 362,"Record function id": 0, "Ev Idx": 361
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::matmul",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355916.934,
+    "dur": 60.786
+    ,
+    "args": {
+      "External id": 363,"Record function id": 0, "Sequence number": 270, "Fwd thread id": 0, "Ev Idx": 362
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::expand",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355918.226,
+    "dur": 3.041
+    ,
+    "args": {
+      "External id": 364,"Record function id": 0, "Sequence number": 270, "Fwd thread id": 0, "Ev Idx": 363
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355919.476,
+    "dur": 0.833
+    ,
+    "args": {
+      "External id": 365,"Record function id": 0, "Ev Idx": 364
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::reshape",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355921.642,
+    "dur": 2.792
+    ,
+    "args": {
+      "External id": 366,"Record function id": 0, "Sequence number": 271, "Fwd thread id": 0, "Ev Idx": 365
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355922.059,
+    "dur": 2.333
+    ,
+    "args": {
+      "External id": 367,"Record function id": 0, "Sequence number": 271, "Fwd thread id": 0, "Ev Idx": 366
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::expand",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355925.101,
+    "dur": 1.333
+    ,
+    "args": {
+      "External id": 368,"Record function id": 0, "Sequence number": 272, "Fwd thread id": 0, "Ev Idx": 367
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355925.642,
+    "dur": 0.459
+    ,
+    "args": {
+      "External id": 369,"Record function id": 0, "Ev Idx": 368
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::reshape",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355926.601,
+    "dur": 2.958
+    ,
+    "args": {
+      "External id": 370,"Record function id": 0, "Sequence number": 273, "Fwd thread id": 0, "Ev Idx": 369
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::_reshape_alias",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355927.892,
+    "dur": 1.459
+    ,
+    "args": {
+      "External id": 371,"Record function id": 0, "Sequence number": 273, "Fwd thread id": 0, "Ev Idx": 370
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::bmm",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355930.142,
+    "dur": 44.995
+    ,
+    "args": {
+      "External id": 372,"Record function id": 0, "Sequence number": 274, "Fwd thread id": 0, "Ev Idx": 371
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::_unsafe_view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355975.803,
+    "dur": 1.375
+    ,
+    "args": {
+      "External id": 373,"Record function id": 0, "Sequence number": 275, "Fwd thread id": 0, "Ev Idx": 372
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::to",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355978.262,
+    "dur": 0.166
+    ,
+    "args": {
+      "External id": 374,"Record function id": 0, "Sequence number": 276, "Fwd thread id": 0, "Ev Idx": 373
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::to",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355978.595,
+    "dur": 0.042
+    ,
+    "args": {
+      "External id": 375,"Record function id": 0, "Sequence number": 276, "Fwd thread id": 0, "Ev Idx": 374
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::permute",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355987.678,
+    "dur": 2.459
+    ,
+    "args": {
+      "External id": 376,"Record function id": 0, "Sequence number": 276, "Fwd thread id": 0, "Ev Idx": 375
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355988.845,
+    "dur": 0.458
+    ,
+    "args": {
+      "External id": 377,"Record function id": 0, "Ev Idx": 376
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::reshape",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355991.512,
+    "dur": 14.558
+    ,
+    "args": {
+      "External id": 378,"Record function id": 0, "Sequence number": 277, "Fwd thread id": 0, "Ev Idx": 377
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::clone",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355992.262,
+    "dur": 12.475
+    ,
+    "args": {
+      "External id": 379,"Record function id": 0, "Sequence number": 277, "Fwd thread id": 0, "Ev Idx": 378
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty_like",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355993.095,
+    "dur": 1.542
+    ,
+    "args": {
+      "External id": 380,"Record function id": 0, "Ev Idx": 379
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355993.428,
+    "dur": 1.167
+    ,
+    "args": {
+      "External id": 381,"Record function id": 0, "Ev Idx": 380
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::copy_",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355994.845,
+    "dur": 9.434
+    ,
+    "args": {
+      "External id": 382,"Record function id": 0, "Ev Idx": 381
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::alias",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355997.237,
+    "dur": 0.792
+    ,
+    "args": {
+      "External id": 383,"Record function id": 0, "Ev Idx": 382
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::alias",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685355998.154,
+    "dur": 0.250
+    ,
+    "args": {
+      "External id": 384,"Record function id": 0, "Ev Idx": 383
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::_unsafe_view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356005.029,
+    "dur": 0.833
+    ,
+    "args": {
+      "External id": 385,"Record function id": 0, "Sequence number": 278, "Fwd thread id": 0, "Ev Idx": 384
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::linear",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356009.320,
+    "dur": 70.620
+    ,
+    "args": {
+      "External id": 386,"Record function id": 0, "Sequence number": 279, "Fwd thread id": 0, "Ev Idx": 385
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356012.320,
+    "dur": 0.834
+    ,
+    "args": {
+      "External id": 387,"Record function id": 0, "Ev Idx": 386
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356083.398,
+    "dur": 1.667
+    ,
+    "args": {
+      "External id": 388,"Record function id": 0, "Sequence number": 280, "Fwd thread id": 0, "Ev Idx": 387
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::transpose",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356088.373,
+    "dur": 2.000
+    ,
+    "args": {
+      "External id": 389,"Record function id": 0, "Sequence number": 281, "Fwd thread id": 0, "Ev Idx": 388
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356089.373,
+    "dur": 0.292
+    ,
+    "args": {
+      "External id": 390,"Record function id": 0, "Ev Idx": 389
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::add",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356097.415,
+    "dur": 8.667
+    ,
+    "args": {
+      "External id": 391,"Record function id": 0, "Sequence number": 282, "Fwd thread id": 0, "Ev Idx": 390
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::layer_norm",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356124.558,
+    "dur": 13.083
+    ,
+    "args": {
+      "External id": 392,"Record function id": 0, "Sequence number": 283, "Fwd thread id": 0, "Ev Idx": 391
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::native_layer_norm",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356125.975,
+    "dur": 11.541
+    ,
+    "args": {
+      "External id": 393,"Record function id": 0, "Sequence number": 283, "Fwd thread id": 0, "Ev Idx": 392
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty_like",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356128.600,
+    "dur": 1.125
+    ,
+    "args": {
+      "External id": 394,"Record function id": 0, "Ev Idx": 393
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356128.850,
+    "dur": 0.833
+    ,
+    "args": {
+      "External id": 395,"Record function id": 0, "Ev Idx": 394
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356130.266,
+    "dur": 0.792
+    ,
+    "args": {
+      "External id": 396,"Record function id": 0, "Ev Idx": 395
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356131.350,
+    "dur": 0.458
+    ,
+    "args": {
+      "External id": 397,"Record function id": 0, "Ev Idx": 396
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356135.308,
+    "dur": 0.333
+    ,
+    "args": {
+      "External id": 398,"Record function id": 0, "Ev Idx": 397
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356136.058,
+    "dur": 0.167
+    ,
+    "args": {
+      "External id": 399,"Record function id": 0, "Ev Idx": 398
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356136.475,
+    "dur": 0.125
+    ,
+    "args": {
+      "External id": 400,"Record function id": 0, "Ev Idx": 399
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::linear",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356148.183,
+    "dur": 48.785
+    ,
+    "args": {
+      "External id": 401,"Record function id": 0, "Sequence number": 284, "Fwd thread id": 0, "Ev Idx": 400
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356149.783,
+    "dur": 0.750
+    ,
+    "args": {
+      "External id": 402,"Record function id": 0, "Ev Idx": 401
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::flatten",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356151.075,
+    "dur": 0.833
+    ,
+    "args": {
+      "External id": 403,"Record function id": 0, "Ev Idx": 402
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356151.575,
+    "dur": 0.250
+    ,
+    "args": {
+      "External id": 404,"Record function id": 0, "Ev Idx": 403
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::flatten",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356152.075,
+    "dur": 0.333
+    ,
+    "args": {
+      "External id": 405,"Record function id": 0, "Ev Idx": 404
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356152.242,
+    "dur": 0.083
+    ,
+    "args": {
+      "External id": 406,"Record function id": 0, "Ev Idx": 405
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::gelu",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356202.135,
+    "dur": 7.083
+    ,
+    "args": {
+      "External id": 407,"Record function id": 0, "Sequence number": 285, "Fwd thread id": 0, "Ev Idx": 406
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::linear",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356212.444,
+    "dur": 39.642
+    ,
+    "args": {
+      "External id": 408,"Record function id": 0, "Sequence number": 286, "Fwd thread id": 0, "Ev Idx": 407
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356213.653,
+    "dur": 0.583
+    ,
+    "args": {
+      "External id": 409,"Record function id": 0, "Ev Idx": 408
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::flatten",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356214.486,
+    "dur": 0.583
+    ,
+    "args": {
+      "External id": 410,"Record function id": 0, "Ev Idx": 409
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356214.736,
+    "dur": 0.250
+    ,
+    "args": {
+      "External id": 411,"Record function id": 0, "Ev Idx": 410
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::flatten",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356215.194,
+    "dur": 0.292
+    ,
+    "args": {
+      "External id": 412,"Record function id": 0, "Ev Idx": 411
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356215.319,
+    "dur": 0.084
+    ,
+    "args": {
+      "External id": 413,"Record function id": 0, "Ev Idx": 412
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::add",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356254.920,
+    "dur": 5.000
+    ,
+    "args": {
+      "External id": 414,"Record function id": 0, "Sequence number": 287, "Fwd thread id": 0, "Ev Idx": 413
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::layer_norm",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356287.104,
+    "dur": 8.042
+    ,
+    "args": {
+      "External id": 415,"Record function id": 0, "Sequence number": 288, "Fwd thread id": 0, "Ev Idx": 414
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::native_layer_norm",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356287.396,
+    "dur": 7.667
+    ,
+    "args": {
+      "External id": 416,"Record function id": 0, "Sequence number": 288, "Fwd thread id": 0, "Ev Idx": 415
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty_like",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356288.771,
+    "dur": 1.000
+    ,
+    "args": {
+      "External id": 417,"Record function id": 0, "Ev Idx": 416
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356288.979,
+    "dur": 0.750
+    ,
+    "args": {
+      "External id": 418,"Record function id": 0, "Ev Idx": 417
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356290.021,
+    "dur": 0.542
+    ,
+    "args": {
+      "External id": 419,"Record function id": 0, "Ev Idx": 418
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356290.688,
+    "dur": 0.375
+    ,
+    "args": {
+      "External id": 420,"Record function id": 0, "Ev Idx": 419
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356293.479,
+    "dur": 0.209
+    ,
+    "args": {
+      "External id": 421,"Record function id": 0, "Ev Idx": 420
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356294.063,
+    "dur": 0.250
+    ,
+    "args": {
+      "External id": 422,"Record function id": 0, "Ev Idx": 421
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356294.521,
+    "dur": 0.083
+    ,
+    "args": {
+      "External id": 423,"Record function id": 0, "Ev Idx": 422
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::transpose",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356307.664,
+    "dur": 1.958
+    ,
+    "args": {
+      "External id": 424,"Record function id": 0, "Sequence number": 289, "Fwd thread id": 0, "Ev Idx": 423
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356308.331,
+    "dur": 0.250
+    ,
+    "args": {
+      "External id": 425,"Record function id": 0, "Ev Idx": 424
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::linear",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356322.039,
+    "dur": 40.493
+    ,
+    "args": {
+      "External id": 426,"Record function id": 0, "Sequence number": 290, "Fwd thread id": 0, "Ev Idx": 425
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356323.206,
+    "dur": 0.625
+    ,
+    "args": {
+      "External id": 427,"Record function id": 0, "Ev Idx": 426
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::flatten",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356324.039,
+    "dur": 0.500
+    ,
+    "args": {
+      "External id": 428,"Record function id": 0, "Ev Idx": 427
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356324.247,
+    "dur": 0.167
+    ,
+    "args": {
+      "External id": 429,"Record function id": 0, "Ev Idx": 428
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::flatten",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356324.622,
+    "dur": 0.292
+    ,
+    "args": {
+      "External id": 430,"Record function id": 0, "Ev Idx": 429
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356324.747,
+    "dur": 0.125
+    ,
+    "args": {
+      "External id": 431,"Record function id": 0, "Ev Idx": 430
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::unflatten",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356366.407,
+    "dur": 2.417
+    ,
+    "args": {
+      "External id": 432,"Record function id": 0, "Sequence number": 291, "Fwd thread id": 0, "Ev Idx": 431
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356367.157,
+    "dur": 1.459
+    ,
+    "args": {
+      "External id": 433,"Record function id": 0, "Sequence number": 291, "Fwd thread id": 0, "Ev Idx": 432
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::unsqueeze",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356370.616,
+    "dur": 2.833
+    ,
+    "args": {
+      "External id": 434,"Record function id": 0, "Sequence number": 292, "Fwd thread id": 0, "Ev Idx": 433
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356372.241,
+    "dur": 0.458
+    ,
+    "args": {
+      "External id": 435,"Record function id": 0, "Ev Idx": 434
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::transpose",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356374.407,
+    "dur": 1.209
+    ,
+    "args": {
+      "External id": 436,"Record function id": 0, "Sequence number": 293, "Fwd thread id": 0, "Ev Idx": 435
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356374.866,
+    "dur": 0.375
+    ,
+    "args": {
+      "External id": 437,"Record function id": 0, "Ev Idx": 436
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::squeeze",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356377.449,
+    "dur": 2.250
+    ,
+    "args": {
+      "External id": 438,"Record function id": 0, "Sequence number": 294, "Fwd thread id": 0, "Ev Idx": 437
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356378.824,
+    "dur": 0.292
+    ,
+    "args": {
+      "External id": 439,"Record function id": 0, "Ev Idx": 438
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::contiguous",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356381.741,
+    "dur": 7.375
+    ,
+    "args": {
+      "External id": 440,"Record function id": 0, "Sequence number": 295, "Fwd thread id": 0, "Ev Idx": 439
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::clone",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356382.032,
+    "dur": 7.000
+    ,
+    "args": {
+      "External id": 441,"Record function id": 0, "Sequence number": 295, "Fwd thread id": 0, "Ev Idx": 440
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty_like",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356382.574,
+    "dur": 0.958
+    ,
+    "args": {
+      "External id": 442,"Record function id": 0, "Ev Idx": 441
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356382.699,
+    "dur": 0.792
+    ,
+    "args": {
+      "External id": 443,"Record function id": 0, "Ev Idx": 442
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::copy_",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356383.741,
+    "dur": 4.958
+    ,
+    "args": {
+      "External id": 444,"Record function id": 0, "Ev Idx": 443
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::alias",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356385.074,
+    "dur": 0.417
+    ,
+    "args": {
+      "External id": 445,"Record function id": 0, "Ev Idx": 444
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::alias",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356385.657,
+    "dur": 0.125
+    ,
+    "args": {
+      "External id": 446,"Record function id": 0, "Ev Idx": 445
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::select",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356391.824,
+    "dur": 4.060
+    ,
+    "args": {
+      "External id": 447,"Record function id": 0, "Sequence number": 296, "Fwd thread id": 0, "Ev Idx": 446
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356394.467,
+    "dur": 0.292
+    ,
+    "args": {
+      "External id": 448,"Record function id": 0, "Ev Idx": 447
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::select",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356396.675,
+    "dur": 0.917
+    ,
+    "args": {
+      "External id": 449,"Record function id": 0, "Sequence number": 297, "Fwd thread id": 0, "Ev Idx": 448
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356397.134,
+    "dur": 0.166
+    ,
+    "args": {
+      "External id": 450,"Record function id": 0, "Ev Idx": 449
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::select",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356397.925,
+    "dur": 0.667
+    ,
+    "args": {
+      "External id": 451,"Record function id": 0, "Sequence number": 298, "Fwd thread id": 0, "Ev Idx": 450
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356398.217,
+    "dur": 0.125
+    ,
+    "args": {
+      "External id": 452,"Record function id": 0, "Ev Idx": 451
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356399.925,
+    "dur": 0.750
+    ,
+    "args": {
+      "External id": 453,"Record function id": 0, "Sequence number": 299, "Fwd thread id": 0, "Ev Idx": 452
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::transpose",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356401.384,
+    "dur": 0.916
+    ,
+    "args": {
+      "External id": 454,"Record function id": 0, "Sequence number": 300, "Fwd thread id": 0, "Ev Idx": 453
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356401.717,
+    "dur": 0.250
+    ,
+    "args": {
+      "External id": 455,"Record function id": 0, "Ev Idx": 454
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356403.759,
+    "dur": 0.541
+    ,
+    "args": {
+      "External id": 456,"Record function id": 0, "Sequence number": 301, "Fwd thread id": 0, "Ev Idx": 455
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::transpose",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356404.800,
+    "dur": 0.709
+    ,
+    "args": {
+      "External id": 457,"Record function id": 0, "Sequence number": 302, "Fwd thread id": 0, "Ev Idx": 456
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356405.092,
+    "dur": 0.167
+    ,
+    "args": {
+      "External id": 458,"Record function id": 0, "Ev Idx": 457
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356406.425,
+    "dur": 0.542
+    ,
+    "args": {
+      "External id": 459,"Record function id": 0, "Sequence number": 303, "Fwd thread id": 0, "Ev Idx": 458
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::transpose",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356407.384,
+    "dur": 0.625
+    ,
+    "args": {
+      "External id": 460,"Record function id": 0, "Sequence number": 304, "Fwd thread id": 0, "Ev Idx": 459
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356407.675,
+    "dur": 0.125
+    ,
+    "args": {
+      "External id": 461,"Record function id": 0, "Ev Idx": 460
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356409.300,
+    "dur": 0.750
+    ,
+    "args": {
+      "External id": 462,"Record function id": 0, "Sequence number": 305, "Fwd thread id": 0, "Ev Idx": 461
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356410.717,
+    "dur": 0.500
+    ,
+    "args": {
+      "External id": 463,"Record function id": 0, "Sequence number": 306, "Fwd thread id": 0, "Ev Idx": 462
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356411.800,
+    "dur": 0.542
+    ,
+    "args": {
+      "External id": 464,"Record function id": 0, "Sequence number": 307, "Fwd thread id": 0, "Ev Idx": 463
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::scaled_dot_product_attention",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356414.884,
+    "dur": 542.651
+    ,
+    "args": {
+      "External id": 465,"Record function id": 0, "Sequence number": 308, "Fwd thread id": 0, "Ev Idx": 464
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::_scaled_dot_product_attention_math",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356417.009,
+    "dur": 540.109
+    ,
+    "args": {
+      "External id": 466,"Record function id": 0, "Sequence number": 308, "Fwd thread id": 0, "Ev Idx": 465
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::mul",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356418.342,
+    "dur": 18.060
+    ,
+    "args": {
+      "External id": 467,"Record function id": 0, "Sequence number": 308, "Fwd thread id": 0, "Ev Idx": 466
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::mul",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356422.717,
+    "dur": 13.143
+    ,
+    "args": {
+      "External id": 468,"Record function id": 0, "Ev Idx": 467
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::to",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356426.527,
+    "dur": 6.250
+    ,
+    "args": {
+      "External id": 469,"Record function id": 0, "Ev Idx": 468
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::_to_copy",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356426.943,
+    "dur": 5.750
+    ,
+    "args": {
+      "External id": 470,"Record function id": 0, "Ev Idx": 469
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356428.485,
+    "dur": 1.333
+    ,
+    "args": {
+      "External id": 471,"Record function id": 0, "Ev Idx": 470
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::copy_",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356430.068,
+    "dur": 2.584
+    ,
+    "args": {
+      "External id": 472,"Record function id": 0, "Ev Idx": 471
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::transpose",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356436.735,
+    "dur": 1.125
+    ,
+    "args": {
+      "External id": 473,"Record function id": 0, "Sequence number": 309, "Fwd thread id": 0, "Ev Idx": 472
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356437.193,
+    "dur": 0.292
+    ,
+    "args": {
+      "External id": 474,"Record function id": 0, "Ev Idx": 473
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::mul",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356438.027,
+    "dur": 5.166
+    ,
+    "args": {
+      "External id": 475,"Record function id": 0, "Sequence number": 310, "Fwd thread id": 0, "Ev Idx": 474
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::mul",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356438.610,
+    "dur": 4.292
+    ,
+    "args": {
+      "External id": 476,"Record function id": 0, "Ev Idx": 475
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::to",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356440.068,
+    "dur": 1.375
+    ,
+    "args": {
+      "External id": 477,"Record function id": 0, "Ev Idx": 476
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::_to_copy",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356440.277,
+    "dur": 1.166
+    ,
+    "args": {
+      "External id": 478,"Record function id": 0, "Ev Idx": 477
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356440.485,
+    "dur": 0.292
+    ,
+    "args": {
+      "External id": 479,"Record function id": 0, "Ev Idx": 478
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::copy_",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356440.943,
+    "dur": 0.417
+    ,
+    "args": {
+      "External id": 480,"Record function id": 0, "Ev Idx": 479
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::matmul",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356443.652,
+    "dur": 61.993
+    ,
+    "args": {
+      "External id": 481,"Record function id": 0, "Sequence number": 311, "Fwd thread id": 0, "Ev Idx": 480
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::expand",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356444.402,
+    "dur": 1.666
+    ,
+    "args": {
+      "External id": 482,"Record function id": 0, "Sequence number": 311, "Fwd thread id": 0, "Ev Idx": 481
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356445.443,
+    "dur": 0.209
+    ,
+    "args": {
+      "External id": 483,"Record function id": 0, "Ev Idx": 482
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::reshape",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356446.277,
+    "dur": 2.000
+    ,
+    "args": {
+      "External id": 484,"Record function id": 0, "Sequence number": 312, "Fwd thread id": 0, "Ev Idx": 483
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::_reshape_alias",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356447.027,
+    "dur": 1.125
+    ,
+    "args": {
+      "External id": 485,"Record function id": 0, "Sequence number": 312, "Fwd thread id": 0, "Ev Idx": 484
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::expand",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356448.610,
+    "dur": 0.667
+    ,
+    "args": {
+      "External id": 486,"Record function id": 0, "Sequence number": 313, "Fwd thread id": 0, "Ev Idx": 485
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356448.902,
+    "dur": 0.166
+    ,
+    "args": {
+      "External id": 487,"Record function id": 0, "Ev Idx": 486
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::reshape",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356449.610,
+    "dur": 0.958
+    ,
+    "args": {
+      "External id": 488,"Record function id": 0, "Sequence number": 314, "Fwd thread id": 0, "Ev Idx": 487
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::_reshape_alias",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356449.943,
+    "dur": 0.542
+    ,
+    "args": {
+      "External id": 489,"Record function id": 0, "Sequence number": 314, "Fwd thread id": 0, "Ev Idx": 488
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::bmm",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356450.943,
+    "dur": 52.077
+    ,
+    "args": {
+      "External id": 490,"Record function id": 0, "Sequence number": 315, "Fwd thread id": 0, "Ev Idx": 489
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::_unsafe_view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356504.103,
+    "dur": 1.084
+    ,
+    "args": {
+      "External id": 491,"Record function id": 0, "Sequence number": 316, "Fwd thread id": 0, "Ev Idx": 490
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::_safe_softmax",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356506.812,
+    "dur": 255.825
+    ,
+    "args": {
+      "External id": 492,"Record function id": 0, "Sequence number": 317, "Fwd thread id": 0, "Ev Idx": 491
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::softmax",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356508.020,
+    "dur": 55.868
+    ,
+    "args": {
+      "External id": 493,"Record function id": 0, "Ev Idx": 492
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::_softmax",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356508.687,
+    "dur": 55.035
+    ,
+    "args": {
+      "External id": 494,"Record function id": 0, "Ev Idx": 493
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::isneginf",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356564.763,
+    "dur": 29.017
+    ,
+    "args": {
+      "External id": 495,"Record function id": 0, "Ev Idx": 494
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::all",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356594.197,
+    "dur": 8.000
+    ,
+    "args": {
+      "External id": 496,"Record function id": 0, "Ev Idx": 495
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::scalar_tensor",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356602.947,
+    "dur": 4.726
+    ,
+    "args": {
+      "External id": 497,"Record function id": 0, "Ev Idx": 496
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356603.697,
+    "dur": 0.708
+    ,
+    "args": {
+      "External id": 498,"Record function id": 0, "Ev Idx": 497
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::fill_",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356604.947,
+    "dur": 2.685
+    ,
+    "args": {
+      "External id": 499,"Record function id": 0, "Ev Idx": 498
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::where",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356608.007,
+    "dur": 149.529
+    ,
+    "args": {
+      "External id": 500,"Record function id": 0, "Ev Idx": 499
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::matmul",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356764.137,
+    "dur": 178.314
+    ,
+    "args": {
+      "External id": 501,"Record function id": 0, "Sequence number": 318, "Fwd thread id": 0, "Ev Idx": 500
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::expand",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356765.179,
+    "dur": 2.917
+    ,
+    "args": {
+      "External id": 502,"Record function id": 0, "Sequence number": 318, "Fwd thread id": 0, "Ev Idx": 501
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356766.262,
+    "dur": 0.959
+    ,
+    "args": {
+      "External id": 503,"Record function id": 0, "Ev Idx": 502
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::reshape",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356768.346,
+    "dur": 1.541
+    ,
+    "args": {
+      "External id": 504,"Record function id": 0, "Sequence number": 319, "Fwd thread id": 0, "Ev Idx": 503
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356768.721,
+    "dur": 1.125
+    ,
+    "args": {
+      "External id": 505,"Record function id": 0, "Sequence number": 319, "Fwd thread id": 0, "Ev Idx": 504
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::expand",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356770.179,
+    "dur": 0.833
+    ,
+    "args": {
+      "External id": 506,"Record function id": 0, "Sequence number": 320, "Fwd thread id": 0, "Ev Idx": 505
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356770.554,
+    "dur": 0.208
+    ,
+    "args": {
+      "External id": 507,"Record function id": 0, "Ev Idx": 506
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::reshape",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356771.137,
+    "dur": 2.417
+    ,
+    "args": {
+      "External id": 508,"Record function id": 0, "Sequence number": 321, "Fwd thread id": 0, "Ev Idx": 507
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::_reshape_alias",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356772.637,
+    "dur": 0.834
+    ,
+    "args": {
+      "External id": 509,"Record function id": 0, "Sequence number": 321, "Fwd thread id": 0, "Ev Idx": 508
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::bmm",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356773.846,
+    "dur": 166.713
+    ,
+    "args": {
+      "External id": 510,"Record function id": 0, "Sequence number": 322, "Fwd thread id": 0, "Ev Idx": 509
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::_unsafe_view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356941.225,
+    "dur": 0.934
+    ,
+    "args": {
+      "External id": 511,"Record function id": 0, "Sequence number": 323, "Fwd thread id": 0, "Ev Idx": 510
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::to",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356942.867,
+    "dur": 0.250
+    ,
+    "args": {
+      "External id": 512,"Record function id": 0, "Sequence number": 324, "Fwd thread id": 0, "Ev Idx": 511
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::to",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356956.910,
+    "dur": 0.042
+    ,
+    "args": {
+      "External id": 513,"Record function id": 0, "Sequence number": 324, "Fwd thread id": 0, "Ev Idx": 512
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::permute",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356965.785,
+    "dur": 2.833
+    ,
+    "args": {
+      "External id": 514,"Record function id": 0, "Sequence number": 324, "Fwd thread id": 0, "Ev Idx": 513
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356967.285,
+    "dur": 0.333
+    ,
+    "args": {
+      "External id": 515,"Record function id": 0, "Ev Idx": 514
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::reshape",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356969.993,
+    "dur": 12.727
+    ,
+    "args": {
+      "External id": 516,"Record function id": 0, "Sequence number": 325, "Fwd thread id": 0, "Ev Idx": 515
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::clone",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356970.952,
+    "dur": 10.726
+    ,
+    "args": {
+      "External id": 517,"Record function id": 0, "Sequence number": 325, "Fwd thread id": 0, "Ev Idx": 516
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty_like",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356971.618,
+    "dur": 1.352
+    ,
+    "args": {
+      "External id": 518,"Record function id": 0, "Ev Idx": 517
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356971.910,
+    "dur": 0.976
+    ,
+    "args": {
+      "External id": 519,"Record function id": 0, "Ev Idx": 518
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::copy_",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356973.220,
+    "dur": 8.083
+    ,
+    "args": {
+      "External id": 520,"Record function id": 0, "Ev Idx": 519
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::alias",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356975.553,
+    "dur": 0.583
+    ,
+    "args": {
+      "External id": 521,"Record function id": 0, "Ev Idx": 520
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::alias",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356976.303,
+    "dur": 0.125
+    ,
+    "args": {
+      "External id": 522,"Record function id": 0, "Ev Idx": 521
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::_unsafe_view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356981.928,
+    "dur": 0.625
+    ,
+    "args": {
+      "External id": 523,"Record function id": 0, "Sequence number": 326, "Fwd thread id": 0, "Ev Idx": 522
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::linear",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356985.386,
+    "dur": 51.494
+    ,
+    "args": {
+      "External id": 524,"Record function id": 0, "Sequence number": 327, "Fwd thread id": 0, "Ev Idx": 523
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685356987.595,
+    "dur": 0.625
+    ,
+    "args": {
+      "External id": 525,"Record function id": 0, "Ev Idx": 524
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357039.463,
+    "dur": 1.125
+    ,
+    "args": {
+      "External id": 526,"Record function id": 0, "Sequence number": 328, "Fwd thread id": 0, "Ev Idx": 525
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::transpose",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357043.546,
+    "dur": 1.459
+    ,
+    "args": {
+      "External id": 527,"Record function id": 0, "Sequence number": 329, "Fwd thread id": 0, "Ev Idx": 526
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357044.255,
+    "dur": 0.250
+    ,
+    "args": {
+      "External id": 528,"Record function id": 0, "Ev Idx": 527
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::add",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357050.630,
+    "dur": 5.833
+    ,
+    "args": {
+      "External id": 529,"Record function id": 0, "Sequence number": 330, "Fwd thread id": 0, "Ev Idx": 528
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::layer_norm",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357069.564,
+    "dur": 12.334
+    ,
+    "args": {
+      "External id": 530,"Record function id": 0, "Sequence number": 331, "Fwd thread id": 0, "Ev Idx": 529
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::native_layer_norm",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357070.439,
+    "dur": 11.417
+    ,
+    "args": {
+      "External id": 531,"Record function id": 0, "Sequence number": 331, "Fwd thread id": 0, "Ev Idx": 530
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty_like",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357073.731,
+    "dur": 0.875
+    ,
+    "args": {
+      "External id": 532,"Record function id": 0, "Ev Idx": 531
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357073.898,
+    "dur": 0.666
+    ,
+    "args": {
+      "External id": 533,"Record function id": 0, "Ev Idx": 532
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357074.814,
+    "dur": 0.542
+    ,
+    "args": {
+      "External id": 534,"Record function id": 0, "Ev Idx": 533
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357075.523,
+    "dur": 0.375
+    ,
+    "args": {
+      "External id": 535,"Record function id": 0, "Ev Idx": 534
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357080.356,
+    "dur": 0.292
+    ,
+    "args": {
+      "External id": 536,"Record function id": 0, "Ev Idx": 535
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357081.023,
+    "dur": 0.125
+    ,
+    "args": {
+      "External id": 537,"Record function id": 0, "Ev Idx": 536
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357081.314,
+    "dur": 0.125
+    ,
+    "args": {
+      "External id": 538,"Record function id": 0, "Ev Idx": 537
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::linear",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357089.606,
+    "dur": 41.452
+    ,
+    "args": {
+      "External id": 539,"Record function id": 0, "Sequence number": 332, "Fwd thread id": 0, "Ev Idx": 538
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357090.814,
+    "dur": 0.709
+    ,
+    "args": {
+      "External id": 540,"Record function id": 0, "Ev Idx": 539
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::flatten",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357091.981,
+    "dur": 0.667
+    ,
+    "args": {
+      "External id": 541,"Record function id": 0, "Ev Idx": 540
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357092.439,
+    "dur": 0.167
+    ,
+    "args": {
+      "External id": 542,"Record function id": 0, "Ev Idx": 541
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::flatten",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357092.773,
+    "dur": 0.291
+    ,
+    "args": {
+      "External id": 543,"Record function id": 0, "Ev Idx": 542
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357092.898,
+    "dur": 0.125
+    ,
+    "args": {
+      "External id": 544,"Record function id": 0, "Ev Idx": 543
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::gelu",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357138.391,
+    "dur": 6.417
+    ,
+    "args": {
+      "External id": 545,"Record function id": 0, "Sequence number": 333, "Fwd thread id": 0, "Ev Idx": 544
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::linear",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357147.016,
+    "dur": 36.225
+    ,
+    "args": {
+      "External id": 546,"Record function id": 0, "Sequence number": 334, "Fwd thread id": 0, "Ev Idx": 545
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357148.141,
+    "dur": 0.500
+    ,
+    "args": {
+      "External id": 547,"Record function id": 0, "Ev Idx": 546
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::flatten",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357148.849,
+    "dur": 0.459
+    ,
+    "args": {
+      "External id": 548,"Record function id": 0, "Ev Idx": 547
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357149.016,
+    "dur": 0.208
+    ,
+    "args": {
+      "External id": 549,"Record function id": 0, "Ev Idx": 548
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::flatten",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357149.433,
+    "dur": 0.291
+    ,
+    "args": {
+      "External id": 550,"Record function id": 0, "Ev Idx": 549
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357149.558,
+    "dur": 0.083
+    ,
+    "args": {
+      "External id": 551,"Record function id": 0, "Ev Idx": 550
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::add",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357186.634,
+    "dur": 4.292
+    ,
+    "args": {
+      "External id": 552,"Record function id": 0, "Sequence number": 335, "Fwd thread id": 0, "Ev Idx": 551
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::layer_norm",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357223.444,
+    "dur": 9.125
+    ,
+    "args": {
+      "External id": 553,"Record function id": 0, "Sequence number": 336, "Fwd thread id": 0, "Ev Idx": 552
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::native_layer_norm",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357223.736,
+    "dur": 8.750
+    ,
+    "args": {
+      "External id": 554,"Record function id": 0, "Sequence number": 336, "Fwd thread id": 0, "Ev Idx": 553
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty_like",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357225.777,
+    "dur": 1.334
+    ,
+    "args": {
+      "External id": 555,"Record function id": 0, "Ev Idx": 554
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357225.944,
+    "dur": 1.083
+    ,
+    "args": {
+      "External id": 556,"Record function id": 0, "Ev Idx": 555
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357227.277,
+    "dur": 0.542
+    ,
+    "args": {
+      "External id": 557,"Record function id": 0, "Ev Idx": 556
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357227.944,
+    "dur": 0.333
+    ,
+    "args": {
+      "External id": 558,"Record function id": 0, "Ev Idx": 557
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357231.236,
+    "dur": 0.208
+    ,
+    "args": {
+      "External id": 559,"Record function id": 0, "Ev Idx": 558
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357231.736,
+    "dur": 0.125
+    ,
+    "args": {
+      "External id": 560,"Record function id": 0, "Ev Idx": 559
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357232.027,
+    "dur": 0.125
+    ,
+    "args": {
+      "External id": 561,"Record function id": 0, "Ev Idx": 560
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::transpose",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357245.611,
+    "dur": 1.808
+    ,
+    "args": {
+      "External id": 562,"Record function id": 0, "Sequence number": 337, "Fwd thread id": 0, "Ev Idx": 561
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357246.694,
+    "dur": 0.208
+    ,
+    "args": {
+      "External id": 563,"Record function id": 0, "Ev Idx": 562
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::linear",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357261.794,
+    "dur": 39.978
+    ,
+    "args": {
+      "External id": 564,"Record function id": 0, "Sequence number": 338, "Fwd thread id": 0, "Ev Idx": 563
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357262.961,
+    "dur": 0.583
+    ,
+    "args": {
+      "External id": 565,"Record function id": 0, "Ev Idx": 564
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::flatten",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357263.753,
+    "dur": 0.500
+    ,
+    "args": {
+      "External id": 566,"Record function id": 0, "Ev Idx": 565
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357263.961,
+    "dur": 0.208
+    ,
+    "args": {
+      "External id": 567,"Record function id": 0, "Ev Idx": 566
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::flatten",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357264.336,
+    "dur": 0.333
+    ,
+    "args": {
+      "External id": 568,"Record function id": 0, "Ev Idx": 567
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357264.503,
+    "dur": 0.125
+    ,
+    "args": {
+      "External id": 569,"Record function id": 0, "Ev Idx": 568
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::unflatten",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357305.230,
+    "dur": 2.000
+    ,
+    "args": {
+      "External id": 570,"Record function id": 0, "Sequence number": 339, "Fwd thread id": 0, "Ev Idx": 569
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357305.938,
+    "dur": 1.209
+    ,
+    "args": {
+      "External id": 571,"Record function id": 0, "Sequence number": 339, "Fwd thread id": 0, "Ev Idx": 570
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::unsqueeze",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357309.122,
+    "dur": 3.292
+    ,
+    "args": {
+      "External id": 572,"Record function id": 0, "Sequence number": 340, "Fwd thread id": 0, "Ev Idx": 571
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357310.830,
+    "dur": 0.375
+    ,
+    "args": {
+      "External id": 573,"Record function id": 0, "Ev Idx": 572
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::transpose",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357313.205,
+    "dur": 1.167
+    ,
+    "args": {
+      "External id": 574,"Record function id": 0, "Sequence number": 341, "Fwd thread id": 0, "Ev Idx": 573
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357313.580,
+    "dur": 0.459
+    ,
+    "args": {
+      "External id": 575,"Record function id": 0, "Ev Idx": 574
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::squeeze",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357316.039,
+    "dur": 2.666
+    ,
+    "args": {
+      "External id": 576,"Record function id": 0, "Sequence number": 342, "Fwd thread id": 0, "Ev Idx": 575
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357317.789,
+    "dur": 0.208
+    ,
+    "args": {
+      "External id": 577,"Record function id": 0, "Ev Idx": 576
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::contiguous",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357321.372,
+    "dur": 6.708
+    ,
+    "args": {
+      "External id": 578,"Record function id": 0, "Sequence number": 343, "Fwd thread id": 0, "Ev Idx": 577
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::clone",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357321.705,
+    "dur": 6.334
+    ,
+    "args": {
+      "External id": 579,"Record function id": 0, "Sequence number": 343, "Fwd thread id": 0, "Ev Idx": 578
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty_like",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357322.330,
+    "dur": 0.875
+    ,
+    "args": {
+      "External id": 580,"Record function id": 0, "Ev Idx": 579
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357322.497,
+    "dur": 0.667
+    ,
+    "args": {
+      "External id": 581,"Record function id": 0, "Ev Idx": 580
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::copy_",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357323.455,
+    "dur": 4.250
+    ,
+    "args": {
+      "External id": 582,"Record function id": 0, "Ev Idx": 581
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::alias",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357324.622,
+    "dur": 0.375
+    ,
+    "args": {
+      "External id": 583,"Record function id": 0, "Ev Idx": 582
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::alias",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357325.122,
+    "dur": 0.125
+    ,
+    "args": {
+      "External id": 584,"Record function id": 0, "Ev Idx": 583
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::select",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357330.664,
+    "dur": 2.333
+    ,
+    "args": {
+      "External id": 585,"Record function id": 0, "Sequence number": 344, "Fwd thread id": 0, "Ev Idx": 584
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357332.122,
+    "dur": 0.208
+    ,
+    "args": {
+      "External id": 586,"Record function id": 0, "Ev Idx": 585
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::select",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357333.455,
+    "dur": 0.792
+    ,
+    "args": {
+      "External id": 587,"Record function id": 0, "Sequence number": 345, "Fwd thread id": 0, "Ev Idx": 586
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357333.830,
+    "dur": 0.125
+    ,
+    "args": {
+      "External id": 588,"Record function id": 0, "Ev Idx": 587
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::select",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357334.497,
+    "dur": 0.667
+    ,
+    "args": {
+      "External id": 589,"Record function id": 0, "Sequence number": 346, "Fwd thread id": 0, "Ev Idx": 588
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357334.830,
+    "dur": 0.125
+    ,
+    "args": {
+      "External id": 590,"Record function id": 0, "Ev Idx": 589
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357336.164,
+    "dur": 0.750
+    ,
+    "args": {
+      "External id": 591,"Record function id": 0, "Sequence number": 347, "Fwd thread id": 0, "Ev Idx": 590
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::transpose",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357337.497,
+    "dur": 0.792
+    ,
+    "args": {
+      "External id": 592,"Record function id": 0, "Sequence number": 348, "Fwd thread id": 0, "Ev Idx": 591
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357337.830,
+    "dur": 0.167
+    ,
+    "args": {
+      "External id": 593,"Record function id": 0, "Ev Idx": 592
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357339.432,
+    "dur": 0.541
+    ,
+    "args": {
+      "External id": 594,"Record function id": 0, "Sequence number": 349, "Fwd thread id": 0, "Ev Idx": 593
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::transpose",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357340.432,
+    "dur": 0.708
+    ,
+    "args": {
+      "External id": 595,"Record function id": 0, "Sequence number": 350, "Fwd thread id": 0, "Ev Idx": 594
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357340.765,
+    "dur": 0.125
+    ,
+    "args": {
+      "External id": 596,"Record function id": 0, "Ev Idx": 595
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357341.973,
+    "dur": 0.584
+    ,
+    "args": {
+      "External id": 597,"Record function id": 0, "Sequence number": 351, "Fwd thread id": 0, "Ev Idx": 596
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::transpose",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357342.932,
+    "dur": 0.625
+    ,
+    "args": {
+      "External id": 598,"Record function id": 0, "Sequence number": 352, "Fwd thread id": 0, "Ev Idx": 597
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357343.182,
+    "dur": 0.166
+    ,
+    "args": {
+      "External id": 599,"Record function id": 0, "Ev Idx": 598
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357344.723,
+    "dur": 0.625
+    ,
+    "args": {
+      "External id": 600,"Record function id": 0, "Sequence number": 353, "Fwd thread id": 0, "Ev Idx": 599
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357345.932,
+    "dur": 0.541
+    ,
+    "args": {
+      "External id": 601,"Record function id": 0, "Sequence number": 354, "Fwd thread id": 0, "Ev Idx": 600
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357346.973,
+    "dur": 0.459
+    ,
+    "args": {
+      "External id": 602,"Record function id": 0, "Sequence number": 355, "Fwd thread id": 0, "Ev Idx": 601
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::scaled_dot_product_attention",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357350.140,
+    "dur": 386.396
+    ,
+    "args": {
+      "External id": 603,"Record function id": 0, "Sequence number": 356, "Fwd thread id": 0, "Ev Idx": 602
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::_scaled_dot_product_attention_math",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357351.432,
+    "dur": 384.895
+    ,
+    "args": {
+      "External id": 604,"Record function id": 0, "Sequence number": 356, "Fwd thread id": 0, "Ev Idx": 603
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::mul",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357352.390,
+    "dur": 12.708
+    ,
+    "args": {
+      "External id": 605,"Record function id": 0, "Sequence number": 356, "Fwd thread id": 0, "Ev Idx": 604
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::mul",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357355.223,
+    "dur": 9.500
+    ,
+    "args": {
+      "External id": 606,"Record function id": 0, "Ev Idx": 605
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::to",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357358.307,
+    "dur": 4.125
+    ,
+    "args": {
+      "External id": 607,"Record function id": 0, "Ev Idx": 606
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::_to_copy",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357358.598,
+    "dur": 3.750
+    ,
+    "args": {
+      "External id": 608,"Record function id": 0, "Ev Idx": 607
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357359.640,
+    "dur": 0.917
+    ,
+    "args": {
+      "External id": 609,"Record function id": 0, "Ev Idx": 608
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::copy_",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357360.807,
+    "dur": 1.500
+    ,
+    "args": {
+      "External id": 610,"Record function id": 0, "Ev Idx": 609
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::transpose",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357365.515,
+    "dur": 0.958
+    ,
+    "args": {
+      "External id": 611,"Record function id": 0, "Sequence number": 357, "Fwd thread id": 0, "Ev Idx": 610
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357365.932,
+    "dur": 0.250
+    ,
+    "args": {
+      "External id": 612,"Record function id": 0, "Ev Idx": 611
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::mul",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357366.682,
+    "dur": 4.725
+    ,
+    "args": {
+      "External id": 613,"Record function id": 0, "Sequence number": 358, "Fwd thread id": 0, "Ev Idx": 612
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::mul",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357367.432,
+    "dur": 3.683
+    ,
+    "args": {
+      "External id": 614,"Record function id": 0, "Ev Idx": 613
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::to",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357368.598,
+    "dur": 1.142
+    ,
+    "args": {
+      "External id": 615,"Record function id": 0, "Ev Idx": 614
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::_to_copy",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357368.723,
+    "dur": 0.976
+    ,
+    "args": {
+      "External id": 616,"Record function id": 0, "Ev Idx": 615
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357368.932,
+    "dur": 0.208
+    ,
+    "args": {
+      "External id": 617,"Record function id": 0, "Ev Idx": 616
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::copy_",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357369.282,
+    "dur": 0.375
+    ,
+    "args": {
+      "External id": 618,"Record function id": 0, "Ev Idx": 617
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::matmul",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357371.949,
+    "dur": 96.678
+    ,
+    "args": {
+      "External id": 619,"Record function id": 0, "Sequence number": 359, "Fwd thread id": 0, "Ev Idx": 618
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::expand",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357372.782,
+    "dur": 1.375
+    ,
+    "args": {
+      "External id": 620,"Record function id": 0, "Sequence number": 359, "Fwd thread id": 0, "Ev Idx": 619
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357373.615,
+    "dur": 0.209
+    ,
+    "args": {
+      "External id": 621,"Record function id": 0, "Ev Idx": 620
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::reshape",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357374.574,
+    "dur": 3.875
+    ,
+    "args": {
+      "External id": 622,"Record function id": 0, "Sequence number": 360, "Fwd thread id": 0, "Ev Idx": 621
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::_reshape_alias",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357375.449,
+    "dur": 2.916
+    ,
+    "args": {
+      "External id": 623,"Record function id": 0, "Sequence number": 360, "Fwd thread id": 0, "Ev Idx": 622
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::expand",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357378.824,
+    "dur": 0.708
+    ,
+    "args": {
+      "External id": 624,"Record function id": 0, "Sequence number": 361, "Fwd thread id": 0, "Ev Idx": 623
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357379.157,
+    "dur": 0.167
+    ,
+    "args": {
+      "External id": 625,"Record function id": 0, "Ev Idx": 624
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::reshape",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357379.699,
+    "dur": 1.041
+    ,
+    "args": {
+      "External id": 626,"Record function id": 0, "Sequence number": 362, "Fwd thread id": 0, "Ev Idx": 625
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::_reshape_alias",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357380.074,
+    "dur": 0.625
+    ,
+    "args": {
+      "External id": 627,"Record function id": 0, "Sequence number": 362, "Fwd thread id": 0, "Ev Idx": 626
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::bmm",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357381.115,
+    "dur": 85.637
+    ,
+    "args": {
+      "External id": 628,"Record function id": 0, "Sequence number": 363, "Fwd thread id": 0, "Ev Idx": 627
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::_unsafe_view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357467.335,
+    "dur": 1.000
+    ,
+    "args": {
+      "External id": 629,"Record function id": 0, "Sequence number": 364, "Fwd thread id": 0, "Ev Idx": 628
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::_safe_softmax",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357469.293,
+    "dur": 154.631
+    ,
+    "args": {
+      "External id": 630,"Record function id": 0, "Sequence number": 365, "Fwd thread id": 0, "Ev Idx": 629
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::softmax",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357470.543,
+    "dur": 68.660
+    ,
+    "args": {
+      "External id": 631,"Record function id": 0, "Ev Idx": 630
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::_softmax",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357471.377,
+    "dur": 67.618
+    ,
+    "args": {
+      "External id": 632,"Record function id": 0, "Ev Idx": 631
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::isneginf",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357540.287,
+    "dur": 32.768
+    ,
+    "args": {
+      "External id": 633,"Record function id": 0, "Ev Idx": 632
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::all",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357573.638,
+    "dur": 8.333
+    ,
+    "args": {
+      "External id": 634,"Record function id": 0, "Ev Idx": 633
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::scalar_tensor",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357583.614,
+    "dur": 4.209
+    ,
+    "args": {
+      "External id": 635,"Record function id": 0, "Ev Idx": 634
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357584.531,
+    "dur": 0.542
+    ,
+    "args": {
+      "External id": 636,"Record function id": 0, "Ev Idx": 635
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::fill_",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357585.698,
+    "dur": 2.041
+    ,
+    "args": {
+      "External id": 637,"Record function id": 0, "Ev Idx": 636
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::where",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357588.448,
+    "dur": 32.601
+    ,
+    "args": {
+      "External id": 638,"Record function id": 0, "Ev Idx": 637
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::matmul",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357624.716,
+    "dur": 110.736
+    ,
+    "args": {
+      "External id": 639,"Record function id": 0, "Sequence number": 366, "Fwd thread id": 0, "Ev Idx": 638
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::expand",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357625.174,
+    "dur": 2.542
+    ,
+    "args": {
+      "External id": 640,"Record function id": 0, "Sequence number": 366, "Fwd thread id": 0, "Ev Idx": 639
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357626.132,
+    "dur": 0.292
+    ,
+    "args": {
+      "External id": 641,"Record function id": 0, "Ev Idx": 640
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::reshape",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357627.882,
+    "dur": 1.084
+    ,
+    "args": {
+      "External id": 642,"Record function id": 0, "Sequence number": 367, "Fwd thread id": 0, "Ev Idx": 641
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357628.049,
+    "dur": 0.875
+    ,
+    "args": {
+      "External id": 643,"Record function id": 0, "Sequence number": 367, "Fwd thread id": 0, "Ev Idx": 642
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::expand",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357629.216,
+    "dur": 0.708
+    ,
+    "args": {
+      "External id": 644,"Record function id": 0, "Sequence number": 368, "Fwd thread id": 0, "Ev Idx": 643
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357629.549,
+    "dur": 0.167
+    ,
+    "args": {
+      "External id": 645,"Record function id": 0, "Ev Idx": 644
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::reshape",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357630.049,
+    "dur": 1.500
+    ,
+    "args": {
+      "External id": 646,"Record function id": 0, "Sequence number": 369, "Fwd thread id": 0, "Ev Idx": 645
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::_reshape_alias",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357630.466,
+    "dur": 1.000
+    ,
+    "args": {
+      "External id": 647,"Record function id": 0, "Sequence number": 369, "Fwd thread id": 0, "Ev Idx": 646
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::bmm",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357631.799,
+    "dur": 100.261
+    ,
+    "args": {
+      "External id": 648,"Record function id": 0, "Sequence number": 370, "Fwd thread id": 0, "Ev Idx": 647
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::_unsafe_view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357733.310,
+    "dur": 1.792
+    ,
+    "args": {
+      "External id": 649,"Record function id": 0, "Sequence number": 371, "Fwd thread id": 0, "Ev Idx": 648
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::to",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357735.744,
+    "dur": 0.208
+    ,
+    "args": {
+      "External id": 650,"Record function id": 0, "Sequence number": 372, "Fwd thread id": 0, "Ev Idx": 649
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::to",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357736.202,
+    "dur": 0.000
+    ,
+    "args": {
+      "External id": 651,"Record function id": 0, "Sequence number": 372, "Fwd thread id": 0, "Ev Idx": 650
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::permute",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357746.952,
+    "dur": 3.000
+    ,
+    "args": {
+      "External id": 652,"Record function id": 0, "Sequence number": 372, "Fwd thread id": 0, "Ev Idx": 651
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357748.619,
+    "dur": 0.250
+    ,
+    "args": {
+      "External id": 653,"Record function id": 0, "Ev Idx": 652
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::reshape",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357751.494,
+    "dur": 118.446
+    ,
+    "args": {
+      "External id": 654,"Record function id": 0, "Sequence number": 373, "Fwd thread id": 0, "Ev Idx": 653
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::clone",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357752.202,
+    "dur": 116.155
+    ,
+    "args": {
+      "External id": 655,"Record function id": 0, "Sequence number": 373, "Fwd thread id": 0, "Ev Idx": 654
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty_like",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357753.077,
+    "dur": 1.292
+    ,
+    "args": {
+      "External id": 656,"Record function id": 0, "Ev Idx": 655
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357753.286,
+    "dur": 1.000
+    ,
+    "args": {
+      "External id": 657,"Record function id": 0, "Ev Idx": 656
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::copy_",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357754.536,
+    "dur": 112.696
+    ,
+    "args": {
+      "External id": 658,"Record function id": 0, "Ev Idx": 657
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::alias",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357756.411,
+    "dur": 0.791
+    ,
+    "args": {
+      "External id": 659,"Record function id": 0, "Ev Idx": 658
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::alias",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357757.327,
+    "dur": 0.125
+    ,
+    "args": {
+      "External id": 660,"Record function id": 0, "Ev Idx": 659
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::_unsafe_view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357868.857,
+    "dur": 0.750
+    ,
+    "args": {
+      "External id": 661,"Record function id": 0, "Sequence number": 374, "Fwd thread id": 0, "Ev Idx": 660
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::linear",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357875.273,
+    "dur": 57.786
+    ,
+    "args": {
+      "External id": 662,"Record function id": 0, "Sequence number": 375, "Fwd thread id": 0, "Ev Idx": 661
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357878.648,
+    "dur": 0.667
+    ,
+    "args": {
+      "External id": 663,"Record function id": 0, "Ev Idx": 662
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357934.934,
+    "dur": 1.292
+    ,
+    "args": {
+      "External id": 664,"Record function id": 0, "Sequence number": 376, "Fwd thread id": 0, "Ev Idx": 663
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::transpose",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357938.601,
+    "dur": 1.708
+    ,
+    "args": {
+      "External id": 665,"Record function id": 0, "Sequence number": 377, "Fwd thread id": 0, "Ev Idx": 664
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::as_strided",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357939.101,
+    "dur": 0.208
+    ,
+    "args": {
+      "External id": 666,"Record function id": 0, "Ev Idx": 665
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::add",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357944.309,
+    "dur": 5.017
+    ,
+    "args": {
+      "External id": 667,"Record function id": 0, "Sequence number": 378, "Fwd thread id": 0, "Ev Idx": 666
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::layer_norm",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357960.118,
+    "dur": 8.875
+    ,
+    "args": {
+      "External id": 668,"Record function id": 0, "Sequence number": 379, "Fwd thread id": 0, "Ev Idx": 667
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::native_layer_norm",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357960.618,
+    "dur": 8.292
+    ,
+    "args": {
+      "External id": 669,"Record function id": 0, "Sequence number": 379, "Fwd thread id": 0, "Ev Idx": 668
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty_like",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357962.368,
+    "dur": 0.917
+    ,
+    "args": {
+      "External id": 670,"Record function id": 0, "Ev Idx": 669
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357962.618,
+    "dur": 0.583
+    ,
+    "args": {
+      "External id": 671,"Record function id": 0, "Ev Idx": 670
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357963.576,
+    "dur": 0.500
+    ,
+    "args": {
+      "External id": 672,"Record function id": 0, "Ev Idx": 671
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357964.201,
+    "dur": 0.375
+    ,
+    "args": {
+      "External id": 673,"Record function id": 0, "Ev Idx": 672
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357967.493,
+    "dur": 0.208
+    ,
+    "args": {
+      "External id": 674,"Record function id": 0, "Ev Idx": 673
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357968.035,
+    "dur": 0.125
+    ,
+    "args": {
+      "External id": 675,"Record function id": 0, "Ev Idx": 674
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357968.368,
+    "dur": 0.083
+    ,
+    "args": {
+      "External id": 676,"Record function id": 0, "Ev Idx": 675
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::linear",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357975.160,
+    "dur": 39.327
+    ,
+    "args": {
+      "External id": 677,"Record function id": 0, "Sequence number": 380, "Fwd thread id": 0, "Ev Idx": 676
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357976.451,
+    "dur": 0.792
+    ,
+    "args": {
+      "External id": 678,"Record function id": 0, "Ev Idx": 677
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::flatten",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357978.285,
+    "dur": 0.833
+    ,
+    "args": {
+      "External id": 679,"Record function id": 0, "Ev Idx": 678
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357978.868,
+    "dur": 0.167
+    ,
+    "args": {
+      "External id": 680,"Record function id": 0, "Ev Idx": 679
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::flatten",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357979.243,
+    "dur": 0.292
+    ,
+    "args": {
+      "External id": 681,"Record function id": 0, "Ev Idx": 680
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685357979.368,
+    "dur": 0.125
+    ,
+    "args": {
+      "External id": 682,"Record function id": 0, "Ev Idx": 681
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::gelu",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685358018.571,
+    "dur": 4.875
+    ,
+    "args": {
+      "External id": 683,"Record function id": 0, "Sequence number": 381, "Fwd thread id": 0, "Ev Idx": 682
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::linear",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685358025.696,
+    "dur": 35.558
+    ,
+    "args": {
+      "External id": 684,"Record function id": 0, "Sequence number": 382, "Fwd thread id": 0, "Ev Idx": 683
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::empty",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685358026.862,
+    "dur": 0.584
+    ,
+    "args": {
+      "External id": 685,"Record function id": 0, "Ev Idx": 684
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::flatten",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685358027.612,
+    "dur": 0.625
+    ,
+    "args": {
+      "External id": 686,"Record function id": 0, "Ev Idx": 685
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685358027.821,
+    "dur": 0.333
+    ,
+    "args": {
+      "External id": 687,"Record function id": 0, "Ev Idx": 686
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::flatten",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685358028.321,
+    "dur": 0.291
+    ,
+    "args": {
+      "External id": 688,"Record function id": 0, "Ev Idx": 687
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::view",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685358028.446,
+    "dur": 0.125
+    ,
+    "args": {
+      "External id": 689,"Record function id": 0, "Ev Idx": 688
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "cpu_op",
+    "name": "aten::add",
+    "pid": 48221,
+    "tid": 7694319,
+    "ts": 6691685358063.504,
+    "dur": 3.375
+    ,
+    "args": {
+      "External id": 690,"Record function id": 0, "Sequence number": 383, "Fwd thread id": 0, "Ev Idx": 689
+    }
+  },
+  {
+    "ph": "X",
+    "cat": "Trace",
+    "name": "PyTorch Profiler (0)",
+    "pid": "Spans",
+    "tid": "PyTorch Profiler",
+    "ts": 6691685350609.000,
+    "dur": 30259.000
+    ,
+    "args": {
+      "Op count": 0
+    }
+  },
+  {
+    "ph": "M",
+    "name": "process_sort_index",
+    "ts": 6691685350609.000,
+    "pid": "Spans",
+    "tid": 0,
+    "args": {
+      "sort_index": 536870912
+    }
+  },
+  {
+    "ph": "i",
+    
+    "s": "g",
+    "name": "Iteration Start: PyTorch Profiler",
+    "pid": "Traces",
+    "tid": "Trace PyTorch Profiler",
+    "ts": 6691685350609.000
+    
+  },
+  {
+    "ph": "i",
+    
+    "s": "g",
+    "name": "Record Window End",
+    "pid": "",
+    "tid": "",
+    "ts": 6691685381629.000
+    
+  }
+  ],"traceName": "/Users/hyhit/Desktop/workspace/projects/hands-on-llm/results/transformer_block_trace.json" }

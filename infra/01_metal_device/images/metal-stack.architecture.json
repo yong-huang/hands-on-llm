@@ -1,0 +1,162 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Metal 计算栈：从 Python 到 Apple GPU",
+    "locale": "zh-CN",
+    "viewBox": [
+      1000,
+      460
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "stack",
+        "label": "整条计算栈",
+        "focus": [
+          "py",
+          "mlx",
+          "api",
+          "gpu",
+          "mem"
+        ],
+        "note": "从 Python 调用到 Metal GPU 执行，统一内存免拷贝。"
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "py",
+      "type": "frontend",
+      "label": "Python / PyTorch",
+      "sublabel": "mlx · torch MPS",
+      "pos": [
+        60,
+        190
+      ],
+      "size": [
+        160,
+        62
+      ]
+    },
+    {
+      "id": "mlx",
+      "type": "backend",
+      "label": "MLX 框架",
+      "sublabel": "惰性求值 · 自动微分",
+      "pos": [
+        330,
+        190
+      ],
+      "size": [
+        160,
+        62
+      ]
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "Metal API",
+      "sublabel": "命令队列 · Kernel 调度",
+      "pos": [
+        600,
+        190
+      ],
+      "size": [
+        160,
+        62
+      ]
+    },
+    {
+      "id": "gpu",
+      "type": "cloud",
+      "label": "Apple GPU",
+      "sublabel": "M5 Pro · 海量线程",
+      "pos": [
+        600,
+        330
+      ],
+      "size": [
+        160,
+        62
+      ]
+    },
+    {
+      "id": "mem",
+      "type": "database",
+      "label": "统一内存 64GB",
+      "sublabel": "CPU/GPU 共享 · 免拷贝",
+      "pos": [
+        330,
+        330
+      ],
+      "size": [
+        160,
+        62
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Apple Silicon（统一内存架构）",
+      "wraps": [
+        "api",
+        "gpu",
+        "mem"
+      ],
+      "pad": 16
+    }
+  ],
+  "connections": [
+    {
+      "from": "py",
+      "to": "mlx",
+      "label": "算子调用",
+      "variant": "emphasis"
+    },
+    {
+      "from": "mlx",
+      "to": "api",
+      "label": "提交命令"
+    },
+    {
+      "from": "api",
+      "to": "gpu",
+      "label": "调度 Kernel",
+      "variant": "emphasis",
+      "labelAt": [
+        685,
+        260
+      ]
+    },
+    {
+      "from": "gpu",
+      "to": "mem",
+      "label": "读写",
+      "fromSide": "left",
+      "toSide": "right"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "与 CUDA 栈的对照",
+      "items": [
+        "PyTorch/MLX ↔ PyTorch，Metal ↔ CUDA，MTLDevice ↔ cuDevice",
+        "nvcc 编译 .cu ↔ 运行时编译 .metal（本系列实验 02 实测）",
+        "独立显存 ↔ 统一内存：免拷贝是 Mac 路线最大差异"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "本系列的实测基线",
+      "items": [
+        "元素级加法有效带宽：MLX 48 / torch MPS 95 GB/s（实验 01）",
+        "mx.matmul 分块内核 2371 GFLOPS（实验 04）",
+        "实测值通常低于标称带宽——测量方法就是优化的起点"
+      ]
+    }
+  ]
+}

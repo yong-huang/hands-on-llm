@@ -1,0 +1,56 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: train-1
+  labels:
+    kueue.x-k8s.io/queue-name: godot-lq
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: train
+          image: registry.k8s.io/pause:3.10
+          resources:
+            requests:
+              nvidia.com/gpu: 2
+            limits:
+              nvidia.com/gpu: 2
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: train-2
+  labels:
+    kueue.x-k8s.io/queue-name: godot-lq
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: train
+          image: registry.k8s.io/pause:3.10
+          resources:
+            requests:
+              nvidia.com/gpu: 2
+            limits:
+              nvidia.com/gpu: 2
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: train-3
+  labels:
+    kueue.x-k8s.io/queue-name: godot-lq
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: train
+          image: registry.k8s.io/pause:3.10
+          resources:
+            requests:
+              nvidia.com/gpu: 2
+            limits:
+              nvidia.com/gpu: 2

@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "两段式归约：把依赖变成并行",
+    "locale": "zh-CN",
+    "viewBox": [1080, 460],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      { "id": "two-pass", "label": "两段主路径", "focus": ["input", "partial", "final"], "note": "第一段跨步部分和，第二段把 65536 份压成 1。" }
+    ]
+  },
+  "stages": [
+    { "label": "输入" },
+    { "label": "第一段·并行" },
+    { "label": "部分和" },
+    { "label": "第二段·收尾" }
+  ],
+  "nodes": [
+    { "id": "input", "type": "frontend", "label": "16.7M 元素", "sublabel": "64MB fp32", "stage": 0, "row": 0, "tag": "求和有依赖" },
+    { "id": "partial", "type": "backend", "label": "跨步部分和", "sublabel": "65536 线程并行", "stage": 1, "row": 0, "tag": "手写 Kernel" },
+    { "id": "partials", "type": "database", "label": "部分和数组", "sublabel": "16K × fp32", "stage": 2, "row": 0, "tag": "缩小 4096 倍" },
+    { "id": "final", "type": "backend", "label": "mx.sum 收尾", "sublabel": "内建树形归约", "stage": 3, "row": 0, "tag": "生产用内建" }
+  ],
+  "flows": [
+    { "id": "p1", "from": "input", "to": "partial", "label": "跨步累加", "variant": "emphasis" },
+    { "id": "p2", "from": "partial", "to": "partials", "label": "写部分和" },
+    { "id": "p3", "from": "partials", "to": "final", "label": "归约", "variant": "emphasis" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "实测：正确但慢 100 倍",
+      "items": [
+        "手写两段结果正确（相对误差 1.3e-6）",
+        "但 158ms vs mx.sum 1.5ms——框架的树形归约用满 warp 原语",
+        "手写 Kernel 的价值在理解原理；生产永远用内建算子"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "为什么朴素跨步慢",
+      "items": [
+        "65536 线程 × 256 次串行累加：依赖链太长",
+        "框架版本把依赖树压平：log 级步数 + warp 内归约",
+        "求和顺序不同导致浮点误差 ~1e-6——正确性判定要用相对误差"
+      ]
+    }
+  ]
+}

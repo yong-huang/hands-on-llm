@@ -1,0 +1,12 @@
+# =============================================================================
+# device_probe.yaml — 实验 01：设备探测与计算冒烟参数
+#
+# CUDA 概念对照（Metal 平移课）：
+#   cudaGetDeviceProperties ↔ mx.device_info / MTLDevice
+#   CUDA cores ↔ Apple GPU 核心数（ALU）
+#   显存 (VRAM) ↔ 统一内存（无独立显存，CPU/GPU 共享）
+#   cudaMemcpy ↔ mx.array 的惰性物化 + Metal 命令缓冲
+# =============================================================================
+smoke:
+  n_elements: 268435456       # 256M 元素（1GB fp32）：足够大才能测出真实带宽
+  iterations: 20              # 计时取平均

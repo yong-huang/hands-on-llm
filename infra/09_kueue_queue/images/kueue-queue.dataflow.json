@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Kueue 队列：配额内排序",
+    "locale": "zh-CN",
+    "viewBox": [1080, 420],
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    { "label": "提交" },
+    { "label": "队列" },
+    { "label": "配额" },
+    { "label": "调度" }
+  ],
+  "nodes": [
+    { "id": "jobs", "type": "frontend", "label": "3 个训练 Job", "sublabel": "各要 2 卡", "stage": 0, "row": 0, "tag": "queue-name 标签" },
+    { "id": "lq", "type": "backend", "label": "LocalQueue", "sublabel": "godot-lq · default ns", "stage": 1, "row": 0, "tag": "命名空间入口" },
+    { "id": "cq", "type": "database", "label": "ClusterQueue", "sublabel": "nvidia.com/gpu 配额 4", "stage": 2, "row": 0, "tag": "Active" },
+    { "id": "sched", "type": "external", "label": "admit / 排队", "sublabel": "2 Running · 1 排队", "stage": 3, "row": 0, "tag": "按提交顺序" }
+  ],
+  "flows": [
+    { "id": "submit", "from": "jobs", "to": "lq", "label": "提交", "variant": "emphasis" },
+    { "id": "check", "from": "lq", "to": "cq", "label": "配额检查", "classification": "4 卡够 2 个" },
+    { "id": "admit", "from": "cq", "to": "sched", "label": "admit", "variant": "emphasis" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "Kueue 的价值", "items": ["配额不够时自动排队而非裸 Pending", "admit = 取消 suspend，Pod 才被创建", "优先级和排序可配置，适配团队策略"] }
+  ]
+}

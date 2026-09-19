@@ -1,0 +1,164 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Profiler 性能分析流程",
+    "locale": "zh-CN",
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "profile-flow",
+        "label": "采样到归因",
+        "focus": [
+          "block",
+          "profiler",
+          "trace",
+          "top"
+        ],
+        "note": "采样前向 → 导出 trace → 热点归因，Nsight 的 Mac 等价路径。"
+      }
+    ]
+  },
+  "lanes": [
+    {
+      "id": "model",
+      "label": "模型侧"
+    },
+    {
+      "id": "tools",
+      "label": "工具侧"
+    },
+    {
+      "id": "analysis",
+      "label": "结论"
+    }
+  ],
+  "phases": [
+    {
+      "id": "run",
+      "label": "运行",
+      "fromCol": 0,
+      "toCol": 1
+    },
+    {
+      "id": "capture",
+      "label": "捕获",
+      "fromCol": 2,
+      "toCol": 3,
+      "variant": "emphasis"
+    },
+    {
+      "id": "analyze",
+      "label": "归因",
+      "fromCol": 4,
+      "toCol": 5
+    }
+  ],
+  "groups": [],
+  "mainPath": [
+    "block",
+    "warmup",
+    "profiler",
+    "trace",
+    "top"
+  ],
+  "nodes": [
+    {
+      "id": "block",
+      "lane": "model",
+      "col": 0,
+      "type": "backend",
+      "label": "Transformer Block",
+      "sublabel": "d512 · 8 头 · MPS",
+      "width": 160
+    },
+    {
+      "id": "warmup",
+      "lane": "model",
+      "col": 1,
+      "type": "backend",
+      "label": "预热 ×3",
+      "sublabel": "编译不进窗口",
+      "width": 140
+    },
+    {
+      "id": "profiler",
+      "lane": "tools",
+      "col": 2,
+      "type": "backend",
+      "label": "torch.profiler",
+      "sublabel": "采样前向 ×5",
+      "width": 148,
+      "tag": "Nsight 的 Mac 等价"
+    },
+    {
+      "id": "trace",
+      "lane": "tools",
+      "col": 3,
+      "type": "database",
+      "label": "Chrome trace",
+      "sublabel": "Perfetto 可视化",
+      "width": 140
+    },
+    {
+      "id": "top",
+      "lane": "analysis",
+      "col": 4,
+      "type": "external",
+      "label": "热点归因",
+      "sublabel": "linear/bmm 占大头",
+      "width": 150
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "block",
+      "to": "warmup",
+      "label": "先预热",
+      "variant": "default"
+    },
+    {
+      "id": "e2",
+      "from": "warmup",
+      "to": "profiler",
+      "label": "开窗采样",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e3",
+      "from": "profiler",
+      "to": "trace",
+      "label": "导出",
+      "variant": "default"
+    },
+    {
+      "id": "e4",
+      "from": "trace",
+      "to": "top",
+      "label": "热点排序",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "实测热点（Transformer Block 前向）",
+      "items": [
+        "aten::linear / bmm 占设备耗时大头——它们就是 GEMM",
+        "LayerNorm/softmax 是访存密集型：快慢看带宽",
+        "CPU 侧时间占比高 = 瓶颈在调度而非计算"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "为什么预热不能省",
+      "items": [
+        "首次 MPS 运行触发 kernel 编译，耗时失真",
+        "预热把编译挡在采样窗口之外，数据才可比",
+        "与推理系列实验 01 的 smoke run 同一逻辑"
+      ]
+    }
+  ]
+}
