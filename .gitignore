@@ -41,3 +41,6 @@ finetune/07_ollama_package/Modelfile
 
 # 实验间共享的 adapter 元数据（权重已被 *.safetensors 覆盖）
 # adapter_config.json 保留入库（记录 LoRA 配置）
+
+# archify visual-check 证据文件（可由 visual-check 重新生成）
+*.visual-check.*
