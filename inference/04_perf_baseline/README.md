@@ -1,33 +1,51 @@
 # 04 · 性能基线卡：把「快/慢」变成可对照的数字
 
-> 现在你会跑模型、会调采样了，但"我这台 Mac 跑得快不快"还是一句玄学。本实验
-> 用同一个 harness 测 3 个模型 × 8 道题，把请求拆成 TTFT（prefill）与
-> decode tok/s 两段分别计时，产出你的《性能基线卡》——它是实验 05-13 每个优化
-> 的对照组：优化有没有用，拿数字说话。
+> 「我这台 Mac 跑得快不快」不该是玄学。本篇用同一套统一的测试脚本（harness）测 3 个模型 × 8 道题，把请求拆成首字延迟（TTFT，Time To First Token，发出提示到收到第一个 token 的时间）与生成速度（decode tok/s，后续每个 token 的平均速度）两段分别计时，产出《性能基线卡》——它是实验 05-13 每个优化的对照组：优化有没有用，拿数字说话。
 
-## 1. 为什么需要它
+## Background
 
-- **两段式模型是理解一切优化地图的前提**：prefill 决定首字延迟（TTFT），decode
-  决定打字速度（tok/s）——两者瓶颈不同（算力 vs 内存带宽），优化手段也不同。
-- **没有基线的优化是盲目的**：实验 05 的量化、07 的 prompt cache、11 的投机
-  解码，都要回答"和基线比快了多少"，这张卡就是那个"基线"。
-- **实测和宣传的差距要自己量过才信**：decode 段 100+ tok/s 的 Mac，prefill 一段
-  长文本照样能让你等上几百毫秒。
+会跑模型、会调采样之后，「快不快」通常靠两样东西判断：厂商宣传页的 tokens/s，和自己用起来的体感。两者都不可靠——宣传数字测的口径不明，体感分不清首字慢还是打字慢。
 
-## 2. 总览：核心机制一图看懂
+没有基线，后面的一切优化都是盲目的：实验 05 的量化（用更低精度存权重换体积与速度）、07 的 prompt cache（前缀缓存，复用开头相同部分的计算）、11 的投机解码，都要回答「和基线比快了多少」。
 
-![Prefill 与 Decode 两段式](images/prefill-decode.svg)
+可靠的判断依赖一个认知前提：推理是两段式的。prefill（把整段 prompt 并行算完）决定首字延迟 TTFT，decode（逐 token 循环）决定打字速度 tok/s——两者瓶颈不同（算力 vs 内存带宽），优化手段也不同。基线卡把这两段拆开量。
 
-> 🌐 **交互版**：[在线打开（GitHub Pages）](https://hyhit.github.io/hands-on-llm/inference/04_perf_baseline/images/prefill-decode.html)
-> （或本地打开 [`images/prefill-decode.html`](images/prefill-decode.html)）。
+## What
 
-**怎么看这张图**：主路径是 prompt → Prefill 并行前向（N 个位置一次算完）→
-KV Cache 留驻 → Decode 循环（每步 1 token）→ 流式输出；TTFT 挂在 prefill 上，
-tok/s 挂在 decode 上，内存账挂在 KV cache 上——三个指标各有归属。
+性能基线卡用同一个 harness（统一的测试执行脚本）跑 3 个模型 × 8 道固定题，逐 token 计时，汇总成一张可 git 提交的表：每个模型的平均 TTFT、平均 decode tok/s、峰值内存。
 
-**心智模型一句话**：prefill 是并行计算题，decode 是带宽搬运题。
+可以把 prefill 和 decode 想象成两种搬砖任务：prefill 是一车砖一次运完（并行计算，算力受限），decode 是每次只拿一块但要把整堆砖翻一遍（逐 token 过全部权重，内存带宽受限）。
 
-## 3. 快速开始
+但和搬砖不同的是，两段不能各自无限制地单独优化——KV cache（缓存已算过上下文的状态）的体积与上下文长度挂钩，同时影响两段的内存账。
+
+| 指标 | 量什么 | 归属段 |
+|---|---|---|
+| TTFT | 发出 prompt 到首 token 的延迟 | prefill |
+| decode tok/s | 第二个 token 起的平均速度 | decode |
+| 峰值内存 | 权重 + KV cache + 激活 | 全程 |
+
+## When to Use
+
+典型场景：
+
+- 建立优化对照组：量化、缓存、投机解码等改动前后，与基线卡对比归因；
+- 验证宣传数字：自己量过 decode 100+ tok/s 的机器，prefill 长文本照样等几百毫秒；
+- 选模型档位：同一台机器上 0.6B/1.7B/4B 的 TTFT、tok/s、内存曲线摆在一起选。
+
+何时不用它：
+
+- 不打算做任何优化对比、只是日常使用 → 体感够用；
+- 生产环境容量规划 → 单机基线只是方法模板，还要叠加并发、排队等因素（见 Q4）。
+
+| 判断方式 | 可靠性 | 成本 |
+|---|---|---|
+| 宣传页数字 | 口径不明 | 零 |
+| 体感 | 混淆两段 | 零 |
+| 基线卡（本篇） | 可复现、可归因 | 2~3 分钟 |
+
+## Quick Start
+
+前置条件：实验 02 的三份权重就绪；跑基准期间不要并行其他 GPU 任务。
 
 ```bash
 cd inference/04_perf_baseline
@@ -36,11 +54,7 @@ cd inference/04_perf_baseline
 ./perf_baseline.sh clean      # 基线卡是全系列对照组，默认保留（--force 才删）
 ```
 
-产物固定写到仓库根 `results/baseline_card.md`（git 提交，数据可追溯）。
-
-## 4. 核心概念
-
-### 4.1 基线卡汇总（Apple M5 Pro / 64GB 实测）
+基线卡汇总（真实数据）：
 
 | 模型 | 平均 TTFT (ms) | 平均 decode (tok/s) | 峰值内存 (GB, 长上下文题) |
 |---|---|---|---|
@@ -48,12 +62,11 @@ cd inference/04_perf_baseline
 | Qwen3-1.7B-4bit | 90 | 225.6 | 1.52 |
 | Qwen3-4B-Instruct-2507-4bit | 122 | 107.7 | 2.76 |
 
-三条一眼可见的规律（先记住，实验 09 会算细账）：
-- **decode tok/s ≈ 反比于模型大小**：467 → 226 → 108，权重多 4 倍带宽就多搬 4 倍；
-- **TTFT 对模型大小不敏感、对 prompt 长度敏感**：0.6B 与 4B 只差 34ms；
-- **长上下文抬高峰值内存**：4B 模型 2.15 → 2.76GB，差值基本是 KV cache。
+诚实预期：产物固定写到仓库根 `results/baseline_card.md`（git 提交，数据可追溯）；你的机器数字会不同，但三条规律（见下）应当复现。基线卡的生命力在于题目永不改变——改题等于断了与旧卡的可比性。
 
-### 4.2 明细数据怎么读（4B 模型行节选）
+## How It Works
+
+### 明细数据怎么读（4B 模型行节选）
 
 ```
 题组              ptok  TTFT(ms)   tok/s    峰值GB
@@ -64,25 +77,24 @@ cd inference/04_perf_baseline
 
 - TTFT 75ms → 226ms：prompt tokens ×3，prefill 时间 ×3——**线性关系**；
 - tok/s 109.8 → 102.3：只降 7%——**decode 对 prompt 长度几乎不敏感**；
-- 这就是"为什么长系统提示词伤首字、但不伤打字速度"的实验证据。
+- 这就是「为什么长系统提示词伤首字、但不伤打字速度」的实验证据。
 
-### 4.3 指标口径（与服务端一致）
+汇总表的三条规律（先记住，实验 09 会算细账）：
+
+- **decode tok/s ≈ 反比于模型大小**：467 → 226 → 108，权重多 4 倍带宽就多搬 4 倍；
+- **TTFT 对模型大小不敏感、对 prompt 长度敏感**：0.6B 与 4B 只差 34ms；
+- **长上下文抬高峰值内存**：4B 模型 2.15 → 2.76GB，差值基本是 KV cache。
+
+### 指标口径（与服务端一致）
 
 - **TTFT**：从发出 prompt 到收到第一个 token，≈ prefill 全程 + 一次 decode；
-- **decode tok/s**：从第二个 token 起平均，排除 prefill 干扰——宣传页的
-  "tokens/s" 指的就是它；
-- **峰值内存**：mlx 统计的该题峰值，含权重 + KV cache + 激活；
+- **decode tok/s**：从第二个 token 起平均，排除 prefill 干扰——宣传页的 "tokens/s" 指的就是它；
+- **峰值内存**：mlx（Apple 官方的 Mac 机器学习框架，实验 02 起使用的推理后端）统计的该题峰值，含权重 + KV cache + 激活；
 - 每题固定生成 64 token、每模型先预热 1 次：排除装载与首跑抖动。
 
-### 4.4 为什么 8 道题这么配
+### 为什么 8 道题这么配
 
-短/长 × 中/英/代码 + 超短 + 2K 长上下文：短题暴露固定开销，长题放大 prefill 与
-KV 账单，代码题检验 tokenizer 对符号的切分（实验 03 的知识在这里变现）。题目
-写死在 `configs/bench_prompts.yaml`——基线卡的生命力在于题目永不改变。
-
-## 5. YAML 关键字段
-
-`configs/bench_prompts.yaml`：
+短/长 × 中/英/代码 + 超短 + 2K 长上下文：短题暴露固定开销，长题放大 prefill 与 KV 账单，代码题检验 tokenizer（把文本切成 token 序列的分词器）对符号的切分（实验 03 的知识在这里变现）。题目写死在 `configs/bench_prompts.yaml`。
 
 ```yaml
 max_new_tokens: 64     # 固定生成长度：decode 段时间才可跨模型比较
@@ -94,57 +106,26 @@ prompts:
       大语言模型的推理过程分为两个阶段。…
 ```
 
-**坑清单**：
-- **不要在 bench 机器上同时跑别的 GPU 任务**——本实验与实验 02 的 observe 同时
-  跑会互相抢 GPU，数字全部作废（harness 串行跑 3 个模型，但外部干扰防不住）；
+## Pitfalls & Q&A
+
+真实踩过的坑：
+
+- **不要在 bench 机器上同时跑别的 GPU 任务**——本实验与实验 02 的 observe 同时跑会互相抢 GPU，数字全部作废（harness 串行跑 3 个模型，但外部干扰防不住）；
 - `warmup` 别设 0：mlx 首次推理含内核编译/内存池初始化，TTFT 会虚高数十毫秒；
 - 笔记本插电跑：电池模式的功率墙能让 tok/s 掉一半，且不可复现。
 
-## 6. 文件结构
+**Q1：为什么 decode 是带宽受限，prefill 是算力受限？**prefill 一次前向算 N 个位置，矩阵乘法规模大，算得越并行越划算；
 
-```
-inference/04_perf_baseline/
-├── README.md                        # 本文件
-├── perf_baseline.sh                 # 主演示脚本（apply|observe|clean|all）
-├── demo_bench.py                    # harness：stream_generate 逐 token 计时
-├── configs/
-│   └── bench_prompts.yaml           # 8 道固定基准题（永不改版）
-├── images/
-│   ├── prefill-decode.dataflow.json # 图源（Typed JSON IR）
-│   ├── prefill-decode.html          # 交互版数据流图
-│   └── prefill-decode.svg           # 双主题矢量版（README 内嵌）
-└── （结果写往仓库根 results/baseline_card.md）
-```
-
-## 7. 深入要点
-
-**Q1：为什么 decode 是带宽受限，prefill 是算力受限？**
-prefill 一次前向算 N 个位置，矩阵乘法规模大，算得越并行越划算；decode 每步只
-算 1 个位置，却要把全部权重从内存过一遍——时间花在"搬字节"上。所以 4B 模型
-decode 108 tok/s ≈ 内存带宽 ÷ 权重体积 的量级（实验 09 验证）。
+decode 每步只算 1 个位置，却要把全部权重从内存过一遍——时间花在「搬字节」上。所以 4B 模型 decode 108 tok/s ≈ 内存带宽 ÷ 权重体积 的量级（实验 09 验证）。
 
 **Q2：TTFT 里除了 prefill 还有什么？**
-请求排队、tokenizer 编码、输出首 token 的那一次采样与解码。单机直跑时它们都在
-几十微秒级；服务化后（实验 07-10）排队会成为 TTFT 的主宰——这也是为什么压测
-要分位数据（P99）而不是平均值。
+请求排队、tokenizer 编码、输出首 token 的那一次采样与解码。单机直跑时它们都在几十微秒级；服务化后（实验 07-10）排队会成为 TTFT 的主宰——这也是为什么压测要分位数据（P99，99% 的请求都快于此值）而不是平均值。
 
 **Q3：为什么用 stream_generate 而不是 generate 计时？**
-generate 一次性返回全部文本，你只能拿到总时长，拆不出 TTFT 与 decode；流式
-接口每个 token 回调一次，天然给出首 token 时刻——与服务端 SSE 的观测点一致。
+generate 一次性返回全部文本，只能拿到总时长，拆不出 TTFT 与 decode；流式接口每个 token 回调一次，天然给出首 token 时刻——与服务端 SSE（流式 HTTP 响应）的观测点一致。
 
 **Q4：这卡的数字能代表生产环境吗？**
-不能直接代表，但方法完全同构。生产还要叠加：batching（实验 10 的并发）、
-网络排队、prefix cache 命中率等。单机基线卡的价值是**控制变量**：模型、题目、
-机器固定后，任何优化的收益都能归因。
+不能直接代表，但方法完全同构。生产还要叠加：batching（并发合并处理，实验 10）、网络排队、prefix cache（前缀缓存，即实验 07 的 prompt cache）命中率等。单机基线卡的价值是**控制变量**：模型、题目、机器固定后，任何优化的收益都能归因。
 
 **Q5：为什么把卡放在仓库根 results/ 而不是实验目录里？**
-它是全系列（实验 05-13）的对照组，不属于任何一个实验；固定位置 + git 提交，
-让每张历史卡片可追溯——这是实验记录，不是临时输出。
-
-## 8. 总结
-
-至此"地基"阶段完成：机器档位（01）→ 模型实体（02）→ token 与采样（03）→
-性能基线（04）。你已经拿到了这台 Mac 的推理账本：0.6B/1.7B/4B 的 TTFT、
-tok/s、内存曲线。从下一实验开始进入"量化与双框架"：同一份模型压成 GGUF 的
-Q4_K_M/Q5_K_M/Q8_0 三档，用这张卡验证——实验 05：
-[GGUF 量化家族](../05_gguf_quant/README.md)。
+它是全系列（实验 05-13）的对照组，不属于任何一个实验；固定位置 + git 提交，让每张历史卡片可追溯——这是实验记录，不是临时输出。
