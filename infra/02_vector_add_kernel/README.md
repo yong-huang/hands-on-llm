@@ -115,9 +115,10 @@ verify_tolerance: 1.0e-5
 
 不同的测量上下文：torch 的 102 GB/s 口径用的是 MPS 端自己的加法内核（实验 01 报告的 95 GB/s 为另一轮测量），手写 Kernel 与 MLX 内置算子（47 GB/s）同速——说明 MLX 的 elementwise kernel 已接近这条路径的上限，进一步要调内核本身。
 
-**Q2：threads_per_threadgroup 为什么选 256？**Metal 建议线程组大小为 32 的倍数（warp 对齐；
+**Q2：threads_per_threadgroup 为什么选 256？**
+Metal 建议线程组大小为 32 的倍数（warp 对齐；warp 是 GPU 线程调度的最小单元，NVIDIA 架构 32 个线程一组同步执行，Metal 中对应 simdgroup）。
 
-warp 是 GPU 线程调度的最小单元，NVIDIA 架构 32 个线程一组同步执行，Metal 中对应 simdgroup），256/512 是调度效率与占用率的甜点。太小组并行度不足，太大可能超寄存器限制。
+256/512 是调度效率与占用率的甜点：太小组并行度不足，太大可能超寄存器限制。
 
 **Q3：CPU 的 NumPy 为什么只有 1 GB/s？**
 NumPy 单线程逐元素加，且 1GB 数组超出 L3 缓存——纯内存带宽瓶颈加上 CPU 单核的发射速率。GPU 上百万线程并行，这就是差距的全部来源。

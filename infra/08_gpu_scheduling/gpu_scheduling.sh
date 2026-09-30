@@ -34,6 +34,8 @@ exit(0 if cap.get('$KEY') else 1)"
 
 do_apply() {
     step "apply" "校验集群与仿真 GPU 容量"
+    # 多集群机器上 context 会被其他工具切走，实验开头强制切回
+    kubectl config use-context kind-ai-infra >/dev/null 2>&1 || true
     cluster_ok && echo "✓ 集群在线且 GPU 容量可见" || {
         echo "集群/GPU 容量缺失，自动重建（实验 07 流程）..."
         ( cd ../07_kind_gpu_resource && ./kind_gpu_resource.sh apply )

@@ -100,26 +100,11 @@ cd ../02_first_model && ./first_model.sh  # 下载 Qwen3 小杯，双路线对�
 
 ## AI Infra 线（infra/）
 
-第三条姊妹线：AI 基础设施 30 项（GPU 计算基础 → K8s 编排 → 推理引擎 →
-优化技术 → 网关与 Agent → 综合平台）。原清单按 NVIDIA/CUDA 编写；本仓库
-在 **Apple Silicon 上平行迁移到 Metal/MLX**（每个实验附 CUDA↔Metal 对照表），
-K8s 线用 KWOK 模拟。规划全文见 [`docs/llm_infra.md`](docs/llm_infra.md)。
-
-| # | 实验 | 一句话目标 | 状态 |
-|---|---|---|---|
-| 01 | [Metal 设备查询](infra/01_metal_device/README.md) | 设备信息 + CUDA↔Metal 对照 + 双框架带宽基线 | ✅ |
-| 02 | [向量加法 Kernel](infra/02_vector_add_kernel/README.md) | 手写 Metal Kernel，三方对垒（CPU/内置/手写） | ✅ |
-| 03 | [并行归约](infra/03_reduction/README.md) | 两段式归约：正确但慢 100 倍的框架价值课 | ✅ |
-| 04 | [GEMM 优化](infra/04_gemm_tiling/README.md) | 朴素比 BLAS 慢 2 万倍；分块内核快 110 倍 | ✅ |
-| 05 | [性能分析](infra/05_profiler/README.md) | torch.profiler 解剖 Transformer Block 热点 | ✅ |
-| 06-30 | 后续六阶段 | K8s 编排 / 推理引擎 / 优化 / 网关 / 综合平台 | ⏳ |
-
-**已披露的诚实结论**（实验 03）：手写两段归约比框架 mx.sum 慢约 100 倍——
-理解原理与使用内建工具同样重要，这个差距本身就是框架工程价值的度量。
-
-## AI Infra 线（infra/）
-
-第三条姊妹线：AI 基础设施 30 项（GPU 计算 → K8s 编排 → 推理引擎 → 优化 → 网关 → 综合平台）。原清单按 NVIDIA/CUDA 编写，本仓库在 **Apple Silicon 上平行迁移到 Metal/MLX**（每实验附 CUDA↔Metal 对照表），K8s 线用 KWOK 模拟。规划全文见 [`docs/llm_infra.md`](docs/llm_infra.md)。
+第三条姊妹线：AI 基础设施 20 项（GPU 计算 → K8s 编排 → 编排补强 → 推理服务化与网关 →
+综合平台）。原清单按 NVIDIA/CUDA 编写，本仓库在 **Apple Silicon 上平行迁移到
+Metal/MLX**（每实验附 CUDA↔Metal 对照表），K8s 线用 KWOK 模拟；2026-09 由 30 项
+精简为 20 项（去重推理系列已覆盖项、砍除 Mac 不可跑项），规划全文见
+[`docs/llm_infra.md`](docs/llm_infra.md)。
 
 | # | 实验 | 一句话目标 | 状态 |
 |---|---|---|---|
@@ -133,9 +118,22 @@ K8s 线用 KWOK 模拟。规划全文见 [`docs/llm_infra.md`](docs/llm_infra.md
 | 08 | GPU Pod 调度 | 恰好满足 vs 超卖的调度行为对比 | ✅ |
 | 09 | Kueue 队列 | 配额内排序：3 个 Job 跑 2 等 1 | ✅ |
 | 10 | KWOK 模拟集群 | 100 节点 800 卡的调度压力测试 | ✅ |
-| 11-30 | 后续四阶段 | 推理引擎/优化/网关/综合平台 | ⏳ |
+| 11-20 | 后续三阶段 | 存储/观测补强、推理服务化与网关、综合平台 | ⏳ |
 
-**已披露的诚实结论**（实验 03）：手写两段归约正确但比框架 mx.sum 慢约 100 倍——理解原理与使用内建工具同样重要。
+**原清单中 Mac 跑不了的项**（已从 20 项规划中砍除，待有 GPU 环境可启用；完整去留见
+[`docs/llm_infra.md`](docs/llm_infra.md) 文末调整记录）：
+
+| 原清单项目 | Mac 跑不了的原因 | 去向 / 替代 |
+|---|---|---|
+| vLLM 部署与调优、SGLang、三引擎 Benchmark（原 11/13/15/20） | 依赖 CUDA，Apple Silicon 不可用 | 选型知识已由 [推理框架选型笔记](inference/12_framework_notes/README.md) 覆盖 |
+| Triton Inference Server（原 12） | 无 macOS 支持 | 砍除 |
+| FlashAttention 复现（原 18） | 依赖 CUDA / Triton-GPU | 分块思想已由 [GEMM tiling 实验](infra/04_gemm_tiling/README.md) 讲透 |
+| PD 分离架构（原 28）、AIBrix 多集群（原 30） | 需要 GPU 集群 | prefill/decode 概念见推理系列实验 04/09/13 |
+| 可观测性中的 eBPF（原 29 部分） | macOS 无 eBPF | OpenTelemetry 追踪保留为新项目 20 |
+| KAgent 多 Agent 编排（原 24） | 生态早期，与 MCP/Dify 概念重叠 | 概念由新项目 16/17 覆盖 |
+
+另：原 16（KV cache）/ 17（量化）/ 19（投机解码）三项不是跑不了，而是推理系列已用
+Mac 可跑方式实现（`inference/09`、`inference/05+06`、`inference/11`），清单中改为交叉引用。
 
 ## 仓库结构
 
@@ -153,8 +151,8 @@ hands-on-llm/
 │   ├── 05_gguf_quant/ … 13_capstone/
 ├── finetune/                 # 微调姊妹线（MLX QLoRA，8 实验）
 │   ├── 01_lora_smoke/ … 08_capstone/
-├── infra/                    # AI Infra 线（Metal/K8s/服务，30 实验规划）
-│   ├── 01_metal_device … 05_profiler/
+├── infra/                    # AI Infra 线（Metal/K8s/服务，20 实验规划，已完成 10）
+│   ├── 01_metal_device … 10_kwok_scale/
 ├── results/                  # 全系列实测数据卡（基线/量化/并发/KV/档案）
 │   ├── baseline_card.md      # 实验 04：性能基线卡（全系列对照组）
 │   ├── gguf_quant_card.md    # 实验 05：GGUF 量化三角卡

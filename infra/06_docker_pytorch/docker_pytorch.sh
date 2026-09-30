@@ -26,7 +26,11 @@ do_apply() {
 
 do_observe() {
     step "observe" "构建训练镜像（首次拉基础镜像 + 装 torch，约 3~5 分钟）"
-    docker build -q -t "$IMAGE" . > /dev/null
+    # -q 只显示结果；失败时重跑完整日志再退出，否则 pip 报错被吞掉无从排查
+    docker build -q -t "$IMAGE" . > /dev/null || {
+        echo "构建失败，显示完整日志："
+        docker build --progress=plain -t "$IMAGE" . || exit 1
+    }
     echo "镜像就绪：$IMAGE"
 
     step "observe" "容器内训练（3 epochs）"

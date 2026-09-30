@@ -85,6 +85,7 @@ gpu-smoke Pod Running ✓（仿真 GPU 分配成功）
 
 - `kubectl run --overrides` 的单引号 JSON 在 kubectl 1.33 报 Invalid JSON Patch——改用 YAML 文件 apply；
 - `kubectl patch node --subresource=status` 需要 kubectl ≥ 1.24；
+- **新建集群后立即建 Pod 会报 Forbidden: serviceaccount "default" not found**——`kind create cluster` 返回时节点已 Ready，但 default ServiceAccount 由 controller-manager 异步创建（晚数秒），脚本已改为等 SA 出现再返回（复用已有集群则无此问题）；
 - Kind 节点镜像从 Docker Hub 拉取（~1GB），首次拉取耗时视网络而定；本实验使用 v1.31.0，已缓存则秒级完成。
 
 **Q1：为什么 node status 可以直接 patch？**

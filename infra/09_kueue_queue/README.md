@@ -44,7 +44,7 @@ Workload 是 Kueue 对 Job 的包装，被 admit（准入）后 Job 才取消 su
 
 ## Quick Start
 
-前置条件：实验 07/08 的 Kind（Kubernetes IN Docker，用容器在本地模拟 K8s 的工具）集群与 4 卡仿真容量就绪；脚本会安装 Kueue（约 1 分钟）。
+前置条件：实验 07/08 的 Kind（Kubernetes IN Docker，用容器在本地模拟 K8s 的工具）集群与 4 卡仿真容量就绪；脚本会安装 Kueue（首次约 2~3 分钟，含清单下载与镜像注入）。
 
 ```bash
 cd infra/09_kueue_queue
@@ -81,9 +81,14 @@ ClusterQueue 创建后如果缺少 ResourceFlavor，会进入 Inactive 状态（
 
 真实踩过的坑：
 
-- Job 的 queue-name 标签**必须在创建时打好**——Kueue 准入 webhook 视为不可变字段，事后 patch 被拒（实测）；
+- Job 的 queue-name 标签**必须在创建时打好**——Kueue 准入 webhook 视为不可变字段，事后 label 被拒（实测）；Job YAML 创建时同时置 `suspend: true`，由 Kueue admit 后自动恢复；
 - 资源 requests 必须配 limits（Kueue 校验「非 overcommitable 资源必须设 limit」）；
-- ClusterQueue 缺 ResourceFlavor → Inactive，任务永远排队不跑。
+- ClusterQueue 缺 ResourceFlavor → Inactive，任务永远排队不跑——helm chart 会自动建 `default-flavor`，静态清单不会，需自己声明；
+- **registry.k8s.io 的 chart/blob 后端按 GeoDNS 解析**，国内常落到 Google 端点（asia-east1-docker.pkg.dev）直连超时——安装改用 GitHub release 静态清单（curl 加激进重试，直连时好时坏），镜像统一替换为 DaoCloud 全路径代理（k8s.m.daocloud.io）；
+- 节点内 containerd 直连镜像源会卡死（host docker 却正常）——先 host `docker pull` 再 `docker save | ctr images import` 注入节点；`kind load docker-image` 在 OrbStack 上报 `content digest not found`，不能用；
+- kueue v0.10 的 `Admitted` 条件打在 **Workload** 上（名称 `job-<job名>-<hash>`），Job 对象没有该 condition，报表要从 Workload 侧读取；
+- 卸载顺序：先删两个 kueue webhook 配置再删 `kueue-system` 命名空间——否则 ns 卡 Terminating（资源清理调用打到死掉的 webhook），CQ 上的 `resource-in-use` finalizer 也无人清理；
+- 本机常驻多个 kind 集群时 kubectl context 会被其他工具切走——脚本开头固定 `kind-ai-infra`，否则实验会打到别人的集群上。
 
 **Q1：Kueue 和 kube-scheduler 的分工？**
 kube-scheduler 决定 Pod 落在哪个节点；Kueue 决定 Job 什么时候被允许创建 Pod。两层调度：第一层「能不能跑」（Kueue），第二层「跑在哪」（kube-scheduler）。

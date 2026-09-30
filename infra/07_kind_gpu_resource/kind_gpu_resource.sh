@@ -17,7 +17,6 @@ source ../../scripts/load_resources.sh
 
 step() { echo; echo "=====> [$1] $2"; }
 TMP="tmp"
-TMP="tmp"
 
 conf() { python3 -c "
 import sys, os, yaml
@@ -27,10 +26,20 @@ print(os.path.expanduser(d) if isinstance(d, str) else d)
 " "$1"; }
 
 cluster_up() {
-    local name; name=$(conf cluster_name)
+    local name i
+    name=$(conf cluster_name)
     kind get clusters 2>/dev/null | grep -qx "$name" && return 0
     echo "创建 Kind 集群 ${name}（首次拉取节点镜像约 2~3 分钟）..."
     kind create cluster --name "$name" --image "kindest/node:$(conf k8s_version)" >/dev/null 2>&1
+    # kind create 返回时节点已 Ready，但 default ServiceAccount 由
+    # kube-controller-manager 异步创建（晚数秒）——立即建 Pod 会报
+    # Forbidden: serviceaccount "default" not found。等它出现再返回。
+    for i in $(seq 1 30); do
+        kubectl get sa default -n default >/dev/null 2>&1 && return 0
+        sleep 2
+    done
+    echo "错误：等待 default ServiceAccount 超时（60s）" >&2
+    exit 1
 }
 
 patch_gpu() {
@@ -49,13 +58,15 @@ do_apply() {
     step "apply" "创建/复用 Kind 集群（k8s $(conf k8s_version)）"
     command -v kind >/dev/null || { echo "错误：缺 kind（brew install kind）" >&2; exit 1; }
     cluster_up
+    # 本机常驻多个 kind 集群（k8s-learn/member-ap…），context 会被其他工具
+    # 切走——每个实验开头强制切回，防止打到别人的集群上
+    kubectl config use-context "kind-$(conf cluster_name)" >/dev/null 2>&1 || true
 
     step "apply" "注入仿真 GPU 资源（NVIDIA device plugin 的平移仿真）"
     patch_gpu
 }
 
 do_observe() {
-    do_apply   # observe 自给自足：集群与 GPU 容量缺失时先补齐
     step "observe" "验收 1：GPU 资源可见（对照清单验收线）"
     local key
     key="$(conf fake_gpu.key)"
@@ -105,7 +116,7 @@ main() {
     local target="${1:-all}"
     case "${target}" in
         apply)   do_apply ;;
-        observe) do_observe ;;
+        observe) do_apply; do_observe ;;
         clean)   do_clean ;;
         all)     do_apply; do_observe ;;
         *) echo "可用: apply | observe | clean | all" >&2; exit 1 ;;

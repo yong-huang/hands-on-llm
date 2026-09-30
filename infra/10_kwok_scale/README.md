@@ -53,14 +53,19 @@ cd infra/10_kwok_scale
 ./kwok_sim.sh clean       # 销毁模拟集群
 ```
 
-实测结果（真实数据）：
+实测结果（真实数据，Apple M5 Pro / kwokctl 0.8.0）：
 
 ```
-100 个节点 Ready ✓（每个注入 nvidia.com/gpu=8）
-集群总 GPU 容量：800 卡
+Ready 节点：100（其中 GPU 节点已注入容量）   ← 集群总容量 800 卡
+提交 50 个 GPU Pod（每 Pod 1 卡）
+Running：50 / 50        ← 全部调度成功
+资源耗尽：100 个 8 卡 Pod 压穿容量（总需求 850 卡 > 800 卡）
+8 卡 Pod：Running 74 / 100，Pending 26
 ```
 
-诚实预期：Pod 状态由 KWOK controller 模拟而非真实执行——本实验验收的是调度行为（分配、过滤、排队），不是容器功能；集群创建与节点 Ready 需要数十秒的同步时间。
+诚实预期：Pod 状态由 KWOK controller 模拟而非真实执行——本实验验收的是调度行为（分配、过滤、排队），不是容器功能。
+
+74 而非理论值 93（750 可用卡 ÷ 8）的原因：调度器默认打分把 Pod 摊开到全部节点，50 个 train-job 占掉 50 个节点的 1 卡后，这些节点各剩 7 卡装不下整 8 卡的 hog——**碎片化让可放置位置先于容量耗尽**，这正是大规模集群的真实痛点。
 
 ## How It Works
 
@@ -80,6 +85,10 @@ cd infra/10_kwok_scale
 
 - KWOK 的 fake 节点**不会真正运行 Pod**——Pod 状态由 KWOK controller 模拟，用于调度测试而非功能验证；
 - node patch 注入 GPU 容量时，路径中的 `/` 需转义为 `~1`；
+- 节点要靠 `kwokctl --name <集群> scale node --replicas N` 批量创建——`--name` 是全局旗标必须放在子命令前，后置时 kwokctl 会去找默认集群 `kwok` 的配置而报 `stat ~/.kwok/clusters/kwok/kwok.yaml: no such file`；
+- 扩展资源（nvidia.com/gpu）的 Pod **必须同时设 requests 与 limits**——apiserver 校验「不可超卖资源必须有 limit」，只给 requests 会被拒；
+- 脚本里的 `$变量` 后面**不要紧跟全角标点**（如 `$ready（`）——macOS 的 sh 是 bash 3.2 + C.UTF-8，会把多字节字符并进变量名报 `unbound variable`，要用 `${ready}（`；
+- kwokctl 的配置可能残留而容器已失（宿主机重启后）——脚本先探活 API（带重试），持续不通就删除重建集群；
 - 大规模集群创建需要等待 API Server 同步——批量操作间加 sleep。
 
 **Q1：KWOK 和 Kind 能否同时运行？**

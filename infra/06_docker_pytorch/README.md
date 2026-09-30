@@ -84,6 +84,8 @@ CUDA 是 NVIDIA 的 GPU 计算平台，GPU 训练镜像通常以 `nvidia/cuda` �
 真实踩过的坑：
 
 - pip 双源冲突：`-i tuna` + `--index-url pytorch.org` 同时给会取后者（在本网络下 pytorch.org 直连超时）——统一用单一源；
+- 清华源下载 torch 大 wheel（数百 MB）会中途断流（`Read timed out`）导致构建失败——Dockerfile 已加长读超时（`--timeout 120`）并升级 pip 启用断点续传（`--resume-retries`），清华源整条失败时回落官方源重试；
+- 构建命令用 `-q` 会把 pip 的报错吞掉，只留下无从排查的 exit code——脚本已改为失败时重跑完整日志再退出；
 - 容器内训练是 CPU 模式——Mac 上这是结构性限制，不是配置问题。
 
 **Q1：Mac 上有没有办法容器内用 GPU？**
