@@ -20,6 +20,7 @@ inference/*/tmp/
 inference/*/outputs/
 finetune/*/tmp/
 finetune/*/outputs/
+infra/*/tmp/
 *.log
 nohup.out
 
