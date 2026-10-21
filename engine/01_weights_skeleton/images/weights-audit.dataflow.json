@@ -1,0 +1,181 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Qwen3 权重对账数据流：只读装箱单，不开箱",
+    "locale": "zh-CN",
+    "viewBox": [
+      1080,
+      620
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "audit-path",
+        "label": "对账主路径",
+        "focus": [
+          "shards",
+          "header",
+          "audit",
+          "inv_report"
+        ],
+        "note": "从分片文件的 header 到对账报告，全程零张量读取。"
+      },
+      {
+        "id": "probe-path",
+        "label": "精度探针支线",
+        "focus": [
+          "shards",
+          "probe",
+          "prec_report"
+        ],
+        "note": "按名只取一个真实张量做三精度对比，产出容差依据。"
+      }
+    ]
+  },
+  "stages": [
+    {
+      "label": "输入（磁盘）"
+    },
+    {
+      "label": "解析"
+    },
+    {
+      "label": "比对 / 计算"
+    },
+    {
+      "label": "产出（results/）"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "shards",
+      "type": "database",
+      "label": "safetensors 分片",
+      "sublabel": "装箱单 header + 货柜数据",
+      "stage": 0,
+      "row": 0,
+      "tag": "1.40 GB"
+    },
+    {
+      "id": "config",
+      "type": "database",
+      "label": "config.json",
+      "sublabel": "层数/头数/head_dim/词表",
+      "stage": 0,
+      "row": 2,
+      "tag": "6 个字段"
+    },
+    {
+      "id": "header",
+      "type": "backend",
+      "label": "header 解析",
+      "sublabel": "8 字节头长 + JSON 目录",
+      "stage": 1,
+      "row": 0,
+      "tag": "KB 级 IO"
+    },
+    {
+      "id": "expect",
+      "type": "backend",
+      "label": "期望清单推算",
+      "sublabel": "config 推算期望清单",
+      "stage": 1,
+      "row": 2,
+      "tag": "对账器第二输入"
+    },
+    {
+      "id": "audit",
+      "type": "backend",
+      "label": "三查对账",
+      "sublabel": "缺失 / 多出 / 形状不符",
+      "stage": 2,
+      "row": 1,
+      "tag": "期望 310 vs 实际 311"
+    },
+    {
+      "id": "probe",
+      "type": "backend",
+      "label": "精度探针",
+      "sublabel": "按名取 q_proj · fp64 参照",
+      "stage": 2,
+      "row": 3,
+      "tag": "safe_open 选择性加载",
+      "width": 150
+    },
+    {
+      "id": "inv_report",
+      "type": "external",
+      "label": "对账报告",
+      "sublabel": "weight_inventory.md",
+      "stage": 3,
+      "row": 0,
+      "tag": "diff=0"
+    },
+    {
+      "id": "prec_report",
+      "type": "external",
+      "label": "精度报告",
+      "sublabel": "precision_card.md",
+      "stage": 3,
+      "row": 3,
+      "tag": "容差依据"
+    }
+  ],
+  "flows": [
+    {
+      "from": "shards",
+      "to": "header",
+      "label": "只读 header",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "from": "config",
+      "to": "expect",
+      "label": "结构参数",
+      "route": "straight"
+    },
+    {
+      "from": "header",
+      "to": "audit",
+      "label": "311 个实际张量",
+      "variant": "emphasis",
+      "route": "vertical-channel"
+    },
+    {
+      "from": "audit",
+      "to": "inv_report",
+      "label": "对账结论",
+      "variant": "emphasis",
+      "route": "vertical-channel"
+    },
+    {
+      "from": "probe",
+      "to": "prec_report",
+      "label": "误差与耗时表",
+      "route": "straight"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "amber",
+      "title": "对账三查与冗余放行",
+      "items": [
+        "缺失 / 多出 / 形状不符三项全查，diff=0 才放行",
+        "tied embedding 的 lm_head 冗余落盘按「形状一致」归入已知冗余",
+        "0.6B 冗余存 lm_head，4B 反而没有——同一 config 两种存法"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "精度探针的用途",
+      "items": [
+        "fp16 相对误差 ~3e-4，bf16 ~2e-3（MPS 实测）",
+        "bf16 指数位与 fp32 同宽，激活值大也不溢出——推理引擎首选",
+        "实验 03-05 与 HF 对照的容差都引用这张表"
+      ]
+    }
+  ]
+}

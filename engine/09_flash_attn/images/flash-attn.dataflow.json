@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "分块 Attention：online softmax 的三个运行量",
+    "locale": "zh-CN",
+    "viewBox": [1080, 430],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      { "id": "naive", "label": "朴素版", "focus": ["qin", "bigmat", "softmax", "out"], "note": "scores 与 softmax 输出两份 4.3 GB 同时活着（8K/16头/fp32 实测峰值 8.66 GB）。" },
+      { "id": "blockwise", "label": "分块版", "focus": ["qloop", "kloop", "running", "out"], "note": "任意时刻只持有一个 67 MB 的块；三个运行量保证数值等价。" }
+    ]
+  },
+  "components": [
+    { "id": "qin", "type": "database", "label": "q / k / v", "sublabel": "[16, 8192, 128] fp32", "pos": [55, 105], "size": [180, 62] },
+    { "id": "bigmat", "type": "backend", "label": "全量 scores", "sublabel": "[16, 8192, 8192] = 4.29 GB", "pos": [355, 45], "size": [210, 62], "tag": "softmax 再造一份" },
+    { "id": "softmax", "type": "backend", "label": "整行 softmax", "sublabel": "＋4.29 GB 峰值", "pos": [640, 45], "size": [180, 62] },
+    { "id": "qloop", "type": "backend", "label": "query 块外循环", "sublabel": "每次 1024 行", "pos": [355, 215], "size": [210, 62] },
+    { "id": "kloop", "type": "backend", "label": "key 块内循环", "sublabel": "块分数 67 MB 即弃", "pos": [640, 215], "size": [180, 62] },
+    { "id": "running", "type": "database", "label": "三个运行量", "sublabel": "m 行最大 · l 行和 · acc 分子", "pos": [355, 335], "size": [210, 62], "tag": "重标定 exp(m−m′)" },
+    { "id": "out", "type": "external", "label": "输出", "sublabel": "峰值 344 MB（4.0%）", "pos": [880, 255], "size": [170, 62], "tag": "diff ~5e-07" }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "朴素全矩阵（8.66 GB 峰值）", "wraps": ["qin", "bigmat", "softmax"], "pad": 14 },
+    { "kind": "region", "label": "分块 online-softmax（344 MB 峰值）", "wraps": ["qloop", "kloop", "running"], "pad": 14 }
+  ],
+  "connections": [
+    { "from": "qin", "to": "bigmat", "label": "一次算完" },
+    { "from": "bigmat", "to": "softmax", "label": "第二份巨物" },
+    { "from": "softmax", "to": "out", "label": "加权 v" },
+    { "from": "qin", "to": "qloop", "label": "按块取" },
+    { "from": "qloop", "to": "kloop", "label": "块分数", "variant": "emphasis" },
+    { "from": "kloop", "to": "running", "label": "增量更新", "variant": "emphasis" },
+    { "from": "running", "to": "out", "label": "循环结束归一化" }
+  ],
+  "cards": [
+    { "dot": "emerald", "title": "online softmax 的恒等性", "items": [
+      "softmax 按行归一化，行可任意分块增量累算",
+      "新块 max 更大时：l 与 acc 整体乘 exp(m_old − m_new) 重标定",
+      "循环不变量：(acc, l) 恒等于已见块的完整分子/分母"
+    ] },
+    { "dot": "amber", "title": "实测与边界（8K/16头/fp32）", "items": [
+      "峰值：朴素 8.66 GB vs 分块 344 MB（4.0%，CPU profiler 实测）",
+      "数值：分块 vs 朴素 diff ~5e-07（CPU 与 MPS 双验）",
+      "速度：教学版 2.4× 于 SDPA——融合内核才兼得内存与速度"
+    ] }
+  ]
+}

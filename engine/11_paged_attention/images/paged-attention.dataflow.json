@@ -1,0 +1,187 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "PagedAttention：块池记账与分页读写",
+    "locale": "zh-CN",
+    "viewBox": [
+      1080,
+      500
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "write-path",
+        "label": "写入路径",
+        "focus": [
+          "genloop",
+          "table",
+          "tail",
+          "pool"
+        ],
+        "note": "新 K/V 写进尾块剩余槽位，写满从 BlockManager 领新块——无全量拷贝。"
+      },
+      {
+        "id": "read-path",
+        "label": "读取路径",
+        "focus": [
+          "table",
+          "pool",
+          "gather",
+          "attn"
+        ],
+        "note": "block table 驱动 gather（截断未写槽位），教学版聚拢后交给注意力。"
+      }
+    ]
+  },
+  "stages": [
+    {
+      "label": "生成循环"
+    },
+    {
+      "label": "记账"
+    },
+    {
+      "label": "分页读写"
+    },
+    {
+      "label": "注意力"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "genloop",
+      "type": "backend",
+      "label": "生成循环",
+      "sublabel": "贪心 · 每步 1 token",
+      "stage": 0,
+      "row": 0,
+      "tag": "实验 07"
+    },
+    {
+      "id": "table",
+      "type": "database",
+      "label": "block table × 28 层",
+      "sublabel": "逻辑块序 → 物理块号",
+      "stage": 1,
+      "row": 1,
+      "tag": "页表"
+    },
+    {
+      "id": "mgr",
+      "type": "backend",
+      "label": "BlockManager",
+      "sublabel": "free 列表 · O(1) 领/还",
+      "stage": 1,
+      "row": 2,
+      "tag": "audit 体检"
+    },
+    {
+      "id": "tail",
+      "type": "backend",
+      "label": "尾块写入",
+      "sublabel": "写剩余槽位 · 满则领新",
+      "stage": 2,
+      "row": 0,
+      "tag": "无全量拷贝"
+    },
+    {
+      "id": "pool",
+      "type": "database",
+      "label": "K / V 物理池 ×2",
+      "sublabel": "16 token/块 · 按需领",
+      "stage": 2,
+      "row": 1,
+      "tag": "碎片 ≤15 token"
+    },
+    {
+      "id": "gather",
+      "type": "backend",
+      "label": "gather + 截断",
+      "sublabel": "按表拼块·截已写长",
+      "stage": 3,
+      "row": 1,
+      "tag": "教学版简化"
+    },
+    {
+      "id": "attn",
+      "type": "external",
+      "label": "Attention",
+      "sublabel": "与朴素路逐位一致",
+      "stage": 3,
+      "row": 0,
+      "tag": "验收 ②"
+    }
+  ],
+  "flows": [
+    {
+      "from": "genloop",
+      "to": "tail",
+      "label": "新 K/V",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "from": "genloop",
+      "to": "table",
+      "label": "块表查询",
+      "route": "vertical-channel"
+    },
+    {
+      "from": "mgr",
+      "to": "table",
+      "label": "free 列表",
+      "fromSide": "top",
+      "toSide": "bottom",
+      "route": "straight"
+    },
+    {
+      "from": "tail",
+      "to": "pool",
+      "label": "写槽位",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "route": "straight",
+      "labelAt": [
+        530,
+        214
+      ]
+    },
+    {
+      "from": "pool",
+      "to": "gather",
+      "label": "物理块",
+      "route": "straight"
+    },
+    {
+      "from": "gather",
+      "to": "attn",
+      "label": "连续 K/V",
+      "route": "vertical-channel"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "契约与陷阱（首跑四个 bug）",
+      "items": [
+        "update 接收含历史全量，只写「本层已写长度」之后的尾部",
+        "written 必须每层独立——跨层共享一个长度会吞掉 27 层",
+        "get 截断未写槽位；K/V 分池——共池则 v 覆盖 k",
+        "读取的物理块顺序由 block table 决定（gather 按表拼块）",
+        "新块由 table 向 BlockManager 登记领取（图上省略该边）"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "无泄漏是底线",
+      "items": [
+        "万次分配/释放压测账目守恒（free 无重复无越界）",
+        "生成 + reset 后 256/256 块全部归还",
+        "物理池预分配——泄漏的块等于永久缩小的池"
+      ]
+    }
+  ]
+}

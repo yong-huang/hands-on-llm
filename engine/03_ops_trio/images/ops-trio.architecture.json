@@ -1,0 +1,256 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "算子三件套对照：手写实现 vs transformers 参照",
+    "locale": "zh-CN",
+    "viewBox": [
+      1080,
+      560
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "both-sides",
+        "label": "两列实现",
+        "focus": [
+          "rmsnorm",
+          "rope",
+          "swiglu",
+          "refnorm",
+          "refrope",
+          "refmlp"
+        ],
+        "note": "同一套模型定义的两份实现：左列手写（引擎长期资产），右列 transformers（对照标准答案）。"
+      },
+      {
+        "id": "same-source",
+        "label": "三要素同源",
+        "focus": [
+          "weights",
+          "comparator",
+          "report"
+        ],
+        "note": "同权重 + 同种子输入 + 同算式顺序，对照结果逐位一致。"
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "rmsnorm",
+      "type": "backend",
+      "label": "RMSNorm",
+      "sublabel": "x / sqrt(mean(x²)+eps) · w",
+      "pos": [
+        60,
+        80
+      ],
+      "size": [
+        190,
+        66
+      ],
+      "tag": "fp32 内部"
+    },
+    {
+      "id": "rope",
+      "type": "backend",
+      "label": "RoPE",
+      "sublabel": "head_dim/2 个频率 · 复数旋转",
+      "pos": [
+        60,
+        195
+      ],
+      "size": [
+        190,
+        66
+      ],
+      "tag": "prefill + decode"
+    },
+    {
+      "id": "swiglu",
+      "type": "backend",
+      "label": "SwiGLU",
+      "sublabel": "down(silu(gate(x)) ⊙ up(x))",
+      "pos": [
+        60,
+        310
+      ],
+      "size": [
+        190,
+        66
+      ],
+      "tag": "x @ W.T"
+    },
+    {
+      "id": "refnorm",
+      "type": "external",
+      "label": "Qwen3RMSNorm",
+      "sublabel": "transformers 4.57",
+      "pos": [
+        830,
+        80
+      ],
+      "size": [
+        190,
+        66
+      ]
+    },
+    {
+      "id": "refrope",
+      "type": "external",
+      "label": "Qwen3RotaryEmbedding",
+      "sublabel": "neox 旋转约定",
+      "pos": [
+        830,
+        195
+      ],
+      "size": [
+        190,
+        66
+      ]
+    },
+    {
+      "id": "refmlp",
+      "type": "external",
+      "label": "Qwen3MLP",
+      "sublabel": "gate / up / down 三投影",
+      "pos": [
+        830,
+        310
+      ],
+      "size": [
+        190,
+        66
+      ]
+    },
+    {
+      "id": "weights",
+      "type": "database",
+      "label": "safetensors 权重",
+      "sublabel": "第 0 层同名张量 · fp32",
+      "pos": [
+        60,
+        425
+      ],
+      "size": [
+        190,
+        66
+      ],
+      "tag": "RoPE 无权重"
+    },
+    {
+      "id": "comparator",
+      "type": "backend",
+      "label": "对照器",
+      "sublabel": "同种子输入 · atol=1e-5",
+      "pos": [
+        455,
+        410
+      ],
+      "size": [
+        190,
+        70
+      ],
+      "tag": "三要素同源"
+    },
+    {
+      "id": "report",
+      "type": "external",
+      "label": "对照报告",
+      "sublabel": "engine_03_ops_card.md",
+      "pos": [
+        830,
+        425
+      ],
+      "size": [
+        190,
+        66
+      ],
+      "tag": "max diff 0"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "手写 minivll/layers.py",
+      "wraps": [
+        "rmsnorm",
+        "rope",
+        "swiglu"
+      ],
+      "pad": 14
+    },
+    {
+      "kind": "region",
+      "label": "transformers 参照（标准答案）",
+      "wraps": [
+        "refnorm",
+        "refrope",
+        "refmlp"
+      ],
+      "pad": 14
+    }
+  ],
+  "connections": [
+    {
+      "from": "weights",
+      "to": "swiglu",
+      "label": "同名权重 gate/up/down",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "from": "rmsnorm",
+      "to": "comparator"
+    },
+    {
+      "from": "rope",
+      "to": "comparator"
+    },
+    {
+      "from": "swiglu",
+      "to": "comparator"
+    },
+    {
+      "from": "refnorm",
+      "to": "comparator"
+    },
+    {
+      "from": "refrope",
+      "to": "comparator"
+    },
+    {
+      "from": "refmlp",
+      "to": "comparator"
+    },
+    {
+      "from": "comparator",
+      "to": "report",
+      "label": "max diff 全 0",
+      "variant": "emphasis",
+      "labelDy": 22
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "0.000e+00 的三个同源前提",
+      "items": [
+        "权重同源：safetensors 按名取出，同一 fp32 张量喂两侧",
+        "输入同源：固定种子 torch.Generator，observe 秒级复现",
+        "算式同源：先读 HF 源码，按同一运算顺序独立实现"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "三件套的正确性分工",
+      "items": [
+        "RMSNorm：fp32 内部计算是精度纪律，写进类里而非实验里",
+        "RoPE：decode 单步对齐 prefill 逐位——KV cache 增量更新的前提",
+        "QK-Norm：Qwen3 特有，复用 RMSNorm 换权重即可",
+        "RMSNorm 的 input_norm.weight 同样来自 weights 节点（图上省略该边）"
+      ]
+    }
+  ]
+}

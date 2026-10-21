@@ -1,0 +1,157 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Varlen 批前向：B 条不同长度序列，一次 forward",
+    "locale": "zh-CN",
+    "viewBox": [
+      1080,
+      460
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "prefill-path",
+        "label": "prefill 合批",
+        "focus": [
+          "reqs",
+          "concat",
+          "mask",
+          "layers",
+          "split"
+        ],
+        "note": "B 条 prompt 拼接（块对角掩码段间互不可见），一次 forward 后按段切回。"
+      },
+      {
+        "id": "decode-path",
+        "label": "decode 批",
+        "focus": [
+          "reqs",
+          "concat",
+          "layers",
+          "caches"
+        ],
+        "note": "每序列 1 行新 token，K 用各缓存历史 + 各自新 key。"
+      }
+    ]
+  },
+  "stages": [
+    {
+      "label": "请求"
+    },
+    {
+      "label": "拼接"
+    },
+    {
+      "label": "28 层前向"
+    },
+    {
+      "label": "切段 / 缓存"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "reqs",
+      "type": "database",
+      "label": "请求 × 8",
+      "sublabel": "不同长度 · 自然长度",
+      "stage": 0,
+      "row": 0,
+      "tag": "调度器选出"
+    },
+    {
+      "id": "concat",
+      "type": "backend",
+      "label": "拼接 cu_seqlens",
+      "sublabel": "Σ = 151 行 · 无 pad",
+      "stage": 1,
+      "row": 0,
+      "tag": "padding-free"
+    },
+    {
+      "id": "mask",
+      "type": "backend",
+      "label": "块对角掩码",
+      "sublabel": "段间 -inf · 段内因果",
+      "stage": 1,
+      "row": 1,
+      "tag": "行级等价"
+    },
+    {
+      "id": "layers",
+      "type": "backend",
+      "label": "28 层前向",
+      "sublabel": "逐行算子 + varlen 注意力",
+      "stage": 2,
+      "row": 0,
+      "tag": "一次 GEMM"
+    },
+    {
+      "id": "split",
+      "type": "backend",
+      "label": "切段出 logits",
+      "sublabel": "每序列末行 argmax",
+      "stage": 3,
+      "row": 0,
+      "tag": "行序即请求序"
+    },
+    {
+      "id": "caches",
+      "type": "database",
+      "label": "分段缓存更新",
+      "sublabel": "新 K/V 入段 · 替换语义",
+      "stage": 3,
+      "row": 1,
+      "tag": "decode 全量=历史+新"
+    }
+  ],
+  "flows": [
+    {
+      "from": "reqs",
+      "to": "concat",
+      "label": "拼接 ids",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "from": "concat",
+      "to": "layers",
+      "label": "x [1, 151, h]",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "from": "mask",
+      "to": "layers",
+      "label": "注意力加性掩码",
+      "route": "vertical-channel"
+    },
+    {
+      "from": "layers",
+      "to": "split",
+      "label": "logits [1, 151, V]",
+      "route": "straight"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "逐行算子天然批安全",
+      "items": [
+        "RMSNorm / SwiGLU / 投影 / lm_head 每行独立——拼行即批",
+        "注意力用块对角掩码：别段列的 softmax 权重恰为零，与分桌等价",
+        "fp32 批/逐条 diff 1.011e-04（GEMM 形状噪声），argmax 48/48 一致"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "首跑教训",
+      "items": [
+        "GQA repeat_kv 遗漏：8 头 KV 直接对 16 头 Q 报维度错",
+        "decode 形状 [1, B, V] 无位置维——logits[0, b, -1] 取到标量，argmax 恒 0",
+        "新 token 的 K 必须在 keys 里（因果包含自身），漏掉输出全错"
+      ]
+    }
+  ]
+}

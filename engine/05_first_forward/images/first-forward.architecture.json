@@ -1,0 +1,287 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "minivll 组装线：四个实验的零件 → 一台能对话的引擎",
+    "locale": "zh-CN",
+    "viewBox": [
+      1080,
+      560
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "parts",
+        "label": "零件区",
+        "focus": [
+          "weights",
+          "tokenizer",
+          "ops",
+          "attn"
+        ],
+        "note": "01-04 的产出全部在这里待命，标签注明去向。"
+      },
+      {
+        "id": "pipeline",
+        "label": "组装与生成",
+        "focus": [
+          "embed",
+          "dec28",
+          "head",
+          "genloop",
+          "cli"
+        ],
+        "note": "embedding → 28 层（residual 贯穿）→ tied head → 贪心循环。"
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "weights",
+      "type": "database",
+      "label": "分片权重 ×310",
+      "sublabel": "映射表改名 · tied 冗余丢弃",
+      "pos": [
+        50,
+        70
+      ],
+      "size": [
+        190,
+        62
+      ],
+      "tag": "实验 01"
+    },
+    {
+      "id": "tokenizer",
+      "type": "backend",
+      "label": "QwenTokenizer",
+      "sublabel": "chat 模板 · 编解码",
+      "pos": [
+        50,
+        190
+      ],
+      "size": [
+        190,
+        62
+      ],
+      "tag": "实验 02"
+    },
+    {
+      "id": "ops",
+      "type": "backend",
+      "label": "算子三件套",
+      "sublabel": "RMSNorm · RoPE · SwiGLU",
+      "pos": [
+        50,
+        310
+      ],
+      "size": [
+        190,
+        62
+      ],
+      "tag": "实验 03 · 装入每层"
+    },
+    {
+      "id": "attn",
+      "type": "backend",
+      "label": "GQA 注意力",
+      "sublabel": "同形同序 · KV 拼接",
+      "pos": [
+        50,
+        430
+      ],
+      "size": [
+        190,
+        62
+      ],
+      "tag": "实验 04 · 装入每层"
+    },
+    {
+      "id": "embed",
+      "type": "backend",
+      "label": "embed_tokens",
+      "sublabel": "查表 [151936, 1024]",
+      "pos": [
+        370,
+        60
+      ],
+      "size": [
+        200,
+        60
+      ]
+    },
+    {
+      "id": "dec28",
+      "type": "backend",
+      "label": "DecoderLayer × 28",
+      "sublabel": "norm→attn→⊕→norm→mlp→⊕",
+      "pos": [
+        370,
+        175
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "tag": "residual 贯穿"
+    },
+    {
+      "id": "head",
+      "type": "backend",
+      "label": "final norm + tied head",
+      "sublabel": "F.linear(x, embed)",
+      "pos": [
+        370,
+        300
+      ],
+      "size": [
+        200,
+        60
+      ]
+    },
+    {
+      "id": "genloop",
+      "type": "backend",
+      "label": "贪心循环",
+      "sublabel": "argmax · <|im_end|> 停止",
+      "pos": [
+        370,
+        420
+      ],
+      "size": [
+        200,
+        60
+      ],
+      "tag": "min_new 禁 eos"
+    },
+    {
+      "id": "cli",
+      "type": "external",
+      "label": "generate_cli",
+      "sublabel": "「你好！有什么可以帮助你的吗？」",
+      "pos": [
+        770,
+        420
+      ],
+      "size": [
+        210,
+        60
+      ],
+      "tag": "验收 ①"
+    },
+    {
+      "id": "report",
+      "type": "external",
+      "label": "对照报告",
+      "sublabel": "bf16 0.000e+00 · 100 token 一致",
+      "pos": [
+        770,
+        300
+      ],
+      "size": [
+        210,
+        60
+      ],
+      "tag": "验收 ②"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "前序实验零件（01-04）",
+      "wraps": [
+        "weights",
+        "tokenizer",
+        "ops",
+        "attn"
+      ],
+      "pad": 14
+    },
+    {
+      "kind": "region",
+      "label": "minivll.Model",
+      "wraps": [
+        "embed",
+        "dec28",
+        "head",
+        "genloop"
+      ],
+      "pad": 14
+    }
+  ],
+  "connections": [
+    {
+      "from": "weights",
+      "to": "embed",
+      "label": "embedding 表"
+    },
+    {
+      "from": "weights",
+      "to": "dec28",
+      "label": "每层权重 ×28"
+    },
+    {
+      "from": "tokenizer",
+      "to": "genloop",
+      "label": "prompt ids"
+    },
+    {
+      "from": "dec28",
+      "to": "head",
+      "label": "隐状态",
+      "labelAt": [
+        475,
+        272
+      ]
+    },
+    {
+      "from": "head",
+      "to": "genloop",
+      "label": "logits",
+      "labelAt": [
+        475,
+        392
+      ]
+    },
+    {
+      "from": "genloop",
+      "to": "cli",
+      "label": "解码文本",
+      "variant": "emphasis",
+      "labelAt": [
+        670,
+        464
+      ]
+    },
+    {
+      "from": "genloop",
+      "to": "report",
+      "label": "对照 ②a/②b",
+      "labelAt": [
+        700,
+        372
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "「同形同序」纪律",
+      "items": [
+        "3D 隐状态 [1, seq, hidden]、4D 注意力 [1, heads, seq, hd]，全部 F.linear",
+        "fp32 下 2D/3D 都对，bf16 下不同形状走不同内核、累积顺序不同",
+        "逐层定位法：先 fp32 组合体对照（接线），再 bf16 逐层 diff（形状）"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "三个隐蔽坑",
+      "items": [
+        "chat 模板漏 add_generation_prompt：模型自己开新一轮，两侧同错对照仍绿",
+        "min_new_tokens 是在 logits 里禁 eos 再 argmax，不是取了再无视",
+        "RoPE 的 cos/sin 按输入 dtype 收（HF 5.17 同款），fp32 提升会差 ulp"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,194 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Weight-only 量化：体积、质量、速度三角",
+    "locale": "zh-CN",
+    "viewBox": [
+      1080,
+      460
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "quant-paths",
+        "label": "两条量化管线",
+        "focus": [
+          "weights",
+          "int8",
+          "int4",
+          "export"
+        ],
+        "note": "int8 质量档排除 embed（tied lm_head 保留），int4 体积档全量化 nibble 打包。"
+      },
+      {
+        "id": "tri-angle",
+        "label": "三角对照",
+        "focus": [
+          "export",
+          "tri"
+        ],
+        "note": "体积断言、双口径质量、速度微基准三面汇总。"
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "weights",
+      "type": "database",
+      "label": "bf16 权重",
+      "sublabel": "1.50 GB · minivll 命名",
+      "pos": [
+        55,
+        105
+      ],
+      "size": [
+        175,
+        62
+      ]
+    },
+    {
+      "id": "int8",
+      "type": "backend",
+      "label": "int8 per-channel",
+      "sublabel": "每行一尺 · 排除 embed",
+      "pos": [
+        355,
+        60
+      ],
+      "size": [
+        200,
+        62
+      ],
+      "tag": "质量档"
+    },
+    {
+      "id": "int4",
+      "type": "backend",
+      "label": "int4 group-128",
+      "sublabel": "nibble 打包 · 全量化",
+      "pos": [
+        355,
+        185
+      ],
+      "size": [
+        200,
+        62
+      ],
+      "tag": "体积档"
+    },
+    {
+      "id": "export",
+      "type": "database",
+      "label": "量化 safetensors",
+      "sublabel": "0.44 GB / 0.31 GB",
+      "pos": [
+        665,
+        120
+      ],
+      "size": [
+        185,
+        62
+      ],
+      "tag": "29.4% / 20.5%"
+    },
+    {
+      "id": "tri",
+      "type": "external",
+      "label": "三角报告",
+      "sublabel": "体积·质量·速度",
+      "pos": [
+        880,
+        250
+      ],
+      "size": [
+        160,
+        62
+      ],
+      "tag": "验收 ①②③"
+    },
+    {
+      "id": "quality",
+      "type": "backend",
+      "label": "双口径质量",
+      "sublabel": "单步 95.9% · 序列参考",
+      "pos": [
+        665,
+        290
+      ],
+      "size": [
+        185,
+        62
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "RTN 量化器",
+      "wraps": [
+        "int8",
+        "int4"
+      ],
+      "pad": 14
+    }
+  ],
+  "connections": [
+    {
+      "from": "weights",
+      "to": "int8",
+      "label": "per-channel"
+    },
+    {
+      "from": "weights",
+      "to": "int4",
+      "label": "group-wise"
+    },
+    {
+      "from": "int8",
+      "to": "export",
+      "label": "0.44 GB"
+    },
+    {
+      "from": "int4",
+      "to": "export",
+      "label": "0.31 GB"
+    },
+    {
+      "from": "export",
+      "to": "tri",
+      "label": "du 实测",
+      "variant": "emphasis"
+    },
+    {
+      "from": "quality",
+      "to": "tri",
+      "label": "95.9% / 66.4%",
+      "labelAt": [
+        790,
+        380
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "tied lm_head 的量化禁忌",
+      "items": [
+        "embed 量化噪声经 x @ embedᵀ 直入 15 万维 logits",
+        "排除 embed 后 int8 单步一致率升至 95.9%",
+        "工业惯例同款：llama.cpp 与 AWQ 都单独处理 output 层"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "两个口径（贪心链式放大）",
+      "items": [
+        "单步 top-1 一致率（teacher-forced）：int8 95.9%、int4 66.4%",
+        "端到端序列重合率：57.7% / 13.0%——一步翻转整段报废，仅参考",
+        "速度：即时反量化 2.64×/3.44× 慢于 bf16——省的是磁盘与静态内存"
+      ]
+    }
+  ]
+}

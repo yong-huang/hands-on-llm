@@ -1,0 +1,175 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Prefix KV 复用：命中切片续算，未命中全量",
+    "locale": "zh-CN",
+    "viewBox": [
+      1080,
+      430
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "hit-path",
+        "label": "命中路",
+        "focus": [
+          "request",
+          "lookup",
+          "slice",
+          "suffix"
+        ],
+        "note": "公共前缀切片装载，只前向余段（实测 TTFT 降 77%）。"
+      },
+      {
+        "id": "miss-path",
+        "label": "未命中路",
+        "focus": [
+          "request",
+          "lookup",
+          "full",
+          "store"
+        ],
+        "note": "全量前向后存储，observe 收缩到公共前缀。"
+      }
+    ]
+  },
+  "stages": [
+    {
+      "label": "请求"
+    },
+    {
+      "label": "前缀比对"
+    },
+    {
+      "label": "前向"
+    },
+    {
+      "label": "存储收敛"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "request",
+      "type": "database",
+      "label": "请求 ids",
+      "sublabel": "SYS + 用户问题",
+      "stage": 0,
+      "row": 0,
+      "tag": "1K 前缀"
+    },
+    {
+      "id": "lookup",
+      "type": "backend",
+      "label": "lookup 比对",
+      "sublabel": "与存储逐 token 比对",
+      "stage": 1,
+      "row": 0,
+      "tag": "留 1 token 采样"
+    },
+    {
+      "id": "slice",
+      "type": "backend",
+      "label": "切片装载",
+      "sublabel": "contiguous 后入工作缓存",
+      "stage": 2,
+      "row": 0,
+      "tag": "只算余段 17 token"
+    },
+    {
+      "id": "full",
+      "type": "backend",
+      "label": "全量前向",
+      "sublabel": "1048 token 整段",
+      "stage": 2,
+      "row": 1,
+      "tag": "183 ms"
+    },
+    {
+      "id": "suffix",
+      "type": "external",
+      "label": "命中输出",
+      "sublabel": "43 ms · fp32 逐位一致",
+      "stage": 3,
+      "row": 0,
+      "tag": "降 76.9%"
+    },
+    {
+      "id": "store",
+      "type": "database",
+      "label": "存储收敛",
+      "sublabel": "收缩到公共前缀",
+      "stage": 3,
+      "row": 1,
+      "tag": "单槽位"
+    }
+  ],
+  "flows": [
+    {
+      "from": "request",
+      "to": "lookup",
+      "label": "逐 token",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "from": "lookup",
+      "to": "slice",
+      "label": "命中 n>1",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "from": "lookup",
+      "to": "full",
+      "label": "n≤1 未命中",
+      "route": "vertical-channel"
+    },
+    {
+      "from": "slice",
+      "to": "suffix",
+      "label": "余段续算",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "from": "full",
+      "to": "store",
+      "label": "全量入槽",
+      "route": "straight"
+    },
+    {
+      "from": "suffix",
+      "to": "store",
+      "label": "命中也回存",
+      "route": "straight",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelAt": [
+        745,
+        214
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "因果性是复用的根因",
+      "items": [
+        "token i 的 K/V 只依赖 ≤i——前缀 KV 与「是否顺带算过后文」无关",
+        "命中路余段前向 vs 整段前向：fp32 输出逐位一致（20 token 实测）",
+        "存储收敛：每请求后收缩到与新旧请求的公共前缀"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "实测教训",
+      "items": [
+        "切片视图非连续：MPS 的 cat 走慢路径，17 token 前向 181ms",
+        "加 .contiguous() 后 39ms——性能断言必须真机计时",
+        "单次计时抖动（40%↔78%）：断言用 3 轮中位数"
+      ]
+    }
+  ]
+}

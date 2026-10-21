@@ -1,0 +1,227 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "GQA Attention 数据流：x 进注意力子层的完整流水",
+    "locale": "zh-CN",
+    "viewBox": [
+      1080,
+      620
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "main-path",
+        "label": "主流水线",
+        "focus": [
+          "x",
+          "qkv",
+          "qknorm",
+          "rope",
+          "attend",
+          "oproj",
+          "out"
+        ],
+        "note": "q/k 走归一与旋转，v 直通注意力——GQA 16Q/8KV 在 attend 内分组。"
+      },
+      {
+        "id": "ref-path",
+        "label": "对照支线",
+        "focus": [
+          "weights",
+          "ref",
+          "report"
+        ],
+        "note": "同一份第 0 层权重灌入 HF eager 参照，输出与手写汇入报告对照。"
+      }
+    ]
+  },
+  "stages": [
+    {
+      "label": "输入"
+    },
+    {
+      "label": "投影分头"
+    },
+    {
+      "label": "归一与旋转"
+    },
+    {
+      "label": "注意力"
+    },
+    {
+      "label": "输出"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "x",
+      "type": "database",
+      "label": "隐状态 x",
+      "sublabel": "[seq, 1024] · fp32",
+      "stage": 0,
+      "row": 1,
+      "tag": "固定种子"
+    },
+    {
+      "id": "weights",
+      "type": "database",
+      "label": "第 0 层权重 ×6",
+      "sublabel": "q·k·v·o + qk-norm",
+      "stage": 0,
+      "row": 3,
+      "tag": "喂给 QKV 投影"
+    },
+    {
+      "id": "qkv",
+      "type": "backend",
+      "label": "QKV 投影",
+      "sublabel": "view 分头",
+      "stage": 1,
+      "row": 1,
+      "tag": "2048 与 1024"
+    },
+    {
+      "id": "qknorm",
+      "type": "backend",
+      "label": "QK-Norm",
+      "sublabel": "q·k 各一次 RMSNorm",
+      "stage": 2,
+      "row": 0,
+      "tag": "RoPE 之前"
+    },
+    {
+      "id": "rope",
+      "type": "backend",
+      "label": "RoPE",
+      "sublabel": "复用实验 03",
+      "stage": 2,
+      "row": 1,
+      "tag": "无权重"
+    },
+    {
+      "id": "attend",
+      "type": "backend",
+      "label": "GQA 注意力",
+      "sublabel": "repeat · mask · softmax",
+      "stage": 3,
+      "row": 1,
+      "tag": "v 直通 · 朴素全矩阵"
+    },
+    {
+      "id": "oproj",
+      "type": "backend",
+      "label": "o_proj",
+      "sublabel": "拼回通道宽度",
+      "stage": 4,
+      "row": 0,
+      "tag": "[1024, 2048]"
+    },
+    {
+      "id": "ref",
+      "type": "backend",
+      "label": "HF eager 参照",
+      "sublabel": "Qwen3Attention 独立实例",
+      "stage": 3,
+      "row": 3,
+      "tag": "同权重对照"
+    },
+    {
+      "id": "out",
+      "type": "external",
+      "label": "手写输出",
+      "sublabel": "[seq, 1024]",
+      "stage": 4,
+      "row": 2,
+      "tag": "喂给下一层"
+    },
+    {
+      "id": "report",
+      "type": "external",
+      "label": "对照报告",
+      "sublabel": "attention_card.md",
+      "stage": 4,
+      "row": 3,
+      "tag": "① 0.000e+00"
+    }
+  ],
+  "flows": [
+    {
+      "from": "x",
+      "to": "qkv",
+      "label": "[seq, 1024]",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "from": "qkv",
+      "to": "qknorm",
+      "label": "q/k 通道",
+      "route": "vertical-channel"
+    },
+    {
+      "from": "qknorm",
+      "to": "rope",
+      "label": "先归一",
+      "route": "straight",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelAt": [
+        530,
+        200
+      ]
+    },
+    {
+      "from": "rope",
+      "to": "attend",
+      "label": "q/k 旋转后",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "from": "attend",
+      "to": "oproj",
+      "label": "[seq, 2048]",
+      "route": "vertical-channel"
+    },
+    {
+      "from": "oproj",
+      "to": "out",
+      "label": "拼回",
+      "route": "straight",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelAt": [
+        960,
+        200
+      ]
+    },
+    {
+      "from": "attend",
+      "to": "report",
+      "label": "手写输出",
+      "route": "vertical-channel"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "amber",
+      "title": "维度坑：2048 ≠ 1024",
+      "items": [
+        "hidden 1024 是层通道，头内部另有 head_dim=128 的工作宽度",
+        "q_proj [2048,1024] 拉升 16 头，o_proj [1024,2048] 压回",
+        "k/v_proj 只有 [1024,1024]——8 个 KV 头是 GQA 的省法"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "两条自洽性质（验收③）",
+      "items": [
+        "旧 K/V 不因新 token 而变（0.000e+00）",
+        "带过去 KV 单步 decode == prefill 对应行（~1e-5 浮点顺序差）",
+        "实验 07 的 KV cache 只需保证拼接顺序正确"
+      ]
+    }
+  ]
+}

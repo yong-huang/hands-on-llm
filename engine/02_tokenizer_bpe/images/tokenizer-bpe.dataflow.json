@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Tokenizer 实验数据流：一条语料的两种命运",
+    "locale": "zh-CN",
+    "viewBox": [
+      1080,
+      620
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "bpe-path",
+        "label": "自训路径",
+        "focus": [
+          "corpus",
+          "bpe_train",
+          "verify"
+        ],
+        "note": "1MB 合成语料进 BPE 训练器，256 条合并规则产出，全语料 roundtrip 验收。"
+      },
+      {
+        "id": "prod-path",
+        "label": "生产路径",
+        "focus": [
+          "qwen_tok",
+          "wrapper",
+          "mini_api"
+        ],
+        "note": "预训练词表被封装成引擎三方法 API，接口上锁。"
+      }
+    ]
+  },
+  "stages": [
+    {
+      "label": "输入"
+    },
+    {
+      "label": "学习 / 加载"
+    },
+    {
+      "label": "引擎 API"
+    },
+    {
+      "label": "产出"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "corpus",
+      "type": "database",
+      "label": "合成语料",
+      "sublabel": "seed=42 · 1.06 MB",
+      "stage": 0,
+      "row": 0,
+      "tag": "确定性"
+    },
+    {
+      "id": "qwen_tok",
+      "type": "database",
+      "label": "Qwen3 分词器",
+      "sublabel": "151,669 词条",
+      "stage": 0,
+      "row": 2,
+      "tag": "预训练词表"
+    },
+    {
+      "id": "bpe_train",
+      "type": "backend",
+      "label": "BPE 训练",
+      "sublabel": "数相邻对 × 256 步",
+      "stage": 1,
+      "row": 0,
+      "tag": "numpy 向量化"
+    },
+    {
+      "id": "wrapper",
+      "type": "backend",
+      "label": "薄封装",
+      "sublabel": "AutoTokenizer 懒加载",
+      "stage": 1,
+      "row": 2,
+      "tag": "接口上锁"
+    },
+    {
+      "id": "verify",
+      "type": "backend",
+      "label": "三项验收",
+      "sublabel": "roundtrip·100条·6例",
+      "stage": 2,
+      "row": 1,
+      "tag": "两条路径在此对照"
+    },
+    {
+      "id": "mini_api",
+      "type": "backend",
+      "label": "引擎分词入口",
+      "sublabel": "encode · decode · chat",
+      "stage": 2,
+      "row": 2,
+      "tag": "实验 07 起接线"
+    },
+    {
+      "id": "report",
+      "type": "external",
+      "label": "实验报告",
+      "sublabel": "tokenizer_card.md",
+      "stage": 3,
+      "row": 1,
+      "tag": "三验收全过"
+    }
+  ],
+  "flows": [
+    {
+      "from": "corpus",
+      "to": "bpe_train",
+      "label": "字节流",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "from": "qwen_tok",
+      "to": "wrapper",
+      "label": "AutoTokenizer",
+      "route": "straight"
+    },
+    {
+      "from": "bpe_train",
+      "to": "verify",
+      "label": "全语料 roundtrip",
+      "variant": "emphasis",
+      "route": "vertical-channel"
+    },
+    {
+      "from": "wrapper",
+      "to": "mini_api",
+      "route": "straight",
+      "label": "三方法",
+      "labelAt": [
+        545,
+        428
+      ]
+    },
+    {
+      "from": "verify",
+      "to": "report",
+      "label": "三验收全过",
+      "variant": "emphasis",
+      "route": "straight"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "amber",
+      "title": "BPE 的本质",
+      "items": [
+        "256 个单字节起步，反复合并语料中最高频的相邻对",
+        "合并顺序被记录成有序规则表，编码 = 按学习顺序重放",
+        "中文 utf-8 每字 3 字节：最高频合并先落在骨架字节上"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "薄封装的立场",
+      "items": [
+        "15 万词表不重训——转换而非重训，与 llama.cpp 同路线",
+        "transformers 被关进懒加载的 __init__，引擎本体不依赖",
+        "同语料压缩率实测：教学版 1.06 vs Qwen 0.444 token/字符"
+      ]
+    }
+  ]
+}

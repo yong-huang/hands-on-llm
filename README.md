@@ -135,6 +135,33 @@ Metal/MLX**（每实验附 CUDA↔Metal 对照表），K8s 线用 KWOK 模拟；
 另：原 16（KV cache）/ 17（量化）/ 19（投机解码）三项不是跑不了，而是推理系列已用
 Mac 可跑方式实现（`inference/09`、`inference/05+06`、`inference/11`），清单中改为交叉引用。
 
+## 引擎开发线（engine/）
+
+第四条线，视角与前两条互补：inference 线是「**用**现成引擎」，这条线是「**造**引擎」——
+Python + PyTorch 从零手写，20 个实验共同生长为自研引擎 **minivll**（手写 Qwen3 前向 →
+采样与 KV cache → PagedAttention 与连续批处理 → OpenAI 兼容服务 → 投机解码 → 过压测收官）。
+架构以 [nano-vLLM](https://github.com/GeeeekExplorer/nano-vllm) 为主要参照，规划全文见
+[`docs/llm_engine_dev.md`](docs/llm_engine_dev.md)。
+
+| # | 实验 | 一句话目标 | 状态 |
+|---|---|---|---|
+| 01 | [工程骨架与权重文件](engine/01_weights_skeleton/README.md) | 零张量加载完成 311 个权重对账 diff=0 + 三精度容差卡 | ✅ |
+| 02 | [Tokenizer](engine/02_tokenizer_bpe/README.md) | 自训 BPE 1MB 语料 roundtrip + Qwen 薄封装 + chat template 逐字符对齐 | ✅ |
+| 03 | [算子三件套](engine/03_ops_trio/README.md) | 手写 RMSNorm/RoPE/SwiGLU 与 transformers 逐位对齐（max diff 全 0） | ✅ |
+| 04 | [GQA Attention](engine/04_gqa_attention/README.md) | 手写注意力子层 vs HF eager 逐位对齐 + decode 自洽（KV 增量性质） | ✅ |
+| 05 | [⛓️ 完整前向](engine/05_first_forward/README.md) | 28 层组装成手写 Qwen3ForCausalLM，bf16 logits 0.000e+00 + 100 token 逐位一致 | ✅ |
+| 06 | [采样器全家桶](engine/06_sampler/README.md) | 五处理器链 + 种子可复现：八项断言全绿，top_p→0 精确退化贪心 | ✅ |
+| 07 | [KV Cache v1](engine/07_kv_cache/README.md) | fp32 两路贪心逐位一致 + CPU 收益比 8.5%（1/5 达标）+ GPU 不对称实测 | ✅ |
+| 08 | [Prefix KV 复用](engine/08_prefix_cache/README.md) | 1K 前缀二次请求 TTFT 降 76.3%（fp32 逐位一致） | ✅ |
+| 09 | [分块 Attention](engine/09_flash_attn/README.md) | online softmax 实证：8K 峰值 8.66 GB→344 MB（4.0%）+ SDPA 对照 | ✅ |
+| 10 | [Weight-only 量化](engine/10_quantize/README.md) | RTN int8/int4 亲手量化：体积 29.4%/20.5%、单步一致率 95.9% | ✅ |
+| 11 | [⛓️ PagedAttention](engine/11_paged_attention/README.md) | BlockManager + 分页 KV：万次压测守恒、乱序布局 gather 逐字节一致 | ✅ |
+| 12 | [CoW 前缀共享](engine/12_cow_prefix/README.md) | 引用计数 + fork + CoW：8 请求共享前缀仅占 16.2% 块（fp32 逐位一致） | ✅ |
+| 13 | [调度器](engine/13_scheduler/README.md) | 连续批处理：50 泊松请求无死锁无饿死 + 时间线图 | ✅ |
+| 14 | [Varlen 批前向](engine/14_varlen_batch/README.md) | 8 序列一次 forward：teacher-forced 数值等价 + 批 8 耗时 10.8% | ✅ |
+| 15 | [⛓️ AsyncEngine 与 OpenAI API 服务](engine/15_async_api/README.md) | SDK 4 路并发流式全绿 + 流式拼接逐字符一致 4/4 + 并发耗时 37%（第三阶段收官） | ✅ |
+| 16-20 | 投机解码 ×2 / 性能工程 / 基准套件 / 🏁 过压测收官 | 500 请求压测 + 对照 nano-vLLM 复盘 | ⏳ |
+
 ## 仓库结构
 
 ```
@@ -142,7 +169,9 @@ hands-on-llm/
 ├── README.md                 # 本文件：总目录 + 学习路线
 ├── docs/
 │   ├── llm_inference.md      # 本系列的规划清单（13 项目学习清单）
-│   └── llm_finetune.md       # 姊妹线：LLM 微调 13 项目清单
+│   ├── llm_finetune.md       # 姊妹线：LLM 微调 8 项目清单
+│   ├── llm_infra.md          # 姊妹线：AI Infra 20 项目清单
+│   └── llm_engine_dev.md     # 姊妹线：推理引擎开发 20 项目清单
 ├── inference/                     # 实验目录：两位编号 + 下划线短名
 │   ├── 01_hw_tier/           #    hw_tier.sh + README + configs/ + images/
 │   ├── 02_first_model/
@@ -153,6 +182,13 @@ hands-on-llm/
 │   ├── 01_lora_smoke/ … 08_capstone/
 ├── infra/                    # AI Infra 线（Metal/K8s/服务，20 实验规划，已完成 10）
 │   ├── 01_metal_device … 10_kwok_scale/
+├── engine/                   # 引擎开发线（从零造迷你 vLLM，20 实验规划，已完成 15）
+│   ├── minivll/              #    自研引擎包：20 个实验共同生长的载体
+│   ├── 01_weights_skeleton/  #    权重对账 + 三精度容差卡（✅）
+│   ├── 02_tokenizer_bpe … 06_sampler/   #    BPE → 算子 → GQA → ⛓️28 层前向 → 采样器（✅）
+│   ├── 07_kv_cache … 10_quantize/       #    KV cache / 前缀复用 / 分块 attention / 量化（✅）
+│   ├── 11_paged_attention … 14_varlen_batch/  #    分页 KV / CoW / 调度器 / varlen 批前向（✅）
+│   └── 15_async_api/         #    ⛓️ AsyncEngine + OpenAI 兼容服务（✅ 第三阶段收官）
 ├── results/                  # 全系列实测数据卡（基线/量化/并发/KV/档案）
 │   ├── baseline_card.md      # 实验 04：性能基线卡（全系列对照组）
 │   ├── gguf_quant_card.md    # 实验 05：GGUF 量化三角卡
@@ -162,7 +198,10 @@ hands-on-llm/
 │   ├── speculative_card.md   # 实验 11：投机解码加速卡
 │   ├── dual_serving_card.md  # 实验 08：双框架服务对比卡
 │   ├── service_report.md     # 实验 13：推理服务报告
-│   └── experiment_archive.md # 实验 13：推理实验档案（一条故事线）
+│   ├── experiment_archive.md # 实验 13：推理实验档案（一条故事线）
+│   ├── engine_01_weight_inventory.md … engine_06_sampler_card.md  # engine 01-06 各实验冻结卡
+│   ├── engine_07_cache_card.md … engine_14_varlen_card.md         # engine 07-14 各实验冻结卡
+│   └── engine_15_api_card.md           # engine 15：API 服务验收卡（4 路并发流式 + 一致性 + 并发收益）
 └── scripts/
     └── load_resources.sh     # 公共脚本：Python 环境 / HF 镜像回落 / 权重续传
 ```

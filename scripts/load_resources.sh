@@ -83,13 +83,21 @@ ensure_modelscope_model() {
     local dest="$MODELS_DIR/$name"
     # 完整性判据：config.json + 全部 safetensors 分片都在
     if [[ -f "$dest/config.json" ]] && compgen -G "$dest/model*.safetensors" >/dev/null; then
-        echo "[load_resources] $repo 已存在于 ${dest}，跳过下载"
+        echo "[load_resources] $repo 已存在于 ${dest}，跳过下载" >&2
         echo "$dest"
         return 0
     fi
     local env_py
     env_py="$(ensure_llmlab_env)"
-    "$env_py" -m modelscope download --model "$repo" --local_dir "$dest"
+    # modelscope ≥1.35 移除了 __main__ 入口，`python -m modelscope` 会报错；
+    # 优先用 venv 里的 modelscope 命令行，不存在（老版本）再回退 python -m
+    local env_bin
+    env_bin="$(dirname "$env_py")"
+    if [[ -x "$env_bin/modelscope" ]]; then
+        "$env_bin/modelscope" download --model "$repo" --local_dir "$dest"
+    else
+        "$env_py" -m modelscope download --model "$repo" --local_dir "$dest"
+    fi
     echo "$dest"
 }
 

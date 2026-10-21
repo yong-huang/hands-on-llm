@@ -1,0 +1,176 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "CoW 前缀共享：fork 零拷贝、truncate 收敛、写入复制",
+    "locale": "zh-CN",
+    "viewBox": [
+      1080,
+      500
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "fork-path",
+        "label": "分叉路",
+        "focus": [
+          "anchor",
+          "forks",
+          "children"
+        ],
+        "note": "7 个子请求 fork 零拷贝共享锚点块，truncate 到公共前缀后只算后缀。"
+      },
+      {
+        "id": "ledger",
+        "label": "块账本",
+        "focus": [
+          "compare",
+          "children",
+          "truncate"
+        ],
+        "note": "共享 1288 块 vs 独立 7952 块 = 16.2%，父缓存快照逐位不变。"
+      }
+    ]
+  },
+  "stages": [
+    {
+      "label": "锚点请求"
+    },
+    {
+      "label": "fork / truncate"
+    },
+    {
+      "label": "后缀前向"
+    },
+    {
+      "label": "账本对照"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "anchor",
+      "type": "database",
+      "label": "锚点请求 A",
+      "sublabel": "完整 prompt 560 token",
+      "stage": 0,
+      "row": 0,
+      "tag": "建存储"
+    },
+    {
+      "id": "others",
+      "type": "database",
+      "label": "请求 B–H × 7",
+      "sublabel": "同 system · 异问题",
+      "stage": 0,
+      "row": 2,
+      "tag": "并发到达"
+    },
+    {
+      "id": "forks",
+      "type": "backend",
+      "label": "fork × 7",
+      "sublabel": "共享块 · 引用 +1",
+      "stage": 1,
+      "row": 0,
+      "tag": "零拷贝"
+    },
+    {
+      "id": "truncate",
+      "type": "backend",
+      "label": "truncate 547",
+      "sublabel": "释放分叉块 · 引用 −1",
+      "stage": 1,
+      "row": 1,
+      "tag": "收敛到公共前缀"
+    },
+    {
+      "id": "suffix",
+      "type": "backend",
+      "label": "后缀前向",
+      "sublabel": "写共享尾块 → CoW",
+      "stage": 2,
+      "row": 0,
+      "tag": "复制 196 次"
+    },
+    {
+      "id": "children",
+      "type": "external",
+      "label": "8 路输出",
+      "sublabel": "fp32 与独立路逐位一致",
+      "stage": 3,
+      "row": 0,
+      "tag": "验收 ②"
+    },
+    {
+      "id": "compare",
+      "type": "external",
+      "label": "块账本对照",
+      "sublabel": "16.2% · 节省 83.8%",
+      "stage": 3,
+      "row": 2,
+      "tag": "验收 ①"
+    }
+  ],
+  "flows": [
+    {
+      "from": "anchor",
+      "to": "forks",
+      "label": "建存储",
+      "variant": "emphasis",
+      "route": "vertical-channel"
+    },
+    {
+      "from": "others",
+      "to": "forks",
+      "label": "并发 fork",
+      "route": "vertical-channel"
+    },
+    {
+      "from": "forks",
+      "to": "truncate",
+      "label": "共享引用",
+      "route": "vertical-channel"
+    },
+    {
+      "from": "truncate",
+      "to": "suffix",
+      "label": "只算后缀",
+      "variant": "emphasis",
+      "route": "vertical-channel"
+    },
+    {
+      "from": "suffix",
+      "to": "children",
+      "label": "8 路一致",
+      "variant": "emphasis",
+      "route": "vertical-channel"
+    },
+    {
+      "from": "truncate",
+      "to": "compare",
+      "label": "块数入账",
+      "route": "vertical-channel"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "CoW 的机制保证",
+      "items": [
+        "共享块引用 >1 时任何写入先复制私有副本",
+        "父缓存快照逐位不变（torch.equal 实测）",
+        "满块只读不写——共享满块是纯收益，CoW 只发生在半满尾块"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "首跑教训",
+      "items": [
+        "裸 SYS ids 不是 chat prompt 的前缀——父必须存完整请求",
+        "独立反事实按跨层口径：Σ(每请求块数) × 28 层",
+        "前缀取非 16 倍数：满块对齐会让 CoW 静默跳过"
+      ]
+    }
+  ]
+}

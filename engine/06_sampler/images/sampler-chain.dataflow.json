@@ -1,0 +1,222 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "采样链数据流：logits 进链，token 出签",
+    "locale": "zh-CN",
+    "viewBox": [
+      1080,
+      620
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "chain",
+        "label": "处理器链",
+        "focus": [
+          "logits",
+          "penalty",
+          "temp",
+          "topk",
+          "topp",
+          "minp",
+          "multinomial"
+        ],
+        "note": "五个处理器按固定顺序收缩候选集，末端抽签。"
+      },
+      {
+        "id": "greedy",
+        "label": "贪心退化",
+        "focus": [
+          "logits",
+          "argmax",
+          "token"
+        ],
+        "note": "全关闭时走 argmax——贪心是链的退化形态，不是另一条路径。"
+      }
+    ]
+  },
+  "stages": [
+    {
+      "label": "输入"
+    },
+    {
+      "label": "惩罚 / 缩放"
+    },
+    {
+      "label": "三重裁剪"
+    },
+    {
+      "label": "抽签"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "logits",
+      "type": "database",
+      "label": "logits 行",
+      "sublabel": "[151936] · 来自实验 05",
+      "stage": 0,
+      "row": 1,
+      "tag": "前向不变"
+    },
+    {
+      "id": "penalty",
+      "type": "backend",
+      "label": "repetition penalty",
+      "sublabel": "正分/p · 负分×p",
+      "stage": 1,
+      "row": 0,
+      "tag": "双向压制"
+    },
+    {
+      "id": "temp",
+      "type": "backend",
+      "label": "temperature",
+      "sublabel": "logits / t 改形状",
+      "stage": 1,
+      "row": 2,
+      "tag": "裁剪前必先缩放"
+    },
+    {
+      "id": "topk",
+      "type": "backend",
+      "label": "top-k",
+      "sublabel": "只留打分前 k 名",
+      "stage": 2,
+      "row": 0,
+      "tag": "k=0 关闭"
+    },
+    {
+      "id": "topp",
+      "type": "backend",
+      "label": "top-p",
+      "sublabel": "累积凑够 p 即停",
+      "stage": 2,
+      "row": 1,
+      "tag": "至少含 top-1"
+    },
+    {
+      "id": "minp",
+      "type": "backend",
+      "label": "min-p",
+      "sublabel": "prob ≥ min_p×top1",
+      "stage": 2,
+      "row": 2,
+      "tag": "锚定最强候选"
+    },
+    {
+      "id": "multinomial",
+      "type": "backend",
+      "label": "multinomial 抽签",
+      "sublabel": "seed 随机流 · 可复现",
+      "stage": 3,
+      "row": 1,
+      "tag": "Generator"
+    },
+    {
+      "id": "token",
+      "type": "external",
+      "label": "token id",
+      "sublabel": "回给生成循环",
+      "stage": 3,
+      "row": 0,
+      "tag": "实验 05 对接"
+    },
+    {
+      "id": "argmax",
+      "type": "external",
+      "label": "贪心路径",
+      "sublabel": "全关闭 = argmax",
+      "stage": 3,
+      "row": 2,
+      "tag": "退化形态"
+    }
+  ],
+  "flows": [
+    {
+      "from": "logits",
+      "to": "penalty",
+      "label": "p≠1 时",
+      "route": "vertical-channel"
+    },
+    {
+      "from": "logits",
+      "to": "temp",
+      "label": "t≠1 时",
+      "route": "vertical-channel"
+    },
+    {
+      "from": "penalty",
+      "to": "topk",
+      "label": "缩放后裁剪",
+      "route": "straight"
+    },
+    {
+      "from": "temp",
+      "to": "topp",
+      "label": "依次收缩",
+      "route": "vertical-channel"
+    },
+    {
+      "from": "topp",
+      "to": "minp",
+      "label": "再收缩",
+      "route": "straight",
+      "labelAt": [
+        530,
+        314
+      ]
+    },
+    {
+      "from": "topk",
+      "to": "multinomial",
+      "label": "候选集",
+      "route": "vertical-channel"
+    },
+    {
+      "from": "minp",
+      "to": "multinomial",
+      "label": "候选集",
+      "route": "vertical-channel"
+    },
+    {
+      "from": "multinomial",
+      "to": "token",
+      "label": "抽签结果",
+      "variant": "emphasis",
+      "route": "vertical-channel"
+    },
+    {
+      "from": "multinomial",
+      "to": "argmax",
+      "label": "全关闭退化",
+      "route": "straight",
+      "labelAt": [
+        840,
+        314
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "amber",
+      "title": "顺序即语义",
+      "items": [
+        "temperature 是缩放、裁剪是选集合——裁剪必须在最终形状上算",
+        "三项裁剪依次收缩：top-k 砍长尾、top-p 凑够即停、min-p 锚定 top1",
+        "top-p 实例：分布 [0.5,0.3,0.15,0.05]，p=0.65 → 只留前两名（0.8≥0.65）"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "可复现的口径",
+      "items": [
+        "torch.Generator(manual_seed) 是确定性随机流：同种子全新实例 = 同序列",
+        "同一实例连抽：流状态递进，序列本就该不同（首跑踩过的坑）",
+        "跨设备（MPS/CPU）是两条随机流，序列不保证一致"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,185 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "生成循环数据流：缓存正路 vs 无缓存对照路",
+    "locale": "zh-CN",
+    "viewBox": [
+      1080,
+      430
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "cached-path",
+        "label": "缓存正路",
+        "focus": [
+          "prompt",
+          "prefill",
+          "cache",
+          "decode",
+          "stats"
+        ],
+        "note": "prefill 一次建缓存，decode 每步只算新 token（O(n)）；未停止则新 token 追加进缓存回到 decode。"
+      },
+      {
+        "id": "nocache-path",
+        "label": "对照路",
+        "focus": [
+          "prompt",
+          "recompute",
+          "report"
+        ],
+        "note": "每步全量重算（O(n²)），fp32 下输出与正路逐位一致。"
+      }
+    ]
+  },
+  "stages": [
+    {
+      "label": "输入"
+    },
+    {
+      "label": "prefill"
+    },
+    {
+      "label": "decode 循环"
+    },
+    {
+      "label": "账本"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "prompt",
+      "type": "database",
+      "label": "prompt ids",
+      "sublabel": "chat 模板 · 贪心",
+      "stage": 0,
+      "row": 0,
+      "tag": "实验 02"
+    },
+    {
+      "id": "prefill",
+      "type": "backend",
+      "label": "prefill 整段",
+      "sublabel": "TTFT 的主要成分",
+      "stage": 1,
+      "row": 0,
+      "tag": "一次"
+    },
+    {
+      "id": "recompute",
+      "type": "backend",
+      "label": "全量重算",
+      "sublabel": "每步重算全部历史",
+      "stage": 1,
+      "row": 1,
+      "tag": "O(n²) 对照路"
+    },
+    {
+      "id": "cache",
+      "type": "database",
+      "label": "KVCache",
+      "sublabel": "224 KB/token 逐层追加",
+      "stage": 2,
+      "row": 0,
+      "tag": "实验 11 换分页"
+    },
+    {
+      "id": "decode",
+      "type": "backend",
+      "label": "decode 增量",
+      "sublabel": "每步 1 个新 token",
+      "stage": 2,
+      "row": 1,
+      "tag": "停止：eos / min_new / max"
+    },
+    {
+      "id": "stats",
+      "type": "external",
+      "label": "GenStats 账本",
+      "sublabel": "TTFT · TPOT · 吞吐",
+      "stage": 3,
+      "row": 0,
+      "tag": "实验 15 复用"
+    },
+    {
+      "id": "report",
+      "type": "external",
+      "label": "基线卡",
+      "sublabel": "CPU 8.7% · GPU 52%",
+      "stage": 3,
+      "row": 1,
+      "tag": "验收 ①③"
+    }
+  ],
+  "flows": [
+    {
+      "from": "prompt",
+      "to": "prefill",
+      "label": "整段一次",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "from": "prompt",
+      "to": "recompute",
+      "label": "每步从零",
+      "route": "vertical-channel"
+    },
+    {
+      "from": "prefill",
+      "to": "cache",
+      "label": "建缓存",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "from": "cache",
+      "to": "decode",
+      "label": "读历史 KV",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "route": "straight",
+      "labelAt": [
+        530,
+        200
+      ]
+    },
+    {
+      "from": "decode",
+      "to": "stats",
+      "label": "计时",
+      "route": "vertical-channel"
+    },
+    {
+      "from": "recompute",
+      "to": "report",
+      "label": "对照路计时",
+      "route": "bottom-channel",
+      "toSide": "bottom",
+      "labelDy": 18
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "update 的单点职责",
+      "items": [
+        "拼接在 Attention 内完成，KVCache.update 只存储",
+        "首跑让 update 再 cat 一次：缓存每步翻倍、输出分岔、TPOT 爆炸",
+        "循环闭合：未停止则 token 追加进缓存、回到 decode（回边由文字说明）"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "两个口径（都已实测）",
+      "items": [
+        "一致性在 fp32 断言：bf16 会在近平局翻转 argmax（第 45 步实测）",
+        "CPU 收益比 8.7%（1/5 达标）；GPU 52%——prefill 并行让重算只慢 ~2×",
+        "GPU 上缓存价值重心 = TTFT / 显存 / 能耗，正是 prefill/decode 不对称"
+      ]
+    }
+  ]
+}

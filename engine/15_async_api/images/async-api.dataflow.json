@@ -1,0 +1,183 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "AsyncEngine 与 API 服务：HTTP 请求到 token 流",
+    "locale": "zh-CN",
+    "viewBox": [
+      1080,
+      500
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "stream-path",
+        "label": "流式路径",
+        "focus": [
+          "sdk",
+          "api",
+          "engine",
+          "sse"
+        ],
+        "note": "HTTP 请求 submit 后排队，引擎批循环逐 token 推队列，SSE 转发。"
+      },
+      {
+        "id": "engine-core",
+        "label": "引擎核心",
+        "focus": [
+          "scheduler",
+          "runner",
+          "engine"
+        ],
+        "note": "调度器（13）决定批成员，ModelRunner（14）算批，AsyncEngine 封装成异步流。"
+      }
+    ]
+  },
+  "stages": [
+    {
+      "label": "客户端"
+    },
+    {
+      "label": "协议层"
+    },
+    {
+      "label": "引擎批循环"
+    },
+    {
+      "label": "流式回传"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "sdk",
+      "type": "external",
+      "label": "SDK / curl",
+      "sublabel": "openai 客户端 · 4 路并发",
+      "stage": 0,
+      "row": 0,
+      "tag": "实验 07 口径"
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "api_server",
+      "sublabel": "chat messages → ids",
+      "stage": 1,
+      "row": 0,
+      "tag": "FastAPI + SSE"
+    },
+    {
+      "id": "engine",
+      "type": "backend",
+      "label": "AsyncEngine",
+      "sublabel": "submit → queue → 批循环",
+      "stage": 2,
+      "row": 0,
+      "tag": "asyncio 单例任务"
+    },
+    {
+      "id": "runner",
+      "type": "backend",
+      "label": "ModelRunner",
+      "sublabel": "varlen 批前向",
+      "stage": 2,
+      "row": 1,
+      "tag": "实验 14"
+    },
+    {
+      "id": "scheduler",
+      "type": "backend",
+      "label": "调度思想",
+      "sublabel": "FCFS + 水位抢占",
+      "stage": 2,
+      "row": 2,
+      "tag": "准入/抢占思想"
+    },
+    {
+      "id": "sse",
+      "type": "external",
+      "label": "SSE 流",
+      "sublabel": "data: delta → [DONE]",
+      "stage": 3,
+      "row": 0,
+      "tag": "OpenAI 格式"
+    },
+    {
+      "id": "tri",
+      "type": "external",
+      "label": "三断言报告",
+      "sublabel": "流式/一致性/吞吐",
+      "stage": 3,
+      "row": 2,
+      "tag": "4/4 · 34%"
+    }
+  ],
+  "flows": [
+    {
+      "from": "sdk",
+      "to": "api",
+      "label": "POST /v1/chat",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "from": "api",
+      "to": "engine",
+      "label": "submit(ids)",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "from": "engine",
+      "to": "runner",
+      "label": "批 decode",
+      "route": "straight",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelAt": [
+        530,
+        214
+      ]
+    },
+    {
+      "from": "engine",
+      "to": "sse",
+      "label": "token 流",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "from": "sse",
+      "to": "tri",
+      "label": "验收 ①②③④",
+      "route": "straight",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelAt": [
+        745,
+        214
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "首跑 bug（全部被断言抓住）",
+      "items": [
+        "Generation 列表误当 caches 传入——引擎任务静默死亡，请求永久挂起",
+        "遗留服务进程占 8321——新服务绑定失败，请求打到旧代码",
+        "argmax 恒 0：decode 形状 [1,B,V] 无位置维，[0,b,-1] 取到标量"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "流式无损的机制保证",
+      "items": [
+        "SSE 增量只发「除去最后一个 token」的稳定前缀",
+        "byte-level BPE 拆字中间态的替换符被 hold，等拼完再发",
+        "收尾 flush 全文余下——流式拼接 == 引擎 token 序列解码（4/4 逐字符）"
+      ]
+    }
+  ]
+}
