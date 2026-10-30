@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "minigw Token 账本：预估、守卫与 usage 回填",
+    "locale": "zh-CN",
+    "viewBox": [
+      940,
+      460
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "happy-path",
+        "label": "记账线",
+        "focus": [
+          "client",
+          "counter",
+          "upstream",
+          "ledger"
+        ],
+        "note": "预估 → 守卫 → 上游 → usage 回填，两列并排落一行。"
+      },
+      {
+        "id": "guard",
+        "label": "守卫线",
+        "focus": [
+          "counter",
+          "guard"
+        ],
+        "note": "预估超 max_ctx 直接 400——上游零调用的便宜失败。"
+      }
+    ]
+  },
+  "stages": [
+    {
+      "label": "客户端"
+    },
+    {
+      "label": "计量与守卫"
+    },
+    {
+      "label": "上游"
+    },
+    {
+      "label": "账本"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "client",
+      "type": "external",
+      "label": "SDK / curl",
+      "sublabel": "messages 进来",
+      "stage": 0,
+      "row": 0,
+      "tag": "请求"
+    },
+    {
+      "id": "counter",
+      "type": "backend",
+      "label": "TokenCounter",
+      "sublabel": "本地 Qwen 分词器预估",
+      "stage": 1,
+      "row": 0,
+      "tag": "与上游同族词表"
+    },
+    {
+      "id": "guard",
+      "type": "backend",
+      "label": "上下文守卫",
+      "sublabel": "吃预估 · est>max_ctx → 400",
+      "stage": 1,
+      "row": 1,
+      "tag": "上游零调用"
+    },
+    {
+      "id": "upstream",
+      "type": "external",
+      "label": "上游（usage 回传）",
+      "sublabel": "prompt/completion tokens",
+      "stage": 2,
+      "row": 0,
+      "tag": "计费口径"
+    },
+    {
+      "id": "ledger",
+      "type": "database",
+      "label": "SQLite 账本",
+      "sublabel": "est 与 usage 并排落一行",
+      "stage": 3,
+      "row": 0,
+      "tag": "/internal/ledger 对账"
+    }
+  ],
+  "flows": [
+    {
+      "from": "client",
+      "to": "counter",
+      "label": "messages",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "from": "counter",
+      "to": "upstream",
+      "label": "放行",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "from": "upstream",
+      "to": "ledger",
+      "label": "usage 回填",
+      "route": "straight"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "四断言实测",
+      "items": [
+        "首条校准模板开销 10 token，29 条长文本预估偏差最差 0.00%",
+        "100 个 mock 请求账本对账 diff=0（usage 1/2/3 恒定）",
+        "max_ctx=1024：2000 token prompt 400 且上游零调用；completion 钳 50"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "首跑踩坑",
+      "items": [
+        "早期守卫的 400 撞上未初始化变量——路径变量在 try 顶部初始化",
+        "模板开销不是 0：只数 content 让短 prompt 偏差 40%+",
+        "500 空响应体的 JSONDecodeError——先看网关日志再怀疑响应格式"
+      ]
+    }
+  ]
+}

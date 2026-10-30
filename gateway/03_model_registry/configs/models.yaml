@@ -1,0 +1,46 @@
+# minigw 模型注册表（gateway 实验 03）
+# 客户端只见 model_name（虚拟模型名）；一个名字背后挂若干部署（deployment），
+# 项目 06 的负载均衡策略就作用在「同一虚拟模型的多个部署」之间。
+# 注意：mlx_lm.server 一次只装一个模型，所以 4B 与 0.6B 是两个独立实例（:8082/:8083）。
+model_list:
+  # —— 虚拟模型：qwen-4b，同底座三部署（项目 06 的 LB 实验对象）——
+  - model_name: qwen-4b
+    deployments:
+      - alias: qwen3:4b
+        provider: ollama
+        base_url: http://127.0.0.1:11434
+        upstream_model: qwen3:4b
+      - alias: qwen3-4b-gguf
+        provider: llamacpp
+        base_url: http://127.0.0.1:8081
+        upstream_model: qwen3-4b-gguf
+      - alias: qwen3-4b-mlx
+        provider: openai
+        base_url: http://127.0.0.1:8082
+        upstream_model: /Users/hyhit/models/mlx/Qwen3-4B-Instruct-2507-4bit
+  # —— 虚拟模型：qwen-mini，0.6B 小杯（成本路由的"便宜档"）——
+  - model_name: qwen-mini
+    deployments:
+      - alias: qwen3-0.6b-mlx
+        provider: openai
+        base_url: http://127.0.0.1:8083
+        upstream_model: /Users/hyhit/models/mlx/Qwen3-0.6B-4bit
+  # —— 原始别名以单部署形式保留：实验 01/02 的直连用法与验收不变 ——
+  - model_name: qwen3:4b
+    deployments:
+      - alias: qwen3:4b
+        provider: ollama
+        base_url: http://127.0.0.1:11434
+        upstream_model: qwen3:4b
+  - model_name: qwen3-4b-gguf
+    deployments:
+      - alias: qwen3-4b-gguf
+        provider: llamacpp
+        base_url: http://127.0.0.1:8081
+        upstream_model: qwen3-4b-gguf
+  - model_name: qwen3-4b-mlx
+    deployments:
+      - alias: qwen3-4b-mlx
+        provider: openai
+        base_url: http://127.0.0.1:8082
+        upstream_model: /Users/hyhit/models/mlx/Qwen3-4B-Instruct-2507-4bit

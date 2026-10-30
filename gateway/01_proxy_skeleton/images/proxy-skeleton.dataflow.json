@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "minigw 反向代理骨架：请求透传与 SSE 流式转发",
+    "locale": "zh-CN",
+    "viewBox": [
+      940,
+      500
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "stream-path",
+        "label": "流式主路径",
+        "focus": [
+          "sdk",
+          "gw",
+          "up",
+          "sse"
+        ],
+        "note": "请求经网关透传到上游，SSE 逐字节回流；网关只搬字节不解释内容。"
+      },
+      {
+        "id": "observe-side",
+        "label": "注入与验收",
+        "focus": [
+          "gw",
+          "sse",
+          "lab"
+        ],
+        "note": "X-Request-Id 在网关入口注入，四断言在客户端侧完成。"
+      }
+    ]
+  },
+  "stages": [
+    {
+      "label": "客户端"
+    },
+    {
+      "label": "minigw 网关"
+    },
+    {
+      "label": "上游"
+    },
+    {
+      "label": "回传与验收"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "sdk",
+      "type": "external",
+      "label": "SDK / curl",
+      "sublabel": "OpenAI 兼容请求",
+      "stage": 0,
+      "row": 0,
+      "tag": "stream 可选"
+    },
+    {
+      "id": "gw",
+      "type": "backend",
+      "label": "minigw.proxy",
+      "sublabel": "整包透传 · 流式转发",
+      "stage": 1,
+      "row": 0,
+      "tag": "X-Request-Id · TTFT 计时"
+    },
+    {
+      "id": "pool",
+      "type": "backend",
+      "label": "httpx 连接池",
+      "sublabel": "keepalive 复用，省 TCP 建连",
+      "stage": 1,
+      "row": 1,
+      "tag": "p50 第一道保障"
+    },
+    {
+      "id": "up",
+      "type": "external",
+      "label": "ollama :11434",
+      "sublabel": "qwen3:4b · 思考模型",
+      "stage": 2,
+      "row": 0,
+      "tag": "OpenAI 兼容端点"
+    },
+    {
+      "id": "sse",
+      "type": "external",
+      "label": "SSE 流回传",
+      "sublabel": "data: delta → [DONE]",
+      "stage": 3,
+      "row": 0,
+      "tag": "字节级原样"
+    },
+    {
+      "id": "lab",
+      "type": "external",
+      "label": "四断言验收",
+      "sublabel": "透传 / 一致性 / rid / 3.97ms",
+      "stage": 3,
+      "row": 2,
+      "tag": "结果卡落盘"
+    }
+  ],
+  "flows": [
+    {
+      "from": "sdk",
+      "to": "gw",
+      "label": "POST JSON",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "from": "gw",
+      "to": "pool",
+      "label": "连接复用",
+      "route": "straight",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelAt": [
+        315,
+        200
+      ]
+    },
+    {
+      "from": "gw",
+      "to": "up",
+      "label": "同路径转发",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "from": "up",
+      "to": "sse",
+      "label": "chunk 流",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "from": "sse",
+      "to": "lab",
+      "label": "拼接对比",
+      "route": "straight",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelAt": [
+        745,
+        200
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "amber",
+      "title": "骨架的两个设计决定",
+      "items": [
+        "字节级透传：aiter_raw 原样转发，不解析不重组——上游是什么就回什么",
+        "先拿上游响应头再转发：404/500 状态码原样透传，不会先回 200 再出错",
+        "错误归一（502 + OpenAI error JSON）从这里就有，实验 02 再成体系"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "首跑踩坑（全部被断言抓住）",
+      "items": [
+        "本机 grep 是 ugrep：grep -q 匹配即退出 → 生产端 SIGPIPE → pipefail 判负",
+        "bash 变量后跟全角标点（$MODEL：）被吞进变量名 → unbound variable",
+        "思考模型 reasoning/content 分家：正文空≠故障，验收改合并口径防假一致"
+      ]
+    }
+  ]
+}

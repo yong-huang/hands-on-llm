@@ -1,0 +1,8 @@
+# 实验 10 装置：单 mock 部署（并发上限的语义在「一个上游的并发位」上最清晰）。
+model_list:
+  - model_name: queued
+    deployments:
+      - alias: adm-1
+        provider: openai
+        base_url: http://127.0.0.1:18090
+        upstream_model: mock-model

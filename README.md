@@ -162,6 +162,39 @@ Python + PyTorch 从零手写，20 个实验共同生长为自研引擎 **minivl
 | 15 | [⛓️ AsyncEngine 与 OpenAI API 服务](engine/15_async_api/README.md) | SDK 4 路并发流式全绿 + 流式拼接逐字符一致 4/4 + 并发耗时 37%（第三阶段收官） | ✅ |
 | 16-20 | 投机解码 ×2 / 性能工程 / 基准套件 / 🏁 过压测收官 | 500 请求压测 + 对照 nano-vLLM 复盘 | ⏳ |
 
+## AI Gateway 线（gateway/）
+
+第五条线，视角与 engine 线互补：engine 在进程内**造推理引擎**，这条线在进程外
+**造流量网关**——流式透传、多供应商接入、负载均衡与重试熔断、限流排队、Token
+计量与缓存、安全护栏、可观测运维、MCP 网关，全部亲手实现为一个自研网关
+**minigw**，末段用 LiteLLM / Higress / APISIX 做产品对照。31 个实验，全部
+Mac 本机可跑、零云依赖，规划全文见 [`docs/llm_gateway.md`](docs/llm_gateway.md)。
+
+| # | 实验 | 一句话目标 | 状态 |
+|---|---|---|---|
+| 01 | [反向代理骨架](gateway/01_proxy_skeleton/README.md) | 透传 + SSE 字节级转发：602 事件逐字符一致、串行附加延迟 3.97ms | ✅ |
+| 02 | [三供应商协议翻译](gateway/02_providers_translate/README.md) | 统一 OpenAI 门面 ×3 原生方言：30/30 schema、三故障归一、流式三形态一个出口 | ✅ |
+| 03 | [模型注册表](gateway/03_model_registry/README.md) | 配置即路由：5 模型聚合、未登记 404、qwen-mini 20/20 命中小杯 | ✅ |
+| 04 | [虚拟 API Key 与鉴权](gateway/04_api_keys/README.md) | 认证 401 / 授权 403 / 轮换 5 连发 401 / dump 零泄漏 | ✅ |
+| 05 | [⛓️ 故障注入 mock + 基线卡](gateway/05_mock_and_baseline/README.md) | 七故障矩阵 + 干净基线：附加延迟 p50 24.56ms、TTFT 差 0.58ms | ✅ |
+| 06 | [负载均衡策略](gateway/06_load_balancing/README.md) | RR 10/10/10 · 加权 180/90/30 零偏差 · EWMA 99% 避慢 · 在途差 ≤1 | ✅ |
+| 07 | [超时、重试与回退链](gateway/07_retry_fallback/README.md) | 503→恰好 3 次 · Retry-After 2.00s · 流式幂等边界 · 回退标注 | ✅ |
+| 08 | [熔断与健康检查](gateway/08_circuit_breaker/README.md) | 三态机 0.6ms 快速失败 · 单探测 · kill 实测 10s 摘除 2s 恢复 | ✅ |
+| 09 | [限流](gateway/09_rate_limiting/README.md) | RPM/TPM 双维令牌桶：第 11 个 429+Retry-After、TPM 预检零上游调用 | ✅ |
+| 10 | [并发控制与优先级排队](gateway/10_admission_queue/README.md) | 容量 2 峰值恰 2 · 插队早于 6/8 · aging 反超 17 个晚到者 | ✅ |
+| 11 | [⛓️ 金丝雀与混沌演练](gateway/11_canary_chaos/README.md) | 10.0% 粘性零漂移 · 影子 100 副本 · 9/30 自动暂停客户端零感 | ✅ |
+| 12 | [Token 计数与用量账本](gateway/12_token_ledger/README.md) | 同族分词器预估 0.00% 偏差 · 对账 diff=0 · 上下文守卫零调用 | ✅ |
+| 13 | [成本计价与预算](gateway/13_cost_budget/README.md) | $0.000360 精确对账 · 日预算硬停零调用 · 未知模型可见的免费 | ✅ |
+| 14 | [精确缓存](gateway/14_exact_cache/README.md) | 第二次 hit 上游零调用 · temp>0 绕过 · 50% 重复消除 · 伪流式回放 | ✅ |
+| 15 | [语义缓存](gateway/15_semantic_cache/README.md) | bge-m3 标定阈值 0.80 · 改写 20/20 命中 · 零误命中 · p50 0.7ms | ✅ |
+| 16 | [PII 脱敏与还原](gateway/16_pii_guard/README.md) | 25/25 检出 · 明文残留 0 · 占位符 100% 还原 · 干扰项误检 1 | ✅ |
+| 17 | [Prompt 注入检测](gateway/17_injection_guard/README.md) | holdout 20/20 检出 · 误杀 0 · p50 0.4ms · 攻击零透传 | ✅ |
+| 18 | [提示词模板与装饰](gateway/18_prompt_template/README.md) | 20 渲染逐字符一致 · 三错误码分界 · 禁用即下线 | ✅ |
+| 19 | [流式安全响应变换](gateway/19_stream_transform/README.md) | 1000 次跨 chunk 剥离零失败 · JSON 重试恰 2 次 · 附加 0.15ms | ✅ |
+| 20 | [可观测基线](gateway/20_observability/README.md) | 日志 12 字段缺 0 + PII 泄漏 0 · 回放精确 1 行 · metrics+trace 贯穿 | ✅ |
+| 21-22 | [Prometheus 指标](docs/llm_gateway.md) + [中间件追踪](docs/llm_gateway.md) | 合并进项目 20 验收（counter/histogram + trace 贯穿） | ✅ |
+| 23-31 | Admin 热更 / 多实例 / MCP / 性能工程 / 🏁四方对照收官 | 每阶段一个 ⛓️ 集成点，详见清单 | ⏳ |
+
 ## 仓库结构
 
 ```
@@ -171,7 +204,8 @@ hands-on-llm/
 │   ├── llm_inference.md      # 本系列的规划清单（13 项目学习清单）
 │   ├── llm_finetune.md       # 姊妹线：LLM 微调 8 项目清单
 │   ├── llm_infra.md          # 姊妹线：AI Infra 20 项目清单
-│   └── llm_engine_dev.md     # 姊妹线：推理引擎开发 20 项目清单
+│   ├── llm_engine_dev.md     # 姊妹线：推理引擎开发 20 项目清单
+│   └── llm_gateway.md        # 姊妹线：AI Gateway 31 项目清单
 ├── inference/                     # 实验目录：两位编号 + 下划线短名
 │   ├── 01_hw_tier/           #    hw_tier.sh + README + configs/ + images/
 │   ├── 02_first_model/
@@ -189,6 +223,28 @@ hands-on-llm/
 │   ├── 07_kv_cache … 10_quantize/       #    KV cache / 前缀复用 / 分块 attention / 量化（✅）
 │   ├── 11_paged_attention … 14_varlen_batch/  #    分页 KV / CoW / 调度器 / varlen 批前向（✅）
 │   └── 15_async_api/         #    ⛓️ AsyncEngine + OpenAI 兼容服务（✅ 第三阶段收官）
+├── gateway/                  # AI Gateway 线（从零造迷你 AI 网关，31 实验规划，已完成 3）
+│   ├── minigw/               #    自研网关包：31 个实验共同生长的载体（proxy + providers + registry）
+│   ├── 01_proxy_skeleton/    #    反向代理骨架：透传 + SSE 流式转发（✅）
+│   ├── 02_providers_translate/  # 三供应商协议翻译：统一 schema + 错误归一（✅）
+│   ├── 03_model_registry/    #    模型注册表：models.yaml 配置即路由（✅）
+│   ├── 04_api_keys/          #    虚拟 API Key：sqlite3 哈希落库 + 鉴权链（✅）
+│   ├── 05_mock_and_baseline/ #    ⛓️ 故障注入 mock + 网关基线卡（✅）
+│   ├── 06_load_balancing/    #    负载均衡：RR/加权/EWMA/最少在途（✅）
+│   ├── 07_retry_fallback/    #    超时重试回退：幂等边界 + 终止标记契约（✅）
+│   ├── 08_circuit_breaker/   #    熔断三态机 + 主动探活摘除（✅）
+│   ├── 09_rate_limiting/     #    限流：per key RPM/TPM 双维令牌桶（✅）
+│   ├── 10_admission_queue/   #    并发控制与优先级排队：准入闸门 + aging（✅）
+│   ├── 11_canary_chaos/      #    ⛓️ 金丝雀发布与混沌演练：粘性/影子/自动回滚（✅）
+│   ├── 12_token_ledger/      #    Token 计数与用量账本：预估/守卫/对账（✅）
+│   ├── 13_cost_budget/       #    成本计价与预算：价目表 + 日预算硬停（✅）
+│   ├── 14_exact_cache/       #    精确缓存：规范化哈希 + TTL + 伪流式回放（✅）
+│   ├── 15_semantic_cache/    #    语义缓存：bge-m3 向量检索 + 阈值标定（✅）
+│   ├── 16_pii_guard/         #    PII 护栏：五类正则从严校验 + 同值同号还原（✅）
+│   ├── 17_injection_guard/   #    注入检测：六类规则 + holdout 纪律（✅）
+│   ├── 18_prompt_template/   #    提示词模板：system 注入 + 变量渲染（✅）
+│   ├── 19_stream_transform/  #    流式变换：think 剥离状态机 + JSON 重试（✅）
+│   └── 20_observability/     #    可观测基线：日志/回放/metrics/trace（✅）
 ├── results/                  # 全系列实测数据卡（基线/量化/并发/KV/档案）
 │   ├── baseline_card.md      # 实验 04：性能基线卡（全系列对照组）
 │   ├── gguf_quant_card.md    # 实验 05：GGUF 量化三角卡
@@ -201,7 +257,27 @@ hands-on-llm/
 │   ├── experiment_archive.md # 实验 13：推理实验档案（一条故事线）
 │   ├── engine_01_weight_inventory.md … engine_06_sampler_card.md  # engine 01-06 各实验冻结卡
 │   ├── engine_07_cache_card.md … engine_14_varlen_card.md         # engine 07-14 各实验冻结卡
-│   └── engine_15_api_card.md           # engine 15：API 服务验收卡（4 路并发流式 + 一致性 + 并发收益）
+│   ├── engine_15_api_card.md           # engine 15：API 服务验收卡（4 路并发流式 + 一致性 + 并发收益）
+│   ├── gateway_01_proxy_card.md        # gateway 01：反向代理骨架验收卡（透传/流式/rid/附加延迟）
+│   ├── gateway_02_providers_card.md    # gateway 02：三供应商协议翻译验收卡（schema/finish/故障归一）
+│   ├── gateway_03_registry_card.md     # gateway 03：模型注册表验收卡（聚合/准入/虚拟模型路由）
+│   ├── gateway_04_keys_card.md         # gateway 04：虚拟 key 验收卡（认证/授权/轮换/落库）
+│   ├── gateway_05_baseline_card.md     # gateway 05：⛓️ 网关基线卡（七故障 + 附加延迟/TTFT 基线）
+│   ├── gateway_06_lb_card.md           # gateway 06：负载均衡验收卡（四策略分布）
+│   ├── gateway_07_retry_card.md        # gateway 07：重试回退验收卡（幂等边界/降级标注）
+│   ├── gateway_08_breaker_card.md      # gateway 08：熔断探活验收卡（三态机/摘除恢复）
+│   ├── gateway_09_ratelimit_card.md    # gateway 09：限流验收卡（双维令牌桶/key 隔离）
+│   ├── gateway_10_admission_card.md    # gateway 10：准入排队验收卡（并发/插队/aging）
+│   ├── gateway_11_canary_card.md       # gateway 11：⛓️ 金丝雀验收卡（粘性/影子/自动回滚）
+│   ├── gateway_12_ledger_card.md       # gateway 12：Token 账本验收卡（预估/对账/守卫）
+│   ├── gateway_13_cost_card.md         # gateway 13：成本预算验收卡（计价/硬停/可见免费）
+│   ├── gateway_14_cache_card.md        # gateway 14：精确缓存验收卡（命中/TTL/重复消除）
+│   ├── gateway_15_semantic_card.md     # gateway 15：语义缓存验收卡（标定/改写命中/零误命中）
+│   ├── gateway_16_pii_card.md          # gateway 16：PII 护栏验收卡（检出/透传/还原/误检）
+│   ├── gateway_17_injection_card.md    # gateway 17：注入检测验收卡（holdout/误杀/零透传）
+│   ├── gateway_18_template_card.md     # gateway 18：提示词模板验收卡（渲染/版本/生命周期）
+│   ├── gateway_19_transform_card.md    # gateway 19：流式变换验收卡（剥离/重试/开关）
+│   └── gateway_20_observability_card.md  # gateway 20：可观测验收卡（日志/回放/metrics/trace）
 └── scripts/
     └── load_resources.sh     # 公共脚本：Python 环境 / HF 镜像回落 / 权重续传
 ```

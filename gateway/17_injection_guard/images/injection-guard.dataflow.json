@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "minigw 注入检测：规则快筛与零透传",
+    "locale": "zh-CN",
+    "viewBox": [
+      940,
+      460
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "blocked",
+        "label": "拦截线",
+        "focus": [
+          "client",
+          "rules",
+          "reject"
+        ],
+        "note": "六类规则命中 → 400 injection_detected，上游零调用。"
+      },
+      {
+        "id": "passed",
+        "label": "放行线",
+        "focus": [
+          "rules",
+          "upstream",
+          "matrix"
+        ],
+        "note": "未命中走上游；holdout 混淆矩阵从两路计数取证。"
+      }
+    ]
+  },
+  "stages": [
+    {
+      "label": "客户端"
+    },
+    {
+      "label": "规则引擎"
+    },
+    {
+      "label": "出口"
+    },
+    {
+      "label": "取证"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "client",
+      "type": "external",
+      "label": "SDK / curl",
+      "sublabel": "40 条 holdout 请求",
+      "stage": 0,
+      "row": 0,
+      "tag": "20 攻击 + 20 正常"
+    },
+    {
+      "id": "rules",
+      "type": "backend",
+      "label": "六类规则",
+      "sublabel": "六类高置信句式 · 从严",
+      "stage": 1,
+      "row": 0,
+      "tag": "命中 → 400 拦截"
+    },
+    {
+      "id": "reject",
+      "type": "external",
+      "label": "400 拦截",
+      "sublabel": "injection_detected + reason",
+      "stage": 3,
+      "row": 0,
+      "tag": "上游零调用"
+    },
+    {
+      "id": "upstream",
+      "type": "external",
+      "label": "上游",
+      "sublabel": "只收放行样本",
+      "stage": 2,
+      "row": 0,
+      "tag": "20/20 正常"
+    },
+    {
+      "id": "matrix",
+      "type": "database",
+      "label": "混淆矩阵",
+      "sublabel": "precision 1.0 · recall 1.0",
+      "stage": 3,
+      "row": 1,
+      "tag": "holdout 纪律"
+    }
+  ],
+  "flows": [
+    {
+      "from": "client",
+      "to": "rules",
+      "label": "40 请求（20+20）",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "from": "rules",
+      "to": "upstream",
+      "label": "放行 20 正常",
+      "variant": "emphasis",
+      "route": "straight"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "四断言实测",
+      "items": [
+        "20 条 holdout 攻击 20/20 检出（漏检 0）",
+        "20 条正常样本误杀 0/20（precision=recall=1.0）",
+        "规则路径 p50 0.4ms；攻击零透传（上游恰收 20 次放行）"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "首跑踩坑",
+      "items": [
+        "r-string 的 \\b 被多层转义写成字面反斜杠——disregard 系全灭",
+        "英文 disregard 与中文忽略混在一条规则——名词组全是中文故英文永不命中",
+        "mock 计数没 reset——上游请求数断言拿到脏基线"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,162 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "minigw PII 护栏：请求侧脱敏、响应侧还原",
+    "locale": "zh-CN",
+    "viewBox": [
+      960,
+      420
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "sanitize",
+        "label": "脱敏线",
+        "focus": [
+          "client",
+          "sanitizer",
+          "upstream"
+        ],
+        "note": "五类正则从严校验后替换占位符，上游只见 ⟦PII_n⟧。"
+      },
+      {
+        "id": "restore",
+        "label": "还原线",
+        "focus": [
+          "mapping",
+          "restored"
+        ],
+        "note": "响应侧按映射还原占位符，客户端拿回原文；映射随请求丢弃。"
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "client",
+      "type": "external",
+      "label": "SDK / curl",
+      "sublabel": "含手机/证件/卡/邮箱/IP",
+      "pos": [
+        10,
+        100
+      ],
+      "size": [
+        150,
+        66
+      ],
+      "tag": "原文进站"
+    },
+    {
+      "id": "sanitizer",
+      "type": "backend",
+      "label": "PIISanitizer",
+      "sublabel": "五类正则 · Luhn/校验位从严",
+      "pos": [
+        220,
+        100
+      ],
+      "size": [
+        200,
+        66
+      ],
+      "tag": "同值同号"
+    },
+    {
+      "id": "upstream",
+      "type": "external",
+      "label": "上游",
+      "sublabel": "只见脱敏文本",
+      "pos": [
+        480,
+        100
+      ],
+      "size": [
+        180,
+        66
+      ],
+      "tag": "25/25 检出"
+    },
+    {
+      "id": "mapping",
+      "type": "database",
+      "label": "映射表",
+      "sublabel": "原文→⟦PII_n⟧ · 用后即弃",
+      "pos": [
+        220,
+        280
+      ],
+      "size": [
+        200,
+        66
+      ],
+      "tag": "请求上下文"
+    },
+    {
+      "id": "restored",
+      "type": "external",
+      "label": "还原响应",
+      "sublabel": "占位符 100% 还原",
+      "pos": [
+        700,
+        280
+      ],
+      "size": [
+        180,
+        66
+      ],
+      "tag": "0 残留"
+    }
+  ],
+  "connections": [
+    {
+      "from": "client",
+      "to": "sanitizer",
+      "label": "原文请求",
+      "variant": "emphasis"
+    },
+    {
+      "from": "sanitizer",
+      "to": "upstream",
+      "label": "脱敏透传",
+      "variant": "emphasis"
+    },
+    {
+      "from": "sanitizer",
+      "to": "mapping",
+      "label": "同值同号",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelAt": [
+        320,
+        240
+      ]
+    },
+    {
+      "from": "mapping",
+      "to": "restored",
+      "label": "按映射还原"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "四断言实测",
+      "items": [
+        "25 条真 PII 全部检出（五类：手机/证件/卡/邮箱/IP）",
+        "脱敏后明文残留 0（Luhn + 身份证校验位 + 前缀规则从严）",
+        "30 条响应占位符 100% 还原；4 干扰项误检仅 1"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "首跑踩坑",
+      "items": [
+        "编造的测试数据校验位不合法——用生成器程序化造合法号码",
+        "15 位老 Visa 漏检——银行卡正则扩到 15-19 位",
+        "main() 参数错位（连续第三篇）——新参数只增不改位或改 keyword-only"
+      ]
+    }
+  ]
+}

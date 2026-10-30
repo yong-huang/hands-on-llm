@@ -1,0 +1,200 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "minigw 负载均衡：四种策略插件与反馈闭环",
+    "locale": "zh-CN",
+    "viewBox": [
+      960,
+      480
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "pick-loop",
+        "label": "记账闭环",
+        "focus": [
+          "gw",
+          "ledger",
+          "mock1",
+          "mock2",
+          "mock3"
+        ],
+        "note": "pick 记账开始、report 销账并喂反馈——EWMA 与最少在途靠这一环自适应。"
+      },
+      {
+        "id": "hot-switch",
+        "label": "热切换",
+        "focus": [
+          "client",
+          "gw"
+        ],
+        "note": "x-lb-strategy 请求头 > 注册表 load_balance > --lb 参数，三层优先级。"
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "client",
+      "type": "external",
+      "label": "lab / curl",
+      "sublabel": "x-lb-strategy 头",
+      "pos": [
+        10,
+        150
+      ],
+      "size": [
+        130,
+        66
+      ],
+      "tag": "热切换入口"
+    },
+    {
+      "id": "gw",
+      "type": "backend",
+      "label": "minigw 路由",
+      "sublabel": "pick 挑部署 · report 销账",
+      "pos": [
+        200,
+        150
+      ],
+      "size": [
+        190,
+        66
+      ],
+      "tag": "finally 保证销账"
+    },
+    {
+      "id": "ledger",
+      "type": "database",
+      "label": "策略账本",
+      "sublabel": "游标 / EWMA / 在途计数",
+      "pos": [
+        200,
+        330
+      ],
+      "size": [
+        190,
+        66
+      ],
+      "tag": "按 (model, alias) 分账"
+    },
+    {
+      "id": "mock1",
+      "type": "external",
+      "label": "mock-1 :18090",
+      "sublabel": "weight 6 · 快",
+      "pos": [
+        470,
+        50
+      ],
+      "size": [
+        180,
+        66
+      ],
+      "tag": "EWMA 49%"
+    },
+    {
+      "id": "mock2",
+      "type": "external",
+      "label": "mock-2 :18091",
+      "sublabel": "weight 3 · 加 500ms 慢",
+      "pos": [
+        470,
+        150
+      ],
+      "size": [
+        180,
+        66
+      ],
+      "tag": "EWMA 1%"
+    },
+    {
+      "id": "mock3",
+      "type": "external",
+      "label": "mock-3 :18092",
+      "sublabel": "weight 1 · 快",
+      "pos": [
+        470,
+        250
+      ],
+      "size": [
+        180,
+        66
+      ],
+      "tag": "EWMA 50%"
+    },
+    {
+      "id": "stats",
+      "type": "external",
+      "label": "/stats 取证",
+      "sublabel": "seen 分布 · inflight_now",
+      "pos": [
+        740,
+        150
+      ],
+      "size": [
+        190,
+        66
+      ],
+      "tag": "验收证据链"
+    }
+  ],
+  "connections": [
+    {
+      "from": "client",
+      "to": "gw",
+      "label": "OpenAI 请求",
+      "variant": "emphasis"
+    },
+    {
+      "from": "gw",
+      "to": "ledger",
+      "label": "pick / report",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelAt": [
+        295,
+        262
+      ]
+    },
+    {
+      "from": "gw",
+      "to": "mock2",
+      "label": "按策略分发",
+      "variant": "emphasis"
+    },
+    {
+      "from": "mock1",
+      "to": "stats",
+      "label": "seen / 在途"
+    },
+    {
+      "from": "mock3",
+      "to": "stats",
+      "fromSide": "right",
+      "toSide": "bottom"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "四策略实测分布",
+      "items": [
+        "round_robin：30 请求 10/10/10（计数器基线）",
+        "weighted 6/3/1：300 请求 180/90/30 零偏差（平滑 WRR 整周期性质）",
+        "ewma_latency 99% 落快后端 / least_inflight 峰值在途差 ≤1"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "首跑踩坑",
+      "items": [
+        "all() 不能吃 async 生成器——健康检查改显式循环",
+        "inflight 销账必须走 finally，否则异常请求永久拉黑部署",
+        "EWMA 冷启动先探测没样本的部署——慢后端那 1% 是探索的代价"
+      ]
+    }
+  ]
+}

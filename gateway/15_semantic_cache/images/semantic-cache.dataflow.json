@@ -1,0 +1,154 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "minigw 语义缓存：向量化检索与阈值判定",
+    "locale": "zh-CN",
+    "viewBox": [
+      940,
+      560
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "cascade",
+        "label": "级联线",
+        "focus": [
+          "client",
+          "exact",
+          "semantic",
+          "upstream"
+        ],
+        "note": "精确命中零成本直回；精确 miss 才走向量检索；miss 落库双写。"
+      },
+      {
+        "id": "calibrate",
+        "label": "标定线",
+        "focus": [
+          "semantic",
+          "threshold"
+        ],
+        "note": "正/负各 20 对的余弦分布分离带取中点——阈值是测量结果。"
+      }
+    ]
+  },
+  "stages": [
+    {
+      "label": "客户端"
+    },
+    {
+      "label": "缓存层"
+    },
+    {
+      "label": "上游"
+    },
+    {
+      "label": "反馈"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "client",
+      "type": "external",
+      "label": "SDK / curl",
+      "sublabel": "改写问句也能命中",
+      "stage": 0,
+      "row": 0,
+      "tag": "semantic-hit 头"
+    },
+    {
+      "id": "exact",
+      "type": "backend",
+      "label": "精确缓存（14）",
+      "sublabel": "哈希命中零成本直回",
+      "stage": 1,
+      "row": 0,
+      "tag": "级联第一级"
+    },
+    {
+      "id": "semantic",
+      "type": "backend",
+      "label": "语义检索",
+      "sublabel": "bge-m3 1024 维 · 阈值 0.80",
+      "stage": 1,
+      "row": 1,
+      "tag": "LRU 防重复 embed"
+    },
+    {
+      "id": "upstream",
+      "type": "external",
+      "label": "上游",
+      "sublabel": "双 miss 才真算",
+      "stage": 2,
+      "row": 0,
+      "tag": "成功后双写"
+    },
+    {
+      "id": "threshold",
+      "type": "database",
+      "label": "标定报告",
+      "sublabel": "正 min 0.8727 / 负 max 0.372",
+      "stage": 1,
+      "row": 2,
+      "tag": "阈值 = 测量结果"
+    }
+  ],
+  "flows": [
+    {
+      "from": "client",
+      "to": "exact",
+      "label": "请求",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "from": "exact",
+      "to": "semantic",
+      "label": "miss 下探",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelAt": [
+        315,
+        207
+      ]
+    },
+    {
+      "from": "exact",
+      "to": "upstream",
+      "label": "双 miss 真算",
+      "route": "straight"
+    },
+    {
+      "from": "semantic",
+      "to": "threshold",
+      "label": "余弦 vs 阈值",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelAt": [
+        315,
+        470
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "四断言实测",
+      "items": [
+        "正/负分布完全分离：正 min 0.8727 / 负 max 0.372 → 阈值 0.80",
+        "20 条同义改写 20/20 semantic-hit，上游零调用",
+        "20 条无关问句零误命中；LRU 后端到端 p50 0.7ms"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "首跑踩坑",
+      "items": [
+        "重启网关没等端口释放——新网关静默死亡，预热打到垂死旧进程",
+        "语义缓存的 embed 客户端应组件自持（网关 _handle 里没有现成的）",
+        "标定阈值与运行阈值必须同源（lab 用标定值重启网关）"
+      ]
+    }
+  ]
+}

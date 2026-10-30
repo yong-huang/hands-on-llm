@@ -1,0 +1,151 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "minigw 成本计价与预算：usage 换算成钱，到顶硬停",
+    "locale": "zh-CN",
+    "viewBox": [
+      940,
+      460
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "pricing",
+        "label": "计价线",
+        "focus": [
+          "client",
+          "upstream",
+          "pricing",
+          "ledger"
+        ],
+        "note": "usage 回填后按价目表计价，x-cost 头即时可见，账本落一行。"
+      },
+      {
+        "id": "budget",
+        "label": "预算线",
+        "focus": [
+          "client",
+          "guard",
+          "upstream"
+        ],
+        "note": "下一请求进门时判定日累计：到顶 429 budget_exceeded，上游零调用。"
+      }
+    ]
+  },
+  "stages": [
+    {
+      "label": "客户端"
+    },
+    {
+      "label": "网关闸门"
+    },
+    {
+      "label": "上游"
+    },
+    {
+      "label": "账本与反馈"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "client",
+      "type": "external",
+      "label": "key 持有方",
+      "sublabel": "x-cost / x-budget-remaining",
+      "stage": 0,
+      "row": 0,
+      "tag": "实时可见"
+    },
+    {
+      "id": "guard",
+      "type": "backend",
+      "label": "预算闸",
+      "sublabel": "日累计 ≥ 预算 → 429",
+      "stage": 1,
+      "row": 0,
+      "tag": "上游零调用"
+    },
+    {
+      "id": "pricing",
+      "type": "backend",
+      "label": "计价引擎",
+      "sublabel": "usage × 单价 · 未知 0 价",
+      "stage": 1,
+      "row": 1,
+      "tag": "usage × 单价"
+    },
+    {
+      "id": "upstream",
+      "type": "external",
+      "label": "上游",
+      "sublabel": "usage 三件套回传",
+      "stage": 2,
+      "row": 0,
+      "tag": "计费口径"
+    },
+    {
+      "id": "ledger",
+      "type": "database",
+      "label": "预算账本",
+      "sublabel": "(key, day) 累计 · Clock 日切",
+      "stage": 3,
+      "row": 0,
+      "tag": "SQL 对账"
+    }
+  ],
+  "flows": [
+    {
+      "from": "client",
+      "to": "guard",
+      "label": "请求",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "from": "guard",
+      "to": "upstream",
+      "label": "预算内放行",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "from": "guard",
+      "to": "pricing",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "label": "挂账",
+      "labelAt": [
+        315,
+        205
+      ]
+    },
+    {
+      "from": "upstream",
+      "to": "ledger",
+      "label": "usage → 消费累计",
+      "route": "straight"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "四断言实测",
+      "items": [
+        "20 请求 × $0.000018：SQL 消费 $0.000360 精确对账",
+        "预算到顶第 21 请求：429 budget_exceeded，mock 计数停增",
+        "价目表外模型：0 计价放行 + unknown_models 可见"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "首跑踩坑",
+      "items": [
+        "VerifyResult 位置参数错位：budget 装进了 tpm 槽，预算闸静默失效",
+        "429 信封与 x-budget-remaining 头是两条通道，闸门处显式塞",
+        "unknown 模型的 429 排查：先确认注册表有它，再确认价目表没有它"
+      ]
+    }
+  ]
+}

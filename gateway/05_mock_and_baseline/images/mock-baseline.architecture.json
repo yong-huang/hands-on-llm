@@ -1,0 +1,183 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "minigw 故障注入 mock：靶场与标尺",
+    "locale": "zh-CN",
+    "viewBox": [
+      960,
+      480
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "data-plane",
+        "label": "数据面",
+        "focus": [
+          "client",
+          "gw",
+          "mock"
+        ],
+        "note": "key→注册表→mock 同一条代码路径：mock 不是后门。"
+      },
+      {
+        "id": "control-plane",
+        "label": "控制面",
+        "focus": [
+          "config",
+          "stats"
+        ],
+        "note": "/config 导演故障剧本（每次切换重置限流计数），/stats 供断言取证。"
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "client",
+      "type": "external",
+      "label": "lab / k6",
+      "sublabel": "Bearer gw-… 探针",
+      "pos": [
+        10,
+        150
+      ],
+      "size": [
+        130,
+        66
+      ],
+      "tag": "取证方"
+    },
+    {
+      "id": "gw",
+      "type": "backend",
+      "label": "minigw 网关",
+      "sublabel": "key verify ×2 · 注册表 · adapter",
+      "pos": [
+        200,
+        150
+      ],
+      "size": [
+        200,
+        66
+      ],
+      "tag": "开销 24.56ms"
+    },
+    {
+      "id": "mock",
+      "type": "backend",
+      "label": "mock 供应商 :18090",
+      "sublabel": "固定应答 · 七种故障开关",
+      "pos": [
+        470,
+        150
+      ],
+      "size": [
+        200,
+        66
+      ],
+      "tag": "应答 ≈0ms"
+    },
+    {
+      "id": "config",
+      "type": "external",
+      "label": "POST /config",
+      "sublabel": "切换剧本 · 清零限流计数",
+      "pos": [
+        740,
+        60
+      ],
+      "size": [
+        190,
+        66
+      ],
+      "tag": "导演台"
+    },
+    {
+      "id": "stats",
+      "type": "external",
+      "label": "GET /stats",
+      "sublabel": "seen / injected 计数",
+      "pos": [
+        740,
+        240
+      ],
+      "size": [
+        190,
+        66
+      ],
+      "tag": "取证台"
+    },
+    {
+      "id": "card",
+      "type": "external",
+      "label": "基线卡",
+      "sublabel": "p50 24.56ms · TTFT 0.58ms",
+      "pos": [
+        470,
+        320
+      ],
+      "size": [
+        200,
+        66
+      ],
+      "tag": "实验 27 对照"
+    }
+  ],
+  "connections": [
+    {
+      "from": "client",
+      "to": "gw",
+      "label": "请求",
+      "variant": "emphasis"
+    },
+    {
+      "from": "gw",
+      "to": "mock",
+      "label": "转发",
+      "variant": "emphasis"
+    },
+    {
+      "from": "config",
+      "to": "mock",
+      "label": "切换故障",
+      "fromSide": "left",
+      "toSide": "top"
+    },
+    {
+      "from": "mock",
+      "to": "stats",
+      "label": "计数上报",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "from": "mock",
+      "to": "card",
+      "label": "直连 vs 经网关",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelDy": 40
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "七种故障（验收 ① 的断言口径）",
+      "items": [
+        "latency_ms / error_rate / status_code：时间、概率、状态码三种触发",
+        "rate_limit_after：本轮计数，第 N+1 起 429 + Retry-After",
+        "trunc_stream / slow_stream / malformed_sse：断流、慢流、畸形三种流式剧本"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "首跑踩坑",
+      "items": [
+        ":8090 被宿主机遗留 Go 服务占用且静默退出——挪 :18090，lsof 排查",
+        "限流计数跨场次泄漏：/config 时清零，语义改「本轮」",
+        "断流 return 放循环后 = 发完才断——位置语义比开关语义重要"
+      ]
+    }
+  ]
+}

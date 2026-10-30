@@ -1,0 +1,32 @@
+# 实验 07 的韧性装置：mock-a 是靶子（fail_first_n 故障可编程），mock-b 恒健康。
+# ①②③ 用单部署模型（重试语义，回退不可达）；④ 用双部署模型（least_inflight
+# 全零在途时 min() 取列表首位 → 主选确定性落在 mock-a，回退 a→b 可复现）。
+model_list:
+  - model_name: retry503
+    deployments:
+      - alias: flaky-a
+        provider: openai
+        base_url: http://127.0.0.1:18093
+        upstream_model: mock-model
+  - model_name: retry429
+    deployments:
+      - alias: flaky-a
+        provider: openai
+        base_url: http://127.0.0.1:18093
+        upstream_model: mock-model
+  - model_name: flaky-stream
+    deployments:
+      - alias: flaky-a
+        provider: openai
+        base_url: http://127.0.0.1:18093
+        upstream_model: mock-model
+  - model_name: failover
+    deployments:
+      - alias: flaky-a
+        provider: openai
+        base_url: http://127.0.0.1:18093
+        upstream_model: mock-model
+      - alias: flaky-b
+        provider: openai
+        base_url: http://127.0.0.1:18094
+        upstream_model: mock-model

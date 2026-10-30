@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "minigw 流式变换：think 剥离状态机与 JSON 重试",
+    "locale": "zh-CN",
+    "viewBox": [
+      940,
+      460
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "strip-line",
+        "label": "剥离线",
+        "focus": [
+          "client",
+          "stripper",
+          "upstream"
+        ],
+        "note": "chunk 进状态机：<think> 块静音、正文放行、标签前缀缓冲等下一块。"
+      },
+      {
+        "id": "json-line",
+        "label": "JSON 重试线",
+        "focus": [
+          "upstream",
+          "validator"
+        ],
+        "note": "非流式 json_object 校验失败自动重试一次——仅提交前边界。"
+      }
+    ]
+  },
+  "stages": [
+    {
+      "label": "客户端"
+    },
+    {
+      "label": "变换层"
+    },
+    {
+      "label": "上游"
+    },
+    {
+      "label": "对照"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "client",
+      "type": "external",
+      "label": "SDK / curl",
+      "sublabel": "x-keep-think 开关",
+      "stage": 0,
+      "row": 0,
+      "tag": "剥离 0.15ms"
+    },
+    {
+      "id": "stripper",
+      "type": "backend",
+      "label": "ThinkStripper",
+      "sublabel": "状态机 · 前缀缓冲",
+      "stage": 1,
+      "row": 0,
+      "tag": "1000 次切分零失败"
+    },
+    {
+      "id": "validator",
+      "type": "backend",
+      "label": "JSON 校验",
+      "sublabel": "非法重试一次",
+      "stage": 1,
+      "row": 1,
+      "tag": "非流式 only"
+    },
+    {
+      "id": "upstream",
+      "type": "external",
+      "label": "上游（think 原样）",
+      "sublabel": "保持原始流",
+      "stage": 2,
+      "row": 0,
+      "tag": "剥离责任在网关"
+    },
+    {
+      "id": "kept",
+      "type": "external",
+      "label": "透传对照",
+      "sublabel": "x-keep-think: 1",
+      "stage": 3,
+      "row": 0,
+      "tag": "56 字符含标签"
+    }
+  ],
+  "flows": [
+    {
+      "from": "client",
+      "to": "stripper",
+      "label": "chunk 流",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "from": "stripper",
+      "to": "upstream",
+      "label": "上游原样",
+      "route": "straight"
+    },
+    {
+      "from": "upstream",
+      "to": "kept",
+      "label": "透传对照",
+      "route": "straight"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "五断言实测",
+      "items": [
+        "1000 次 2-13 块随机切分剥离零失败（正文逐字一致）",
+        "端到端 think 块 → 零标签残留；JSON 非法 → 上游恰 2 次",
+        "x-keep-think 透传；变换附加延迟 0.15ms"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "首跑踩坑",
+      "items": [
+        "main() 参数错位连续第四篇——transform_enabled 忘定义，应重构 config 对象",
+        "heredoc 双重转义把 \\b 变字面反斜杠——正则要独立于模块测试",
+        "flush 丢弃 IN_THINK 残留：半截思考不给客户端，finish_reason 表达语义"
+      ]
+    }
+  ]
+}

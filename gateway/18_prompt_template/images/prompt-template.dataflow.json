@@ -1,0 +1,143 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "minigw 提示词模板：先装饰后检测的安全顺序",
+    "locale": "zh-CN",
+    "viewBox": [
+      940,
+      460
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "decorate",
+        "label": "装饰线",
+        "focus": [
+          "client",
+          "decorator",
+          "rules"
+        ],
+        "note": "装饰后的完整 prompt 才是检测对象——先装饰后检测防二阶注入。"
+      },
+      {
+        "id": "errors",
+        "label": "错误码线",
+        "focus": [
+          "decorator",
+          "upstream"
+        ],
+        "note": "template_not_found / template_disabled / missing_variable 三码分界。"
+      }
+    ]
+  },
+  "stages": [
+    {
+      "label": "客户端"
+    },
+    {
+      "label": "装饰与检测"
+    },
+    {
+      "label": "上游"
+    },
+    {
+      "label": "注册表"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "client",
+      "type": "external",
+      "label": "SDK / curl",
+      "sublabel": "x-prompt-template 头",
+      "stage": 0,
+      "row": 0,
+      "tag": "user 消息 + 变量"
+    },
+    {
+      "id": "decorator",
+      "type": "backend",
+      "label": "模板装饰器",
+      "sublabel": "{{var}} 渲染 · system 注入",
+      "stage": 1,
+      "row": 0,
+      "tag": "missing_variable 400"
+    },
+    {
+      "id": "rules",
+      "type": "backend",
+      "label": "注入检测（17）",
+      "sublabel": "看装饰后的完整 prompt",
+      "stage": 1,
+      "row": 1,
+      "tag": "先装饰后检测"
+    },
+    {
+      "id": "upstream",
+      "type": "external",
+      "label": "上游",
+      "sublabel": "收到装饰后 prompt",
+      "stage": 2,
+      "row": 0,
+      "tag": "调用方无感"
+    },
+    {
+      "id": "registry",
+      "type": "database",
+      "label": "templates.yaml",
+      "sublabel": "版本/变量/disabled",
+      "stage": 3,
+      "row": 0,
+      "tag": "启动加载 · disabled 可下线"
+    }
+  ],
+  "flows": [
+    {
+      "from": "client",
+      "to": "decorator",
+      "label": "请求 + 头",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "from": "decorator",
+      "to": "rules",
+      "label": "装饰后检测",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelAt": [
+        315,
+        205
+      ]
+    },
+    {
+      "from": "decorator",
+      "to": "upstream",
+      "label": "放行转发",
+      "variant": "emphasis",
+      "route": "straight"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "四断言实测",
+      "items": [
+        "20 次 {{team}} 渲染逐字符一致",
+        "v1/v2 请求头切换生效；缺省 latest（缺 team）→ 400",
+        "missing_variable / template_not_found / template_disabled 三码分界"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "首跑踩坑",
+      "items": [
+        "main() 参数错位连续第三篇——decorator 插入后调用点没同步",
+        "walrus 玩笑写法 name_ := 在边界路径 NameError",
+        "装饰必须在注入检测之前——顺序错了不报错，只留安全洞"
+      ]
+    }
+  ]
+}

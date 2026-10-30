@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "minigw 可观测基线：日志、指标与追踪的三路产出",
+    "locale": "zh-CN",
+    "viewBox": [
+      1080,
+      520
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "log-line",
+        "label": "日志线",
+        "focus": [
+          "client",
+          "gates",
+          "jsonl"
+        ],
+        "note": "每成功请求一行 12 字段 JSONL，PII 经实验 16 消毒后写入。"
+      },
+      {
+        "id": "metrics-line",
+        "label": "指标与追踪",
+        "focus": [
+          "metrics",
+          "trace"
+        ],
+        "note": "/metrics 文本格式供 Prometheus 抓取；x-trace-id 贯穿响应头。"
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "client",
+      "type": "external",
+      "label": "SDK / curl",
+      "sublabel": "x-request-id · x-trace-id",
+      "pos": [
+        10,
+        170
+      ],
+      "size": [
+        150,
+        66
+      ],
+      "tag": "100 请求"
+    },
+    {
+      "id": "gates",
+      "type": "backend",
+      "label": "闸门链",
+      "sublabel": "key→守卫→路由→上游",
+      "pos": [
+        220,
+        170
+      ],
+      "size": [
+        180,
+        66
+      ],
+      "tag": "实验 01-19 叠加"
+    },
+    {
+      "id": "jsonl",
+      "type": "database",
+      "label": "usage.jsonl",
+      "sublabel": "12 字段 · PII 消毒 · 回放",
+      "pos": [
+        480,
+        50
+      ],
+      "size": [
+        190,
+        66
+      ],
+      "tag": "100 行断言"
+    },
+    {
+      "id": "metrics",
+      "type": "external",
+      "label": "/metrics",
+      "sublabel": "counter/histogram 文本",
+      "pos": [
+        480,
+        170
+      ],
+      "size": [
+        190,
+        66
+      ],
+      "tag": "Prometheus 可抓"
+    },
+    {
+      "id": "trace",
+      "type": "external",
+      "label": "x-trace-id 贯穿",
+      "sublabel": "调用方 ID 原样回显",
+      "pos": [
+        480,
+        290
+      ],
+      "size": [
+        190,
+        66
+      ],
+      "tag": "追踪链不断"
+    },
+    {
+      "id": "replay",
+      "type": "external",
+      "label": "回放器",
+      "sublabel": "replay_rows(request_id)",
+      "pos": [
+        740,
+        50
+      ],
+      "size": [
+        170,
+        66
+      ],
+      "tag": "obs-007 精确 1 行"
+    }
+  ],
+  "connections": [
+    {
+      "from": "client",
+      "to": "gates",
+      "label": "请求",
+      "variant": "emphasis"
+    },
+    {
+      "from": "gates",
+      "to": "jsonl",
+      "label": "12 字段行",
+      "variant": "emphasis"
+    },
+    {
+      "from": "gates",
+      "to": "metrics"
+    },
+    {
+      "from": "gates",
+      "to": "trace"
+    },
+    {
+      "from": "jsonl",
+      "to": "replay",
+      "label": "重放"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "四断言实测",
+      "items": [
+        "100 请求 → 日志 100 行、12 必备字段缺 0、PII 泄漏 0",
+        "回放器 obs-007 精确 1 行（上下文可还原）",
+        "/metrics counter+histogram 可抓；x-trace-id 回显一致"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "首跑踩坑",
+      "items": [
+        "lab 忘传 --usage-log——功能写好了但没接电",
+        "Response 忘了 import——/metrics 500 空响应体",
+        "ttft_ms=None 是合法空值——必备字段定义要允许业务空值"
+      ]
+    }
+  ]
+}

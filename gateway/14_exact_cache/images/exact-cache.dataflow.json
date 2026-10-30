@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "minigw 精确缓存：确定性请求的响应级复用",
+    "locale": "zh-CN",
+    "viewBox": [940, 460],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "hit-line",
+        "label": "命中线",
+        "focus": ["client", "cache", "replay"],
+        "note": "temp=0 请求哈希命中：伪流式回放一条合法 SSE，上游零调用。"
+      },
+      {
+        "id": "miss-line",
+        "label": "绕过线",
+        "focus": ["client", "cache", "upstream"],
+        "note": "temp>0 返回 None 绕过缓存；未命中走上游并写缓存。"
+      }
+    ]
+  },
+  "stages": [
+    { "label": "客户端" },
+    { "label": "缓存层" },
+    { "label": "上游" },
+    { "label": "回放" }
+  ],
+  "nodes": [
+    {
+      "id": "client",
+      "type": "external",
+      "label": "SDK / curl",
+      "sublabel": "temp=0 或流式",
+      "stage": 0,
+      "row": 0,
+      "tag": "x-cache 头取证"
+    },
+    {
+      "id": "cache",
+      "type": "backend",
+      "label": "规范化 + 查表",
+      "sublabel": "temp>0 → None 绕过",
+      "stage": 1,
+      "row": 0,
+      "tag": "TTL 惰性过期"
+    },
+    {
+      "id": "upstream",
+      "type": "external",
+      "label": "上游",
+      "sublabel": "未命中才真算",
+      "stage": 2,
+      "row": 0,
+      "tag": "写缓存"
+    },
+    {
+      "id": "replay",
+      "type": "external",
+      "label": "伪流式回放",
+      "sublabel": "role→content→finish→[DONE]",
+      "stage": 3,
+      "row": 0,
+      "tag": "协议合法"
+    }
+  ],
+  "flows": [
+    {
+      "from": "client",
+      "to": "cache",
+      "label": "规范化哈希",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "from": "cache",
+      "to": "upstream",
+      "label": "miss → 真算",
+      "route": "straight"
+    },
+    {
+      "from": "upstream",
+      "to": "replay",
+      "label": "响应入缓存",
+      "route": "straight"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "五断言实测",
+      "items": [
+        "第二次 hit 且 mock 计数不增；temp=0.7 绕过标 miss",
+        "TTL 5s：6s 后 miss 且上游 +1；50% 重复消除 → 上游恰 50 次",
+        "流式命中：伪流式回放 content+stop+[DONE] 齐全"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "首跑踩坑",
+      "items": [
+        "temp>0 绕过时 x-cache 头缺失——缓存开启即默认标 miss",
+        "键里不含 stream 字段：流式与非流式共享一条缓存",
+        "深拷贝防污染：存取两侧 JSON 往返，防内部代码改坏缓存"
+      ]
+    }
+  ]
+}

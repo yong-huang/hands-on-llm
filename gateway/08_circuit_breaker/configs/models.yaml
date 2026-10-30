@@ -1,0 +1,16 @@
+# 实验 08 装置：cb503（单 mock 部署，练熔断三态）+ llama-hc（独立 llama-server
+# :18095，练主动探活摘除/恢复）。熔断参数按实验口径收紧：窗口 20、阈值 0.5、
+# open 5s——真实部署可用更大窗口。
+model_list:
+  - model_name: cb503
+    deployments:
+      - alias: cb-mock
+        provider: openai
+        base_url: http://127.0.0.1:18090
+        upstream_model: mock-model
+  - model_name: llama-hc
+    deployments:
+      - alias: llama-hc
+        provider: llamacpp
+        base_url: http://127.0.0.1:18095
+        upstream_model: llama-hc

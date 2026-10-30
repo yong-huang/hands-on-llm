@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "minigw 限流：per key 双维令牌桶",
+    "locale": "zh-CN",
+    "viewBox": [960, 460],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "tpm-first",
+        "label": "先贵后贱",
+        "focus": ["client", "buckets", "upstream"],
+        "note": "TPM 先扣（单笔可能上千枚）再扣 RPM（1 枚），任一桶空即 429 + Retry-After。"
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "client",
+      "type": "external",
+      "label": "key 持有方",
+      "sublabel": "Bearer gw-…",
+      "pos": [10, 180],
+      "size": [140, 66],
+      "tag": "配额随 key"
+    },
+    {
+      "id": "buckets",
+      "type": "backend",
+      "label": "双维令牌桶",
+      "sublabel": "TPM 预检（字符启发式）→ RPM",
+      "pos": [210, 180],
+      "size": [200, 66],
+      "tag": "桶空 429 · 精确 Retry-After"
+    },
+    {
+      "id": "keysdb",
+      "type": "database",
+      "label": "keys.db 配额列",
+      "sublabel": "CLI --rpm / --tpm 设定",
+      "pos": [210, 350],
+      "size": [200, 66],
+      "tag": "admin 不限流"
+    },
+    {
+      "id": "upstream",
+      "type": "external",
+      "label": "mock 上游",
+      "sublabel": "超配额请求零到达",
+      "pos": [480, 180],
+      "size": [190, 66],
+      "tag": "seen 停增断言"
+    }
+  ],
+  "connections": [
+    {
+      "from": "client",
+      "to": "buckets",
+      "label": "请求",
+      "variant": "emphasis"
+    },
+    {
+      "from": "keysdb",
+      "to": "buckets",
+      "label": "配额装载",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "from": "buckets",
+      "to": "upstream",
+      "label": "双桶全过",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "四断言实测",
+      "items": [
+        "10 RPM：前 10 个 200、第 11 个 429 + Retry-After=6s，7s 回填恢复",
+        "TPM 1000：1333 预估直接 429，上游零调用（mock 计数停增）",
+        "key 隔离 + 10 把 key 恰好打满全 200（off-by-one 零漂移）"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "首跑踩坑",
+      "items": [
+        "注册表指错文件全 404——限流先于路由，404 也在花配额",
+        "429 信封带了错误码却没带 Retry-After 头——体和头是两条通道",
+        "TPM 预估用字符启发式：限流要量级正确，计费精度归实验 12"
+      ]
+    }
+  ]
+}

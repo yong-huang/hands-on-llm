@@ -1,0 +1,196 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "minigw 虚拟 API Key：认证、授权、轮换与哈希落库",
+    "locale": "zh-CN",
+    "viewBox": [
+      960,
+      460
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "request-path",
+        "label": "请求主路径",
+        "focus": [
+          "client",
+          "gw",
+          "upstream"
+        ],
+        "note": "三段闸门全过的请求才见得到上游：认证 401 → 白名单 403 → 注册表准入 404。"
+      },
+      {
+        "id": "admin-plane",
+        "label": "管理面",
+        "focus": [
+          "cli",
+          "keysdb"
+        ],
+        "note": "CLI 造/停/轮换 key；明文只在返回瞬间存在，库里只有 SHA-256。"
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "client",
+      "type": "external",
+      "label": "SDK / curl",
+      "sublabel": "Authorization: Bearer gw-…",
+      "pos": [
+        10,
+        217
+      ],
+      "size": [
+        150,
+        66
+      ],
+      "tag": "带 key 调用"
+    },
+    {
+      "id": "gw",
+      "type": "backend",
+      "label": "minigw.proxy 鉴权链",
+      "sublabel": "401 认证 → 403 白名单 → 404 准入",
+      "pos": [
+        220,
+        217
+      ],
+      "size": [
+        210,
+        66
+      ],
+      "tag": "顺序即防泄漏"
+    },
+    {
+      "id": "registry",
+      "type": "backend",
+      "label": "模型注册表",
+      "sublabel": "未登记模型 404 model_not_found",
+      "pos": [
+        220,
+        60
+      ],
+      "size": [
+        210,
+        66
+      ],
+      "tag": "实验 03"
+    },
+    {
+      "id": "upstream",
+      "type": "external",
+      "label": "三运行时上游",
+      "sublabel": ":11434 / :8081 / :8082-8083",
+      "pos": [
+        530,
+        217
+      ],
+      "size": [
+        190,
+        66
+      ],
+      "tag": "全部通过后"
+    },
+    {
+      "id": "keysdb",
+      "type": "database",
+      "label": "keys.db (sqlite)",
+      "sublabel": "SHA-256 · 白名单 · 过期/禁用位",
+      "pos": [
+        230,
+        380
+      ],
+      "size": [
+        210,
+        66
+      ],
+      "tag": "拖库不可逆"
+    },
+    {
+      "id": "cli",
+      "type": "external",
+      "label": "minigw/cli.py",
+      "sublabel": "create / list / disable / rotate",
+      "pos": [
+        10,
+        380
+      ],
+      "size": [
+        130,
+        66
+      ],
+      "tag": "管理面"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "数据面（每请求都过）",
+      "wraps": [
+        "gw",
+        "registry",
+        "upstream"
+      ],
+      "pad": 14
+    }
+  ],
+  "connections": [
+    {
+      "from": "client",
+      "to": "gw",
+      "label": "OpenAI 请求",
+      "variant": "emphasis"
+    },
+    {
+      "from": "gw",
+      "to": "registry",
+      "label": "查表准入"
+    },
+    {
+      "from": "gw",
+      "to": "upstream",
+      "label": "全部通过后转发",
+      "variant": "emphasis"
+    },
+    {
+      "from": "gw",
+      "to": "keysdb",
+      "label": "verify 哈希查表",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelAt": [
+        325,
+        330
+      ]
+    },
+    {
+      "from": "cli",
+      "to": "keysdb",
+      "label": "create / rotate",
+      "fromSide": "right",
+      "toSide": "left"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "鉴权链的顺序就是防线（验收 ① 一一对应）",
+      "items": [
+        "401 先于 403：不存在的 key 不配知道模型白名单长什么样",
+        "403 先于 404：白名单外的 key 不配知道模型存不存在",
+        "全过才触上游——上游永远看不到未授权流量"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "首跑踩坑",
+      "items": [
+        "lab 缩进把测试写进了 with 外——client 已关闭，全部请求报 Cannot send",
+        "轮换 = 旧 key 立即禁用 + 新 key 继承白名单，5 连发 401 是验收线",
+        "哈希落库让 dump 泄漏测试（断言 ③）成为可能，明文只活在 create 那一次打印"
+      ]
+    }
+  ]
+}

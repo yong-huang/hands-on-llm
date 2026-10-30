@@ -1,0 +1,12 @@
+# 实验 13 价目表：$/1M tokens（虚构单价——本机模型免费，但计价引擎要当真钱跑）。
+# mock 模型给个便于心算的单价：输入 $2/M、输出 $8/M → usage 1/2 = $0.000018/请求
+prices:
+  mock-model:
+    input_per_m: 2.0
+    output_per_m: 8.0
+  ledger-mock:
+    input_per_m: 2.0
+    output_per_m: 8.0
+  qwen3:4b:
+    input_per_m: 0.5
+    output_per_m: 1.5

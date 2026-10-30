@@ -1,0 +1,172 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "minigw 熔断与健康检查：三态机与探活巡检",
+    "locale": "zh-CN",
+    "viewBox": [
+      960,
+      480
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "breaker",
+        "label": "熔断线",
+        "focus": [
+          "gw",
+          "machine",
+          "mock"
+        ],
+        "note": "窗口错误率超阈 → open 快速失败；half_open 放行恰一个探测。"
+      },
+      {
+        "id": "health",
+        "label": "探活线",
+        "focus": [
+          "monitor",
+          "mock",
+          "llama"
+        ],
+        "note": "巡检员周期戳健康端点：死进程即刻摘出路由候选集，恢复即刻归还。"
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "gw",
+      "type": "backend",
+      "label": "minigw 路由",
+      "sublabel": "候选集过滤 → 熔断闸门",
+      "pos": [
+        10,
+        150
+      ],
+      "size": [
+        180,
+        66
+      ],
+      "tag": "0.6ms 快速失败"
+    },
+    {
+      "id": "machine",
+      "type": "database",
+      "label": "三态熔断器",
+      "sublabel": "closed→open→half_open",
+      "pos": [
+        10,
+        330
+      ],
+      "size": [
+        180,
+        66
+      ],
+      "tag": "窗口 20 · 阈 0.5 · open 5s"
+    },
+    {
+      "id": "monitor",
+      "type": "backend",
+      "label": "探活巡检员",
+      "sublabel": "周期 GET /health · 摘除/归还",
+      "pos": [
+        370,
+        330
+      ],
+      "size": [
+        190,
+        66
+      ],
+      "tag": "周期 3s · 2.0s 恢复"
+    },
+    {
+      "id": "mock",
+      "type": "external",
+      "label": "cb-mock :18090",
+      "sublabel": "错误率 100% 靶子",
+      "pos": [
+        230,
+        60
+      ],
+      "size": [
+        190,
+        66
+      ],
+      "tag": "计数停增断言"
+    },
+    {
+      "id": "llama",
+      "type": "external",
+      "label": "llama-hc :18095",
+      "sublabel": "独立 llama-server（可 kill）",
+      "pos": [
+        510,
+        60
+      ],
+      "size": [
+        190,
+        66
+      ],
+      "tag": "10s 摘除实测"
+    }
+  ],
+  "connections": [
+    {
+      "from": "machine",
+      "to": "gw",
+      "label": "allows/record",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "from": "monitor",
+      "to": "mock",
+      "label": "周期探活",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "from": "monitor",
+      "to": "llama",
+      "label": "探活",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "from": "gw",
+      "to": "mock",
+      "label": "透传",
+      "variant": "emphasis",
+      "fromSide": "right",
+      "toSide": "left",
+      "labelDy": -12
+    },
+    {
+      "from": "gw",
+      "to": "llama",
+      "label": "候选集过滤",
+      "fromSide": "top",
+      "toSide": "top"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "四断言实测",
+      "items": [
+        "错误率 100% 填满 20 窗口 → open，mock 计数停增（零透传）",
+        "open 期间 0.6ms 快速失败；half_open 并发 4 → 1 探测 + 3 快速失败",
+        "kill llama-server 10s 内摘除（503 no_healthy_upstream），重启 2.0s 恢复"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "首跑踩坑",
+      "items": [
+        "/health 路由函数遮蔽 create_app 的 health 参数——改名 health_mon",
+        "half_open「全部 200」的错觉——排他探测语义必是 1 成功 3 快速失败",
+        "探活循环的单次异常必须吞掉——否则巡检任务死亡、摘除永久失效"
+      ]
+    }
+  ]
+}

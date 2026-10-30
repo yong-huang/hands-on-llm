@@ -1,0 +1,13 @@
+# 实验 11 装置：canary-demo 的两个部署 = v1(stable) + v2(canary)。
+# 金丝雀配置经 POST /internal/canary 动态下发（weight/mode 可热切）。
+model_list:
+  - model_name: canary-demo
+    deployments:
+      - alias: can-v1
+        provider: openai
+        base_url: http://127.0.0.1:18090
+        upstream_model: mock-model
+      - alias: can-v2
+        provider: openai
+        base_url: http://127.0.0.1:18091
+        upstream_model: mock-model

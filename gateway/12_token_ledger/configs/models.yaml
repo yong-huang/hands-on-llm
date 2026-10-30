@@ -1,0 +1,14 @@
+# 实验 12 装置：mock（usage 形状可控）+ ollama（真 usage）双部署。
+model_list:
+  - model_name: ledger-mock
+    deployments:
+      - alias: ledger-mock
+        provider: openai
+        base_url: http://127.0.0.1:18090
+        upstream_model: mock-model
+  - model_name: ledger-ollama
+    deployments:
+      - alias: ledger-ol
+        provider: ollama
+        base_url: http://127.0.0.1:11434
+        upstream_model: qwen3:4b

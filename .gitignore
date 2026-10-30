@@ -45,3 +45,8 @@ finetune/07_ollama_package/Modelfile
 
 # archify visual-check 证据文件（可由 visual-check 重新生成）
 *.visual-check.*
+gateway/**/keys.db
+gateway/**/ledger.db
+gateway/**/usage.jsonl
+gateway/**/threshold_report.json
+gateway/**/confusion_matrix.json

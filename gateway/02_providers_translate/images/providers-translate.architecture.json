@@ -1,0 +1,244 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "minigw 多供应商协议翻译：统一 OpenAI 门面，三副原生面孔",
+    "locale": "zh-CN",
+    "viewBox": [
+      1080,
+      500
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "ollama-line",
+        "label": "ollama 线",
+        "focus": [
+          "client",
+          "gw",
+          "a1",
+          "u1"
+        ],
+        "note": "别名 qwen3:4b 命中 ollama adapter：/api/chat 原生 NDJSON 流翻译成 OpenAI chunk。"
+      },
+      {
+        "id": "mlx-line",
+        "label": "mlx 线",
+        "focus": [
+          "client",
+          "gw",
+          "a3",
+          "u3"
+        ],
+        "note": "别名 qwen3-4b-mlx 走薄适配：model 字段换成完整本地路径，keepalive 注释不穿网关。"
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "client",
+      "type": "external",
+      "label": "SDK / curl",
+      "sublabel": "只会说 OpenAI 格式",
+      "pos": [
+        10,
+        210
+      ],
+      "size": [
+        140,
+        66
+      ],
+      "tag": "统一门面"
+    },
+    {
+      "id": "gw",
+      "type": "backend",
+      "label": "minigw.proxy 路由",
+      "sublabel": "model 别名 → Provider · 默认兜底",
+      "pos": [
+        260,
+        210
+      ],
+      "size": [
+        170,
+        66
+      ],
+      "tag": "错误统一信封"
+    },
+    {
+      "id": "a1",
+      "type": "backend",
+      "label": "ollama adapter",
+      "sublabel": "/api/chat 原生 · NDJSON 流",
+      "pos": [
+        560,
+        50
+      ],
+      "size": [
+        180,
+        66
+      ],
+      "tag": "别名 qwen3:4b"
+    },
+    {
+      "id": "a2",
+      "type": "backend",
+      "label": "llama.cpp adapter",
+      "sublabel": "/completion · ChatML 手拼",
+      "pos": [
+        560,
+        210
+      ],
+      "size": [
+        180,
+        66
+      ],
+      "tag": "别名 qwen3-4b-gguf"
+    },
+    {
+      "id": "a3",
+      "type": "backend",
+      "label": "mlx adapter",
+      "sublabel": "OpenAI 兼容 · 薄适配",
+      "pos": [
+        560,
+        370
+      ],
+      "size": [
+        180,
+        66
+      ],
+      "tag": "别名 qwen3-4b-mlx"
+    },
+    {
+      "id": "u1",
+      "type": "external",
+      "label": "ollama :11434",
+      "sublabel": "qwen3:4b · 思考模型",
+      "pos": [
+        870,
+        50
+      ],
+      "size": [
+        180,
+        66
+      ],
+      "tag": "done_reason → finish"
+    },
+    {
+      "id": "u2",
+      "type": "external",
+      "label": "llama-server :8081",
+      "sublabel": "Instruct GGUF · 无视 model",
+      "pos": [
+        870,
+        210
+      ],
+      "size": [
+        180,
+        66
+      ],
+      "tag": "stop_type → finish"
+    },
+    {
+      "id": "u3",
+      "type": "external",
+      "label": "mlx_lm.server :8082",
+      "sublabel": "Instruct 4bit · 补全路径",
+      "pos": [
+        870,
+        370
+      ],
+      "size": [
+        180,
+        66
+      ],
+      "tag": "原生 OpenAI schema"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "minigw 网关 · 统一 OpenAI 门面",
+      "wraps": [
+        "gw",
+        "a1",
+        "a2",
+        "a3"
+      ],
+      "pad": 14
+    },
+    {
+      "kind": "region",
+      "label": "上游（各说各的原生话）",
+      "wraps": [
+        "u1",
+        "u2",
+        "u3"
+      ],
+      "pad": 14
+    }
+  ],
+  "connections": [
+    {
+      "from": "client",
+      "to": "gw",
+      "label": "OpenAI 请求",
+      "variant": "emphasis"
+    },
+    {
+      "from": "gw",
+      "to": "a1",
+      "label": "qwen3:4b",
+      "variant": "emphasis"
+    },
+    {
+      "from": "gw",
+      "to": "a2",
+      "label": "qwen3-4b-gguf",
+      "labelDy": 14
+    },
+    {
+      "from": "gw",
+      "to": "a3",
+      "label": "qwen3-4b-mlx"
+    },
+    {
+      "from": "a1",
+      "to": "u1",
+      "label": "原生 NDJSON",
+      "variant": "emphasis"
+    },
+    {
+      "from": "a2",
+      "to": "u2",
+      "label": "ChatML prompt"
+    },
+    {
+      "from": "a3",
+      "to": "u3",
+      "label": "补全 model 路径"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "翻译对照（探活实测）",
+      "items": [
+        "finish：done_reason / stop_type → stop·length，未知值拒绝翻译（502 协议错）",
+        "usage：eval_count、tokens_predicted 各有各的来源，统一成 OpenAI 三件套",
+        "思考：ollama message.thinking → 统一 schema 的 message.reasoning"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "首跑踩坑（全部被断言抓住）",
+      "items": [
+        "httpx 在 macOS 会吃系统代理（trust_env）——死端口被代答 502 而非 ConnectError",
+        "mlx 的 model 传短名 → 去 HF 下载报 401；必须传完整本地路径",
+        "llama.cpp 完全忽略 model 字段 →「模型不存在」只能由默认路由演示"
+      ]
+    }
+  ]
+}

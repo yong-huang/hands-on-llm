@@ -1,0 +1,22 @@
+# 实验 06 的 LB 装置：qwen-4b 背后是三个 mock 实例（固定应答 + 可控延迟），
+# 四种策略的分布断言才有干净的测量环境。load_balance 是注册表顶层默认策略，
+# 请求头 x-lb-strategy 优先级最高（lab 用它免重启切策略）。
+load_balance: round_robin
+model_list:
+  - model_name: qwen-4b
+    deployments:
+      - alias: mock-1
+        provider: openai
+        base_url: http://127.0.0.1:18090
+        upstream_model: mock-model
+        weight: 6
+      - alias: mock-2
+        provider: openai
+        base_url: http://127.0.0.1:18091
+        upstream_model: mock-model
+        weight: 3
+      - alias: mock-3
+        provider: openai
+        base_url: http://127.0.0.1:18092
+        upstream_model: mock-model
+        weight: 1

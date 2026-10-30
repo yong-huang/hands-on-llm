@@ -1,0 +1,188 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "minigw 模型注册表：虚拟模型名与部署组",
+    "locale": "zh-CN",
+    "viewBox": [
+      1080,
+      500
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "mini-line",
+        "label": "qwen-mini 线",
+        "focus": [
+          "client",
+          "gw",
+          "dmini"
+        ],
+        "note": "单部署虚拟模型：qwen-mini 直选 0.6B 小杯，路由日志记 deployment。"
+      },
+      {
+        "id": "lb-ready",
+        "label": "多部署形态",
+        "focus": [
+          "registry",
+          "d4b"
+        ],
+        "note": "qwen-4b 挂三部署，随机钩子占位——项目 06 的负载均衡策略换的就是这一格。"
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "client",
+      "type": "external",
+      "label": "SDK / curl",
+      "sublabel": "只认虚拟模型名",
+      "pos": [
+        10,
+        217
+      ],
+      "size": [
+        140,
+        66
+      ],
+      "tag": "统一门面"
+    },
+    {
+      "id": "gw",
+      "type": "backend",
+      "label": "minigw.proxy 路由",
+      "sublabel": "查注册表选部署 · 未登记 404",
+      "pos": [
+        220,
+        217
+      ],
+      "size": [
+        190,
+        66
+      ],
+      "tag": "deployment 入日志"
+    },
+    {
+      "id": "registry",
+      "type": "backend",
+      "label": "minigw/registry.py",
+      "sublabel": "pydantic 校验 · 随机钩子占位",
+      "pos": [
+        490,
+        217
+      ],
+      "size": [
+        200,
+        66
+      ],
+      "tag": "别名可跨模型复用"
+    },
+    {
+      "id": "yaml",
+      "type": "database",
+      "label": "configs/models.yaml",
+      "sublabel": "model_list：虚拟名 → 部署组",
+      "pos": [
+        770,
+        217
+      ],
+      "size": [
+        190,
+        66
+      ],
+      "tag": "5 个模型名"
+    },
+    {
+      "id": "d4b",
+      "type": "external",
+      "label": "qwen-4b 部署组",
+      "sublabel": ":11434 / :8081 / :8082 三部署",
+      "pos": [
+        490,
+        60
+      ],
+      "size": [
+        200,
+        66
+      ],
+      "tag": "同底座 4B"
+    },
+    {
+      "id": "dmini",
+      "type": "external",
+      "label": "qwen-mini 部署",
+      "sublabel": "mlx-mini :8083 · 0.6B 小杯",
+      "pos": [
+        490,
+        374
+      ],
+      "size": [
+        200,
+        66
+      ],
+      "tag": "qwen3-0.6b-mlx"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "注册表：配置即路由",
+      "wraps": [
+        "registry",
+        "yaml"
+      ],
+      "pad": 14
+    }
+  ],
+  "connections": [
+    {
+      "from": "client",
+      "to": "gw",
+      "label": "OpenAI 请求",
+      "variant": "emphasis"
+    },
+    {
+      "from": "yaml",
+      "to": "registry",
+      "label": "加载 + 校验"
+    },
+    {
+      "from": "registry",
+      "to": "gw",
+      "label": "部署钩子",
+      "labelDy": 14
+    },
+    {
+      "from": "gw",
+      "to": "d4b",
+      "label": "钩子三选一",
+      "variant": "emphasis"
+    },
+    {
+      "from": "gw",
+      "to": "dmini",
+      "label": "单部署直选"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "注册表三职责（验收 ①②③ 各对一条）",
+      "items": [
+        "聚合：/v1/models 只暴露虚拟模型名，不泄露部署与内部路径",
+        "准入：未登记模型网关侧 404 model_not_found，一个字节都不触上游",
+        "路由：选择钩子随机占位（20/20 命中小杯、30 次散布三部署），策略位留给实验 06"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "首跑踩坑（全部被断言抓住）",
+      "items": [
+        "llama.cpp 预算耗尽的 stop_type 是 limit 不是 length——映射表缺值被拒译 502",
+        "lab 的 all(生成器) 短路：第 9 个请求失败后 21 个根本没发，先收全状态再断言",
+        "0.6B 小杯也是思考模型：24 预算正文为空，路由断言只看部署命中不受影响"
+      ]
+    }
+  ]
+}

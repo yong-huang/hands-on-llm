@@ -1,0 +1,209 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "minigw 韧性层：失败分类、退避重试与回退链",
+    "locale": "zh-CN",
+    "viewBox": [
+      960,
+      520
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "retry-line",
+        "label": "重试线",
+        "focus": [
+          "client",
+          "gw",
+          "mocka"
+        ],
+        "note": "5xx/429/连接错可重试：退避或尊重 Retry-After 后再打同一部署。"
+      },
+      {
+        "id": "fallback-line",
+        "label": "回退与收尾",
+        "focus": [
+          "gw",
+          "mockb",
+          "tail"
+        ],
+        "note": "重试耗尽换下一部署；流式提交后断流绝不重试，只发 error 收尾。"
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "client",
+      "type": "external",
+      "label": "SDK / curl",
+      "sublabel": "只看到最终结果",
+      "pos": [
+        10,
+        217
+      ],
+      "size": [
+        140,
+        66
+      ],
+      "tag": "max_attempts=3"
+    },
+    {
+      "id": "gw",
+      "type": "backend",
+      "label": "minigw 韧性层",
+      "sublabel": "失败分类 · 幂等边界",
+      "pos": [
+        210,
+        217
+      ],
+      "size": [
+        180,
+        66
+      ],
+      "tag": "首字节提交前可重试"
+    },
+    {
+      "id": "classify",
+      "type": "backend",
+      "label": "失败分类器",
+      "sublabel": "429/5xx/连接错 → 重试",
+      "pos": [
+        210,
+        374
+      ],
+      "size": [
+        190,
+        66
+      ],
+      "tag": "4xx 直接换部署"
+    },
+    {
+      "id": "backoff",
+      "type": "backend",
+      "label": "退避器",
+      "sublabel": "指数 + jitter",
+      "pos": [
+        450,
+        374
+      ],
+      "size": [
+        190,
+        66
+      ],
+      "tag": "Retry-After 优先 · 2.00s"
+    },
+    {
+      "id": "mocka",
+      "type": "external",
+      "label": "mock-a 靶子",
+      "sublabel": "fail_first_n 可编程",
+      "pos": [
+        720,
+        60
+      ],
+      "size": [
+        190,
+        66
+      ],
+      "tag": "恰好 3 次请求"
+    },
+    {
+      "id": "mockb",
+      "type": "external",
+      "label": "mock-b 后备",
+      "sublabel": "回退链下一站",
+      "pos": [
+        720,
+        217
+      ],
+      "size": [
+        190,
+        66
+      ],
+      "tag": "x-fallback-from: flaky-a"
+    },
+    {
+      "id": "tail",
+      "type": "external",
+      "label": "error 收尾",
+      "sublabel": "断流 → 尾事件 + [DONE]",
+      "pos": [
+        720,
+        374
+      ],
+      "size": [
+        190,
+        66
+      ],
+      "tag": "绝不静默截断"
+    }
+  ],
+  "connections": [
+    {
+      "from": "client",
+      "to": "gw",
+      "label": "请求",
+      "variant": "emphasis"
+    },
+    {
+      "from": "gw",
+      "to": "classify",
+      "label": "失败分类",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "from": "classify",
+      "to": "backoff",
+      "label": "重试等待",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "from": "gw",
+      "to": "mocka",
+      "label": "重试同部署",
+      "fromSide": "top",
+      "toSide": "left",
+      "variant": "emphasis"
+    },
+    {
+      "from": "gw",
+      "to": "mockb",
+      "label": "耗尽 → 回退"
+    },
+    {
+      "from": "mockb",
+      "to": "tail",
+      "label": "断流升级",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelAt": [
+        815,
+        320
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "四断言实测",
+      "items": [
+        "503×2 → 200：上游恰好 3 次请求（有界重试）",
+        "429 + Retry-After=2：上游时间戳间隔 2.00s",
+        "流式提交后断流：零重试 + error 收尾；a 全故障 → b 接管 + 降级标注"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "首跑踩坑",
+      "items": [
+        "dep.provider 是种类字符串不是实例——上游零请求全 200 的怪象",
+        "x-fallback-from 记成「回退到谁」——语义应为「从谁回退」",
+        "断流被 aiter_bytes 干净结束伪装——终止标记契约是唯一探测器"
+      ]
+    }
+  ]
+}

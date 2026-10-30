@@ -1,0 +1,165 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "minigw 准入闸门：并发上限、优先级排队与 aging",
+    "locale": "zh-CN",
+    "viewBox": [
+      960,
+      480
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "fast-path",
+        "label": "快路径",
+        "focus": [
+          "client",
+          "gate",
+          "upstream"
+        ],
+        "note": "有票且队列空：直接进——检查与拿票之间无 await，天然原子。"
+      },
+      {
+        "id": "queue-path",
+        "label": "排队线",
+        "focus": [
+          "queue",
+          "gate",
+          "upstream"
+        ],
+        "note": "无票排队：x-priority 定座次，aging 让低优先级向队首收敛（钳零）。"
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "client",
+      "type": "external",
+      "label": "SDK / curl",
+      "sublabel": "x-priority: high/normal/low",
+      "pos": [
+        10,
+        150
+      ],
+      "size": [
+        150,
+        66
+      ],
+      "tag": "到达序号 tie-break"
+    },
+    {
+      "id": "gate",
+      "type": "backend",
+      "label": "准入闸门",
+      "sublabel": "per-deployment 信号量 · 容量 2",
+      "pos": [
+        220,
+        150
+      ],
+      "size": [
+        200,
+        66
+      ],
+      "tag": "admitted 才销账"
+    },
+    {
+      "id": "queue",
+      "type": "database",
+      "label": "优先级队列",
+      "sublabel": "seq=max(0, base-等待×rate)",
+      "pos": [
+        220,
+        330
+      ],
+      "size": [
+        200,
+        66
+      ],
+      "tag": "aging 防饿死"
+    },
+    {
+      "id": "upstream",
+      "type": "external",
+      "label": "mock 上游",
+      "sublabel": "峰值在途 = 容量（实测 2）",
+      "pos": [
+        490,
+        150
+      ],
+      "size": [
+        190,
+        66
+      ],
+      "tag": "槽位黑盒变白盒"
+    },
+    {
+      "id": "fail",
+      "type": "external",
+      "label": "fail 模式背压",
+      "sublabel": "503 queue_full + Retry-After",
+      "pos": [
+        740,
+        60
+      ],
+      "size": [
+        190,
+        66
+      ],
+      "tag": "压力推回调用方"
+    }
+  ],
+  "connections": [
+    {
+      "from": "client",
+      "to": "gate",
+      "label": "请求",
+      "variant": "emphasis"
+    },
+    {
+      "from": "gate",
+      "to": "queue",
+      "label": "无票排队",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelAt": [
+        320,
+        262
+      ]
+    },
+    {
+      "from": "gate",
+      "to": "upstream",
+      "label": "持票进门",
+      "variant": "emphasis"
+    },
+    {
+      "from": "gate",
+      "to": "fail",
+      "label": "队列满/fail 模式",
+      "fromSide": "top",
+      "toSide": "bottom"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "四断言实测",
+      "items": [
+        "容量 2、8 并发：mock 峰值在途恰为 2（闸门前置生效）",
+        "8 low 排队 + 1 high 后到：high 早于 6/8 个 low（插队成功）",
+        "aging 2000/s：队尾 low 1220ms 反超 17 个晚到的 high（无饿死）"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "两个设计级踩坑",
+      "items": [
+        "fail 模式被拒请求的 finally 无条件 release——幽灵票位让容量 1 并发 2",
+        "全员同速率 aging 是无效 aging（相对顺序永不变）——序号须向最优收敛并钳零",
+        "stable sort 记不住到达顺序——tie-break 必须显式记录 arrival 序号"
+      ]
+    }
+  ]
+}

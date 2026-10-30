@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "minigw 金丝雀：粘性分桶、影子与自动回滚",
+    "locale": "zh-CN",
+    "viewBox": [960, 420],
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "canary-line",
+        "label": "放量线",
+        "focus": ["client", "canary", "v2", "v1"],
+        "note": "hash(key)%100<weight 的 key 走 v2；失败被回退链吸收，客户端无感。"
+      },
+      {
+        "id": "shadow-line",
+        "label": "影子线",
+        "focus": ["client", "canary", "v1", "v2"],
+        "note": "客户端 100% 收 v1，副本 fire-and-forget 发 v2，只计数不计成败。"
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "client",
+      "type": "external",
+      "label": "200 keys / k6",
+      "sublabel": "Bearer gw-… 粘性来源",
+      "pos": [10, 150],
+      "size": [150, 66],
+      "tag": "零漂移断言"
+    },
+    {
+      "id": "canary",
+      "type": "backend",
+      "label": "金丝雀层",
+      "sublabel": "hash 分桶 · 影子副本 · 记账",
+      "pos": [220, 150],
+      "size": [200, 66],
+      "tag": "/internal/canary 热切"
+    },
+    {
+      "id": "v1",
+      "type": "external",
+      "label": "v1 (stable)",
+      "sublabel": "can-v1 · 回退链吸收 canary 失败",
+      "pos": [500, 60],
+      "size": [190, 66],
+      "tag": "回滚归宿"
+    },
+    {
+      "id": "v2",
+      "type": "external",
+      "label": "v2 (canary)",
+      "sublabel": "can-v2 · 混沌靶子",
+      "pos": [500, 240],
+      "size": [190, 66],
+      "tag": "50% 错误注入"
+    },
+    {
+      "id": "window",
+      "type": "database",
+      "label": "错误率窗口",
+      "sublabel": "最近 30 · ≥0.3 自动暂停",
+      "pos": [750, 150],
+      "size": [180, 66],
+      "tag": "9/30 实测触发"
+    }
+  ],
+  "connections": [
+    {
+      "from": "client",
+      "to": "canary",
+      "label": "请求",
+      "variant": "emphasis"
+    },
+    {
+      "from": "canary",
+      "to": "v1",
+      "label": "stable 桶·影子",
+      "variant": "emphasis"
+    },
+    {
+      "from": "canary",
+      "to": "v2",
+      "label": "canary 桶·副本"
+    },
+    {
+      "from": "canary",
+      "to": "window",
+      "label": "主选失败信号"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "三断言实测",
+      "items": [
+        "weight=10：1000 请求占比 10.0%，200 keys 零漂移（哈希粘性）",
+        "影子：客户端 100% v1，v2 恰好 100 份副本",
+        "50% 混沌注入：9/30≥0.3 自动暂停回滚，客户端失败率 0.0%"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "语义级踩坑",
+      "items": [
+        "main() 忘了构造管理器——端点在但永远 disabled 404",
+        "自动暂停被回退链掩盖：客户端全成功窗口全干净——改盯主选失败信号",
+        "k6 单 key 粘性陷阱：stable 桶的 key 压测 = canary 零流量"
+      ]
+    }
+  ]
+}
