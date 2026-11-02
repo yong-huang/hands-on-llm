@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "minigw Admin API 与热更新：不重启的运维能力",
+    "locale": "zh-CN",
+    "viewBox": [
+      940,
+      460
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "运维"
+    },
+    {
+      "label": "Admin API"
+    },
+    {
+      "label": "热更新"
+    },
+    {
+      "label": "路由"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "ops",
+      "type": "external",
+      "label": "运维人员",
+      "sublabel": "x-admin-token",
+      "stage": 0,
+      "row": 0,
+      "tag": "独立鉴权"
+    },
+    {
+      "id": "admin",
+      "type": "backend",
+      "label": "/admin/* 路由",
+      "sublabel": "key CRUD · reload · status",
+      "stage": 1,
+      "row": 0,
+      "tag": "401 无 token"
+    },
+    {
+      "id": "reloader",
+      "type": "backend",
+      "label": "HotReloader",
+      "sublabel": "mtime 轮询 · 原子替换",
+      "stage": 2,
+      "row": 0,
+      "tag": "坏配置拒收"
+    },
+    {
+      "id": "router",
+      "type": "backend",
+      "label": "路由器",
+      "sublabel": "Registry+Providers 原子换",
+      "stage": 3,
+      "row": 0,
+      "tag": "在途不中断"
+    }
+  ],
+  "flows": [
+    {
+      "from": "ops",
+      "to": "admin",
+      "label": "POST /admin/*",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "from": "admin",
+      "to": "reloader",
+      "label": "触发 reload",
+      "route": "straight"
+    },
+    {
+      "from": "reloader",
+      "to": "router",
+      "label": "原子替换",
+      "variant": "emphasis",
+      "route": "straight"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "四断言实测",
+      "items": [
+        "新增 key 15ms 可用；无 token 401",
+        "改 models.yaml 不重启 → 新模型 200",
+        "5193 请求零错误；坏 YAML 400 + 旧配置照常"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "首跑踩坑",
+      "items": [
+        "reloader 重载了 YAML 但没更新 router.registry——热更后路由查旧表",
+        "新 deployment 的 Provider 没按需补建——500 not found",
+        "configs/models.yaml 路径拼接错误（GW_ROOT + 绝对路径 = 双根）"
+      ]
+    }
+  ]
+}

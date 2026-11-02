@@ -1,0 +1,7 @@
+templates:
+  safety-v1:
+    version: v1
+    system: "你是组织内部助手。"
+    variables: []
+latest:
+  default: safety-v1

@@ -1,0 +1,8 @@
+# 实验 23 装置：mock 部署（Admin API 热更新测试的可变配置）
+model_list:
+  - model_name: mock-model
+    deployments:
+      - alias: admin-mock
+        provider: openai
+        base_url: http://127.0.0.1:18090
+        upstream_model: mock-model

@@ -193,7 +193,9 @@ Mac 本机可跑、零云依赖，规划全文见 [`docs/llm_gateway.md`](docs/l
 | 19 | [流式安全响应变换](gateway/19_stream_transform/README.md) | 1000 次跨 chunk 剥离零失败 · JSON 重试恰 2 次 · 附加 0.15ms | ✅ |
 | 20 | [可观测基线](gateway/20_observability/README.md) | 日志 12 字段缺 0 + PII 泄漏 0 · 回放精确 1 行 · metrics+trace 贯穿 | ✅ |
 | 21-22 | [Prometheus 指标](docs/llm_gateway.md) + [中间件追踪](docs/llm_gateway.md) | 合并进项目 20 验收（counter/histogram + trace 贯穿） | ✅ |
-| 23-31 | Admin 热更 / 多实例 / MCP / 性能工程 / 🏁四方对照收官 | 每阶段一个 ⛓️ 集成点，详见清单 | ⏳ |
+| 23 | [Admin API 与热更新](gateway/23_admin_hotreload/README.md) | key 15ms 可用 · 热更新不重启 · 5193 请求零错 · 坏 YAML 拒收 | ✅ |
+| 24 | [多实例高可用](gateway/24_multi_instance/README.md) | Redis INCR 共享限流 · 跨实例缓存 · kill 接管 | ✅ |
+| 24-31 | 多实例 / MCP / 性能工程 / 🏁四方对照收官 | 每阶段一个 ⛓️ 集成点，详见清单 | ⏳ |
 
 ## 仓库结构
 

@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "minigw 多实例高可用：Redis 共享限流与缓存",
+    "locale": "zh-CN",
+    "viewBox": [1080, 420],
+    "animation": "trace",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    { "id": "client", "type": "external", "label": "调用方", "sublabel": "同一把 key", "pos": [10, 100], "size": [140, 66], "tag": "轮流打两实例" },
+    { "id": "gw1", "type": "backend", "label": "minigw :8000", "sublabel": "实例 1", "pos": [220, 40], "size": [170, 66], "tag": "限流+缓存" },
+    { "id": "gw2", "type": "backend", "label": "minigw :8001", "sublabel": "实例 2", "pos": [220, 200], "size": [170, 66], "tag": "kill 接管" },
+    { "id": "redis", "type": "database", "label": "Redis :6379", "sublabel": "INCR 限流 · SETEX 缓存", "pos": [470, 120], "size": [190, 66], "tag": "共享状态" },
+    { "id": "mock", "type": "external", "label": "mock 上游", "sublabel": ":18090", "pos": [730, 120], "size": [160, 66], "tag": "共用" }
+  ],
+  "connections": [
+    { "from": "client", "to": "gw1", "label": "请求轮询", "variant": "emphasis" },
+    { "from": "client", "to": "gw2", "label": "请求轮询" },
+    { "from": "gw1", "to": "redis", "label": "INCR/SETEX", "variant": "emphasis" },
+    { "from": "gw2", "to": "redis", "label": "INCR/SETEX" },
+    { "from": "gw1", "to": "mock", "label": "转发" },
+    { "from": "gw2", "to": "mock", "label": "转发" }
+  ],
+  "cards": [
+    { "dot": "emerald", "title": "三断言实测", "items": [
+      "10 RPM 双实例轮流打：第 11 个 429（内存版此场景必漏）",
+      "实例 1 写缓存 → 实例 2 命中（跨实例共享）",
+      "kill 实例 1 → 实例 2 接管 5 请求全 200"
+    ]},
+    { "dot": "amber", "title": "首跑踩坑", "items": [
+      "create_app 参数错位连续第四篇：redis_limiter/redis_cache 落到 None",
+      "② 测试复用 ① 的 key——① 已耗尽配额导致 ② 429",
+      "Redis 挂了 fail-open：可用性优先于配额精度"
+    ]}
+  ]
+}

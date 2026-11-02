@@ -30,6 +30,7 @@ from .cache_exact import ExactCache, normalize_key, synth_stream_from_response
 from .cache_semantic import SemanticCache
 from .transform import ThinkStripper, validate_json
 from .guard_injection import InjectionGuard
+from .hotreload import AdminTokenStore, HotReloader, key_crud
 from .prompt_tpl import PromptDecorator, TemplateError, TemplateRegistry
 from .guard_pii import PIISanitizer
 from .health import HealthMonitor
@@ -38,6 +39,7 @@ from .billing import BudgetLedger, PricingEngine, RealClock
 from .lb import LoadBalancer, STRATEGIES
 from .ledger import TokenCounter, TokenLedger, usage_of
 from .obs_logging import UsageLogger
+from .redis_state import RedisCache, RedisRateLimiter
 from .ratelimit import RateLimiter, estimate_tokens
 from .providers import ProviderConfig, build_providers, pick_provider
 from .providers.base import GatewayError
@@ -149,6 +151,8 @@ def create_app(configs: list[ProviderConfig], registry=None,
                injection: InjectionGuard | None = None,
                decorator: PromptDecorator | None = None,
                transform_enabled: bool = False,
+               admin_store: AdminTokenStore | None = None,
+               reloader: HotReloader | None = None,
                ledger: TokenLedger | None = None,
                counter: TokenCounter | None = None,
                max_ctx: int = 32768,
@@ -156,7 +160,9 @@ def create_app(configs: list[ProviderConfig], registry=None,
                budgets: BudgetLedger | None = None,
                cache: ExactCache | None = None,
                sem_cache: SemanticCache | None = None,
-               usage_log: UsageLogger | None = None) -> FastAPI:
+               usage_log: UsageLogger | None = None,
+               redis_limiter: RedisRateLimiter | None = None,
+               redis_cache: RedisCache | None = None) -> FastAPI:
     policy = policy or RetryPolicy(max_attempts=1)
     router = _Router(configs, registry, default_strategy)
     store = KeyStore(keys_db) if keys_db else None
@@ -187,11 +193,16 @@ def create_app(configs: list[ProviderConfig], registry=None,
     async def lifespan(app: FastAPI):
         if health_mon:
             health_mon.start()
+        if reloader:
+            import asyncio as _aio
+            reloader.start_polling(_aio.get_event_loop())
         yield
         if health_mon:
             await health_mon.stop()
         if sem_cache:
             await sem_cache.aclose()
+        if reloader:
+            reloader.stop_polling()
         for p in set(router.providers.values()):
             await p.aclose()
 
@@ -249,6 +260,82 @@ def create_app(configs: list[ProviderConfig], registry=None,
                   f"minigw_uptime_seconds {time.time() - _metrics_started:.0f}"]
         return Response("\n".join(lines) + "\n", media_type="text/plain")
 
+    # ---- Admin API（独立 token 鉴权）---------------------------------------
+    admin_key_header = "x-admin-token"
+
+    def _admin_ok(request: Request) -> bool:
+        if admin_store is None:
+            return False
+        return admin_store.verify(request.headers.get(admin_key_header, ""))
+
+    @app.post("/admin/keys")
+    async def admin_create_key(request: Request):
+        if not _admin_ok(request):
+            return JSONResponse({"error": {"message": "unauthorized",
+                "code": "unauthorized"}}, status_code=401)
+        body = await request.json()
+        result = key_crud(store, "create", **body)
+        return result
+
+    @app.get("/admin/keys")
+    async def admin_list_keys(request: Request):
+        if not _admin_ok(request):
+            return JSONResponse({"error": {"message": "unauthorized",
+                "code": "unauthorized"}}, status_code=401)
+        return key_crud(store, "list")
+
+    @app.post("/admin/keys/disable")
+    async def admin_disable_key(request: Request):
+        if not _admin_ok(request):
+            return JSONResponse({"error": {"message": "unauthorized",
+                "code": "unauthorized"}}, status_code=401)
+        body = await request.json()
+        return key_crud(store, "disable", **body)
+
+    @app.post("/admin/reload")
+    async def admin_reload(request: Request):
+        if not _admin_ok(request):
+            return JSONResponse({"error": {"message": "unauthorized",
+                "code": "unauthorized"}}, status_code=401)
+        if reloader is None:
+            return JSONResponse({"error": {"message": "reloader not configured",
+                "code": "disabled"}}, status_code=404)
+        errors = reloader.check_and_reload()
+        if errors:
+            return JSONResponse({"error": {"message": str(errors),
+                "code": "reload_failed"}}, status_code=400,
+                headers={"x-reload": "failed"})
+        # 热更新核心：用新配置重建 Registry AND Providers，原子替换到 router
+        if "models" in reloader.current:
+            from .registry import Registry as _R
+            from .providers import ProviderConfig as _PC, build_providers as _bp
+            from .providers.openai_compat import OpenAICompatProvider as _OCP
+            new_reg = _R.load(reloader.paths["models"])
+            router.registry = new_reg
+            router.by_name = new_reg.by_name
+            # 为新 deployment 补建 Provider 实例（跳过已有的）
+            for entry in new_reg.config.model_list:
+                for dep in entry.deployments:
+                    if dep.alias not in router.providers:
+                        kind = dep.provider
+                        if kind == "openai":
+                            router.providers[dep.alias] = _OCP(dep.base_url)
+                        elif kind == "ollama":
+                            from .providers.ollama_native import OllamaProvider
+                            router.providers[dep.alias] = OllamaProvider(dep.base_url)
+                        elif kind == "llamacpp":
+                            from .providers.llamacpp_native import LlamaCppProvider
+                            router.providers[dep.alias] = LlamaCppProvider(dep.base_url)
+        return {"ok": True, "reload_count": reloader.reload_count}
+
+    @app.get("/admin/reload/status")
+    async def admin_reload_status(request: Request):
+        if not _admin_ok(request):
+            return JSONResponse({"error": {"message": "unauthorized",
+                "code": "unauthorized"}}, status_code=401)
+        return {"reload_count": reloader.reload_count if reloader else 0,
+                "last_errors": reloader.last_error if reloader else {}}
+
     @app.get("/internal/ledger")
     async def ledger_stats() -> dict:
         return ledger.totals() if ledger else {"enabled": False}
@@ -299,7 +386,15 @@ def create_app(configs: list[ProviderConfig], registry=None,
                                 status_code=400, headers=out_headers)
         try:
             if store is not None and key_plain is not None and verdict is not None:
-                if limiter_enabled:
+                if redis_limiter is not None and verdict is not None:
+                    est = estimate_tokens(payload.get("messages", []))
+                    ok_rl, wait, which = redis_limiter.check(
+                        verdict.key_hash, verdict.rpm or 10)
+                    if not ok_rl:
+                        raise GatewayError(
+                            429, "rate_limit_error", "rate_limit_exceeded",
+                            f"redis {which.upper()} quota exceeded")
+                elif limiter_enabled:
                     est = estimate_tokens(payload.get("messages", []))
                     ok_rl, wait, which = limiter.check(
                         verdict.key_hash, est, verdict.rpm, verdict.tpm)
@@ -447,6 +542,11 @@ def create_app(configs: list[ProviderConfig], registry=None,
                 and request.headers.get("x-keep-think") != "1")
             if not payload.get("stream"):
                 sem_resp = None
+                if redis_cache is not None and cache_key:
+                    cached = redis_cache.get(cache_key)
+                    if cached is not None:
+                        out_headers["x-cache"] = "hit"
+                        return JSONResponse(cached, headers=out_headers)
                 if cache and cache_key:
                     cached = await cache.get(cache_key)
                     if cached is not None:
@@ -525,6 +625,8 @@ def create_app(configs: list[ProviderConfig], registry=None,
                     out_headers["x-cost"] = f"{spent:.6f}"
                     if remaining is not None:
                         out_headers["x-budget-remaining"] = f"{remaining:.6f}"
+                if redis_cache is not None and cache_key:
+                    redis_cache.put(cache_key, result)
                 if cache and cache_key:
                     await cache.put(cache_key, result)
                 if sem_cache is not None and cache_key:
@@ -673,8 +775,12 @@ def main() -> None:
                         help="启用注入检测规则引擎（实验 17；裁判模式见 guard_injection）")
     parser.add_argument("--pii-guard", action="store_true",
                         help="启用 PII 脱敏/还原（实验 16）")
+    parser.add_argument("--redis-url", default=None,
+                        help="Redis URL（实验 24 多实例共享限流/缓存）")
     parser.add_argument("--usage-log", default=None,
                         help="usage.jsonl 路径（实验 20 结构化日志）")
+    parser.add_argument("--admin-token", default=None,
+                        help="Admin API token（实验 23；不设则 admin 路由 404）")
     parser.add_argument("--prices-yaml", default=None,
                         help="价目表路径（实验 13 计价与预算）")
     parser.add_argument("--rate-limit", action="store_true",
@@ -737,6 +843,24 @@ def main() -> None:
     br = CircuitBreaker(args.breaker_window, args.breaker_threshold,
                         args.breaker_open_seconds) if args.breaker else None
     canary_mgr = CanaryManager()  # 金丝雀管理器常驻（/internal/canary 热切）
+    admin_store = AdminTokenStore(args.admin_token) if args.admin_token else None
+    reloader = None
+    if admin_store:
+        _reload_paths = {}
+        if args.templates_yaml:
+            _reload_paths["templates"] = args.templates_yaml
+        if args.registry:
+            _reload_paths["models"] = args.registry
+        if _reload_paths:
+            def _validate(name, raw):
+                from .registry import RegistryConfig
+                if name == "models":
+                    RegistryConfig.model_validate(raw)
+                return raw
+            reloader = HotReloader(_reload_paths, _validate)
+            errs = reloader.load_all()
+            if errs:
+                raise SystemExit(f"config load errors: {errs}")
     hm = None
     if args.health_interval > 0:
         targets = {alias: (cfg.base_url, cfg.kind)
@@ -761,11 +885,14 @@ def main() -> None:
     decorator = PromptDecorator(TemplateRegistry(args.templates_yaml)) \
         if args.templates_yaml else None
     transform_enabled = args.transform
+    redis_limiter = RedisRateLimiter(args.redis_url) if args.redis_url else None
+    redis_cache = RedisCache(args.redis_url) if args.redis_url else None
     uvicorn.run(create_app(configs, registry, args.keys_db, args.lb, policy, br, hm,
                            args.rate_limit, gate, canary_mgr, pii_guard,
-                           injection_guard, decorator, transform_enabled, ledger,
-                           counter, args.max_ctx, pricing, budgets, cache,
-                           sem_cache, usage_log),
+                           injection_guard, decorator, transform_enabled,
+                           admin_store, reloader, ledger, counter,
+                           args.max_ctx, pricing, budgets, cache, sem_cache,
+                           usage_log, redis_limiter, redis_cache),
                 host=args.host, port=args.port,
                 log_level="warning", access_log=False)
 
