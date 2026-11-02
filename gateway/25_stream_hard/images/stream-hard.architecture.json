@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "minigw 流式深水区：取消传播与边界重组",
+    "locale": "zh-CN",
+    "viewBox": [
+      760,
+      300
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "client",
+      "type": "external",
+      "label": "curl --max-time 1s",
+      "sublabel": "中途断连",
+      "pos": [
+        10,
+        100
+      ],
+      "size": [
+        180,
+        66
+      ],
+      "tag": "取消传播"
+    },
+    {
+      "id": "gw",
+      "type": "backend",
+      "label": "minigw relay",
+      "sublabel": "CancelledError → aclose",
+      "pos": [
+        280,
+        100
+      ],
+      "size": [
+        190,
+        66
+      ],
+      "tag": "边界重组 100/100"
+    },
+    {
+      "id": "mock",
+      "type": "external",
+      "label": "mock 上游",
+      "sublabel": "chunk 停增 5==5",
+      "pos": [
+        550,
+        100
+      ],
+      "size": [
+        180,
+        66
+      ],
+      "tag": "省算力"
+    }
+  ],
+  "connections": [
+    {
+      "from": "client",
+      "to": "gw",
+      "label": "流式请求",
+      "variant": "emphasis"
+    },
+    {
+      "from": "gw",
+      "to": "mock",
+      "label": "上游流",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "四断言",
+      "items": [
+        "curl 1s 断连 → mock chunk 停增（取消传播到位）",
+        "跨 chunk 重组 100/100 · SSE 注释行正确忽略",
+        "慢流 5s 间隔 → 客户端 3s 不阻塞"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "核心机制",
+      "items": [
+        "取消传播：CancelledError → adapter aclose → ollama 停止",
+        "SSE 边界：decoder 按 \\n\\n 切事件，不完整不下发"
+      ]
+    }
+  ]
+}

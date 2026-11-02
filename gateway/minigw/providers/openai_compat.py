@@ -41,7 +41,13 @@ class OpenAICompatProvider(Provider):
                                            resp.headers.get("retry-after"))
         data = resp.json()
         data["model"] = alias  # 不向客户端泄露服务器内部路径
-        return UnifiedChatResponse.model_validate(data).model_dump()
+        result = UnifiedChatResponse.model_validate(data).model_dump()
+        # tool_calls 不在 UnifiedMessage schema 内——手动透传
+        for ch in result.get("choices", []):
+            orig_tc = data.get("choices", [{}])[ch.get("index", 0)].get("message", {}).get("tool_calls")
+            if orig_tc:
+                ch["message"]["tool_calls"] = orig_tc
+        return result
 
     async def stream(self, payload: dict, upstream_model: str) -> AsyncIterator[bytes]:
         rid = new_response_id("ml")
@@ -79,6 +85,8 @@ class OpenAICompatProvider(Provider):
                             yield sse_bytes(chunk(alias, rid, delta={"role": delta["role"]}))
                         if delta.get("reasoning"):
                             yield sse_bytes(chunk(alias, rid, delta={"reasoning": delta["reasoning"]}))
+                        if delta.get("tool_calls"):
+                            yield sse_bytes(chunk(alias, rid, delta={"tool_calls": delta["tool_calls"]}))
                         if delta.get("content"):
                             yield sse_bytes(chunk(alias, rid, delta={"content": delta["content"]}))
                         if choice.get("finish_reason"):

@@ -32,7 +32,7 @@ from fastapi.responses import JSONResponse, Response, StreamingResponse
 
 FIXED_CONTENT = "mock ok"
 _state = {"cfg": {}, "seen": 0, "since_cfg": 0, "injected": 0,
-          "inflight_now": 0, "req_times": []}
+          "inflight_now": 0, "chunks_sent": 0, "req_times": []}
 _lock = asyncio.Lock()
 
 
@@ -56,7 +56,7 @@ def create_app() -> FastAPI:
     @app.get("/stats")
     async def stats() -> dict:
         return {"seen": _state["seen"], "injected": _state["injected"],
-                "inflight_now": _state["inflight_now"],
+                "inflight_now": _state["inflight_now"], "chunks_sent": _state["chunks_sent"],
                 "req_times": _state["req_times"][-10:], "cfg": _cfg()}
 
     @app.post("/config")
@@ -64,6 +64,11 @@ def create_app() -> FastAPI:
         body = await request.json()
         await _set_config(body)
         return {"ok": True, "cfg": _cfg()}
+
+    @app.post("/reset-stats")
+    async def reset_stats():
+        _state["chunks_sent"] = 0
+        return {"ok": True}
 
     @app.post("/reset")
     async def reset() -> dict:
@@ -126,6 +131,19 @@ def create_app() -> FastAPI:
                                 headers={"Retry-After": "2"})
 
         if not stream:
+            if cfg.get("tool_call_mode"):
+                tc = [{"id": "call_1", "type": "function",
+                       "function": {"name": "get_weather",
+                                    "arguments": '{"city": "北京"}'}}]
+                return JSONResponse({
+                    "id": "chatcmpl-mock-001", "object": "chat.completion",
+                    "created": int(time.time()), "model": payload.get("model", "mock"),
+                    "choices": [{"index": 0,
+                                 "message": {"role": "assistant", "content": "",
+                                             "tool_calls": tc},
+                                 "finish_reason": "tool_calls"}],
+                    "usage": {"prompt_tokens": 1, "completion_tokens": 2, "total_tokens": 3},
+                })
             return JSONResponse({
                 "id": "chatcmpl-mock-001", "object": "chat.completion",
                 "created": int(time.time()), "model": payload.get("model", "mock-model"),
@@ -141,6 +159,26 @@ def create_app() -> FastAPI:
         async def sse():
             _state["injected"] += 1 if (interval or cfg.get("trunc_stream")
                                         or cfg.get("malformed_sse")) else 0
+            if cfg.get("tool_call_mode"):
+                # 流式 tool_calls：两条增量 + finish
+                tc_chunks = [
+                    {"id": "call_1", "type": "function",
+                     "function": {"name": "get_weather", "arguments": '{"ci'}},
+                    {"id": "call_1", "type": "function",
+                     "function": {"name": "get_weather", "arguments": 'ty": "北京"}'}},
+                ]
+                for tc in tc_chunks:
+                    chunk_obj = {"id": "chatcmpl-mock-001", "object": "chat.completion.chunk",
+                                 "model": payload.get("model", "mock"),
+                                 "choices": [{"index": 0, "delta": {"tool_calls": [tc]},
+                                              "finish_reason": None}]}
+                    yield f"data: {json.dumps(chunk_obj)}\n\n".encode()
+                fin = {"id": "chatcmpl-mock-001", "object": "chat.completion.chunk",
+                       "model": payload.get("model", "mock"),
+                       "choices": [{"index": 0, "delta": {}, "finish_reason": "tool_calls"}]}
+                yield f"data: {json.dumps(fin)}\n\n".encode()
+                yield b"data: [DONE]\n\n"
+                return
             if cfg.get("malformed_sse"):
                 for line in ("garbage line one", "another garbage"):
                     yield f"{line}\n\n".encode()
@@ -151,6 +189,7 @@ def create_app() -> FastAPI:
                     return  # 只发 2/5 块就断，[DONE] 永不到
                 if interval:
                     await asyncio.sleep(interval)
+                _state["chunks_sent"] += 1
                 piece = {"id": "chatcmpl-mock-001", "object": "chat.completion.chunk",
                          "model": payload.get("model", "mock-model"),
                          "choices": [{"index": 0,

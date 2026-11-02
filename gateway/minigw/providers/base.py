@@ -27,6 +27,7 @@ class UnifiedMessage(BaseModel):
     role: str = "assistant"
     content: str = ""
     reasoning: str | None = None  # 思考模型的思考文本（ollama thinking → 这里）
+    tool_calls: list | None = None  # OpenAI tool_calls（实验 26 透传）
 
 
 class UnifiedChoice(BaseModel):
