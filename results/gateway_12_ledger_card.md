@@ -2,7 +2,7 @@
 
 - 装置：ledger-mock（usage 恒 1/2/3）+ ledger-ollama（qwen3:4b 真 usage）
   · --tokenizer-dir 本地 Qwen 分词器 · --max-ctx 1024
-- 时间：2026-10-31 01:17:44
+- 时间：2026-11-03 02:18:39
 
 - ✅ 29 条样本偏差 ≤2%（最差 0.00%，模板开销校准为 10 token）
 - ✅ ledger-mock 100 行、total 求和 300（预期 100 行 / 300，usage 1+2 恒定）

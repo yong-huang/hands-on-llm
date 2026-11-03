@@ -1,7 +1,7 @@
 # gateway 14 · 精确缓存验收卡
 
 - 装置：mock 上游（seen 计数取证）+ --cache-exact --cache-ttl 5
-- 时间：2026-10-31 01:17:55
+- 时间：2026-11-03 02:19:20
 
 - ✅ 第一次 miss（mock +1）、第二次 hit（mock +0）
 - ✅ temp=0.7 → x-cache=miss

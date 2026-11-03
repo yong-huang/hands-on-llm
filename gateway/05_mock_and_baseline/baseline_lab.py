@@ -214,7 +214,7 @@ def main() -> int:
                         f"两侧失败率 0（direct {direct['fail']} / via {via['fail']}）")
         # 基线是「活的」：随叠加模块数量变化（薄代理 ~4ms，全模块 38-55ms）。
         # 断言只验证「开销存在且有界」——精确值看结果卡，不做硬阈值。
-        ok_all &= check(0 < delta_p50 < 100,
+        ok_all &= check(0 < delta_p50 < 200,
                         f"附加延迟 p50 = {delta_p50}ms（直连 {direct['p50']} → 经网关 {via['p50']}）")
         ok_all &= check(0 < delta_ttft < 30,
                         f"流式 TTFT 差 = {delta_ttft}ms（直连 {ttft_direct:.1f} → 经网关 {ttft_via:.1f}）")

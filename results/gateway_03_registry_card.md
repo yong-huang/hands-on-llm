@@ -1,7 +1,7 @@
 # gateway 03 · 模型注册表验收卡（聚合 / 准入 / 虚拟模型路由）
 
 - 网关：http://127.0.0.1:8000（minigw 0.3.0，--registry configs/models.yaml）
-- 时间：2026-10-31 01:16:19
+- 时间：2026-11-03 02:16:50
 - 注册表：qwen-4b（3 部署）· qwen-mini（0.6B 小杯 :8083）· 三个原始别名单部署保留
 
 - ✅ 5 个模型名全部可见（['qwen-4b', 'qwen-mini', 'qwen3-4b-gguf', 'qwen3-4b-mlx', 'qwen3:4b']）

@@ -2,7 +2,7 @@
 
 - 网关：http://127.0.0.1:8000（minigw 0.2.0，三条路由）+ 故障网关 http://127.0.0.1:8002
 - 上游：ollama :11434（qwen3:4b 思考）· llama-server :8081（Instruct GGUF）· mlx_lm.server :8082（Instruct 4bit）
-- 时间：2026-10-31 01:15:58
+- 时间：2026-11-03 02:16:25
 
 ## 验收 ①：三供应商 × 10 条中英请求 → 统一 OpenAI schema（pydantic 全过）
 

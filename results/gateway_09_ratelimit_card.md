@@ -1,7 +1,7 @@
 # gateway 09 · 限流验收卡（RPM/TPM 双维令牌桶 · per key）
 
 - 装置：注册表网关 + --rate-limit；配额在 keys.db（CLI --rpm/--tpm 可设）
-- 时间：2026-10-31 01:17:05
+- 时间：2026-11-03 02:17:45
 
 - ✅ 前 10 个 全 200；第 11 个 → 429 rate_limit_exceeded Retry-After=6s
 - ✅ 等 7s 回填 → 200（桶恢复）

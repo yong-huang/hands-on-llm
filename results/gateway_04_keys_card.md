@@ -1,7 +1,7 @@
 # gateway 04 · 虚拟 API Key 验收卡（认证 / 授权 / 轮换 / 哈希落库）
 
 - 网关：http://127.0.0.1:8000（minigw 0.3.0，--registry + --keys-db）
-- 时间：2026-10-31 01:16:23
+- 时间：2026-11-03 02:16:56
 - key：admin(*) · mini-only(qwen-mini) · expired(已过期) · 轮换一次 · 禁用一次
 
 - ✅ 无 key → 401 missing
