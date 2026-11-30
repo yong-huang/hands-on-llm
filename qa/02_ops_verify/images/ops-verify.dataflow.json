@@ -1,0 +1,242 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "算子正确性验证框架：从输入用例到结论分级",
+    "locale": "zh-CN",
+    "viewBox": [
+      853,
+      530
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "输入（YAML）"
+    },
+    {
+      "label": "被测实现"
+    },
+    {
+      "label": "参考与比对"
+    },
+    {
+      "label": "产出"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "cases",
+      "type": "database",
+      "label": "输入用例表",
+      "sublabel": "cases.yaml · 7 类输入",
+      "stage": 0,
+      "row": 1,
+      "width": 112
+    },
+    {
+      "id": "tol",
+      "type": "database",
+      "label": "容差",
+      "sublabel": "tolerance.yaml · 按 op/impl/dtype",
+      "stage": 0,
+      "row": 2,
+      "width": 150
+    },
+    {
+      "id": "mlx",
+      "type": "backend",
+      "label": "MLX 内置算子",
+      "sublabel": "softmax / rms_norm / matmul …",
+      "stage": 1,
+      "row": 0,
+      "width": 120
+    },
+    {
+      "id": "mps",
+      "type": "backend",
+      "label": "torch MPS 算子",
+      "sublabel": "同一批算子的 Metal 后端",
+      "stage": 1,
+      "row": 1,
+      "width": 120
+    },
+    {
+      "id": "metal",
+      "type": "backend",
+      "label": "手写 Metal kernel",
+      "sublabel": "冒充厂商算子 · 4 个变异体",
+      "stage": 1,
+      "row": 2,
+      "width": 120
+    },
+    {
+      "id": "ref",
+      "type": "backend",
+      "label": "参考实现",
+      "sublabel": "torch CPU fp64",
+      "stage": 2,
+      "row": 0,
+      "width": 150
+    },
+    {
+      "id": "cmp",
+      "type": "backend",
+      "label": "compare.py",
+      "sublabel": "MaxAbsErr / RelL2 / ULP / Cosine",
+      "stage": 2,
+      "row": 1,
+      "width": 150
+    },
+    {
+      "id": "verdict",
+      "type": "backend",
+      "label": "分级判定",
+      "sublabel": "EXACT / PASS / FAIL / CRASH",
+      "stage": 3,
+      "row": 1,
+      "width": 130
+    },
+    {
+      "id": "pytest",
+      "type": "external",
+      "label": "pytest 矩阵",
+      "sublabel": "426 条 · 1.3 秒",
+      "stage": 3,
+      "row": 0,
+      "width": 130
+    },
+    {
+      "id": "card",
+      "type": "external",
+      "label": "数据卡",
+      "sublabel": "误差表 + 变异体检出表",
+      "stage": 3,
+      "row": 2,
+      "width": 130
+    }
+  ],
+  "flows": [
+    {
+      "id": "cases-mlx",
+      "from": "cases",
+      "to": "mlx",
+      "label": "造输入"
+    },
+    {
+      "id": "cases-mps",
+      "from": "cases",
+      "to": "mps",
+      "label": "造输入",
+      "labelDy": 13
+    },
+    {
+      "id": "cases-metal",
+      "from": "cases",
+      "to": "metal",
+      "label": "造输入"
+    },
+    {
+      "id": "cases-ref",
+      "from": "cases",
+      "to": "ref",
+      "label": "已舍入到 dtype 的输入",
+      "route": "top-channel",
+      "channelY": 112,
+      "fromSide": "top",
+      "toSide": "top",
+      "labelAt": [
+        422,
+        92
+      ]
+    },
+    {
+      "id": "mlx-cmp",
+      "from": "mlx",
+      "to": "cmp",
+      "label": "被测输出"
+    },
+    {
+      "id": "mps-cmp",
+      "from": "mps",
+      "to": "cmp",
+      "label": "被测输出",
+      "labelDy": 13
+    },
+    {
+      "id": "metal-cmp",
+      "from": "metal",
+      "to": "cmp",
+      "label": "被测输出",
+      "variant": "emphasis"
+    },
+    {
+      "id": "ref-cmp",
+      "from": "ref",
+      "to": "cmp",
+      "label": "fp64 结果",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelDy": 33
+    },
+    {
+      "id": "tol-cmp",
+      "from": "tol",
+      "to": "cmp",
+      "label": "atol + rtol",
+      "route": "bottom-channel",
+      "channelY": 434,
+      "fromSide": "bottom",
+      "toSide": "bottom",
+      "labelAt": [
+        315,
+        437
+      ]
+    },
+    {
+      "id": "cmp-verdict",
+      "from": "cmp",
+      "to": "verdict",
+      "label": "逐元素比对"
+    },
+    {
+      "id": "verdict-pytest",
+      "from": "verdict",
+      "to": "pytest",
+      "label": "断言",
+      "fromSide": "top",
+      "toSide": "bottom",
+      "labelDy": -23
+    },
+    {
+      "id": "verdict-card",
+      "from": "verdict",
+      "to": "card",
+      "label": "账本落盘",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelDy": 33
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "要记住的事实",
+      "items": [
+        "两个框架逐位一致 ≠ 互相验证：MLX 与 torch MPS 的 fp16/bf16 matmul 是同一个 Metal kernel",
+        "只测随机输入会漏掉三类缺陷：没减最大值、eps 加错位置、尾块越界读",
+        "同名 dtype 不等于同精度：MLX 的 fp32 matmul 是 fp16 精度乘"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "矩阵规模",
+      "items": [
+        "9 个算子 × 21 个（算子, 实现）组合 × 3 种 dtype × 7 类输入 = 420 格",
+        "另有 4 个变异体用例 + 2 条同 kernel 验证，共 426 条，1.3 秒跑完",
+        "参考实现吃的是已舍入到 dtype 的输入：输入量化不算实现的错"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+# =============================================================================
+# ops_suite.yaml — 实验 02：算子正确性验证套件的接线参数
+#
+# 用例矩阵（算子 × 实现 × dtype × 输入）本身是代码生成的：
+#   算子与实现   → qa/framework/ops.py 的 OPS 登记表
+#   输入用例     → qa/framework/cases.yaml（数据驱动）
+#   容差         → qa/framework/tolerance.yaml
+# 本文件只声明「跑哪些测试、产物写到哪里」。
+# =============================================================================
+pytest:
+  tests: "../tests"                 # qa 线统一的用例目录（相对本实验目录）
+  args: "-q"                        # 传给 pytest 的额外参数（并发会打散会话级账本，故不用 -n）
+results_json: "tmp/ops_results.json"   # 会话级比对账本（conftest 在 session 结束时落盘）
+junit_xml: "tmp/junit.xml"             # JUnit XML：给项目 11 的 CI 归档与项目 13 的门禁读
+tolerance: "../framework/tolerance.yaml"
+card: "../../results/stackqa_02_ops_card.md"

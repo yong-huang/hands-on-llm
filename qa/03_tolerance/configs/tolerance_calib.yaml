@@ -1,0 +1,31 @@
+# =============================================================================
+# tolerance_calib.yaml — 实验 03：容差标定参数
+#
+# 标定对象 = 项目 02 登记表里的每个（算子, 实现, dtype）组合；每个组合独立标定——
+# 同名 dtype 不等于同精度（实验 01），容差不能按 dtype 一刀切。
+# =============================================================================
+calibration:
+  n_samples: 200            # 每个组合的采样数：随机输入，逐次换种子
+  shape: [64, 2048]         # 采样输入的形状（行, 列）。元素数要多于任何测试用例：「每组最大误差」随元素数变大，
+                            # 标定形状小时上界会偏小，拿去判更大的张量必然误报
+  seed_base: 1000           # 采样种子起点；交叉验证用 seed_base + fresh_offset，两批种子不重叠
+  fresh_offset: 100000
+  z: 3.0                    # 对数尺度上取几个 σ 当上界：假设「每样本最大误差」近似对数正态
+  safety_factor: 2.0         # 上界再乘的安全系数：对数正态只是近似，尾部可能更厚
+  fresh_samples: 20         # 交叉验证：每个组合再采这么多新鲜样本，误报必须为 0
+                            # （另由 tolerance.sh 跑项目 02 全量矩阵做第二重交叉验证）
+
+experiments:
+  k_curve: {k_values: [64, 256, 1024, 4096, 8192], rows: 32}      # 误差随 K 的变化：fp32 累加 vs fp16 累加
+  logits_scan: {scales: [1, 5, 10, 20, 50, 100], seq: 256, dim: 128}   # fp16 注意力 logits 放大后的溢出扫描
+
+# torch.testing.assert_close 的默认容差（按 dtype），用于并排对照
+assert_close_defaults:
+  fp32: {atol: 1.0e-5, rtol: 1.3e-6}
+  fp16: {atol: 1.0e-5, rtol: 1.0e-3}
+  bf16: {atol: 1.0e-5, rtol: 1.6e-2}
+
+outputs:
+  tolerance: "../framework/tolerance.yaml"                      # 标定结果覆盖写回（项目 02 的套件立即生效）
+  card: "../../results/stackqa_03_tolerance_card.md"
+  samples_json: "tmp/calib_samples.json"

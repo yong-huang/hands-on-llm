@@ -1,0 +1,94 @@
+# =============================================================================
+# stack_map.yaml — 实验 01：替身芯片栈六层探查的参数与对照表
+#
+# 这个文件声明「测什么、阈值多少、每一层拿什么顶替」；stack_probe.py 只负责
+# 执行与断言，报告里的对照表也由这里的 layers 渲染出来。
+# 改阈值先改这里，不改代码——测试参数与测试逻辑分离。
+# =============================================================================
+engine:
+  model: "~/models/mlx/Qwen3-0.6B-4bit"   # 0.6B 小杯：起得快，探查层不需要大模型
+  host: 127.0.0.1
+  port: 8095                              # 避开 gateway 线的 8081/8082/8083/8090
+  ready_timeout_s: 120                    # 轮询 /v1/models 的最长等待（带超时，不裸等）
+  prompt: "用一句话说明什么是显存。"
+  max_tokens: 64
+  # 思考模型：默认开启 <think>，小 max_tokens 下 content 会是空串；请求体里带
+  # chat_template_kwargs.enable_thinking=false 关闭（gateway 线 01 踩过同一个坑）
+
+compiler:
+  atol: 1.0e-5                            # 编译前后等价性容差（fp32）
+  first_call_penalty_min: 3.0             # 编译版首调耗时 / 稳态耗时 的下限（进程内首次编译实测 5.6~6.7×，留余量）
+  base_shape: [256, 256, 256]            # 预热形状 [m, k, n]：a=(m,k) @ b=(k,n)
+  new_shapes: [[512, 512, 512], [768, 512, 256], [1024, 256, 512], [384, 640, 320]]   # 变 shape 探针（各不相同的 m/k/n）
+  nonshapeless_penalty_min: 1.5           # 默认编译：变 shape 后首调/稳态 ≥ 1.5（触发重编译）
+  shapeless_ratio_max: 0.8                # shapeless 版的首调代价 ≤ 默认版的 0.8（免重编译）
+  min_graph_nodes: 4                      # export_to_dot 导出的计算图至少 4 个算子节点
+
+ops:
+  n: 1024
+  fp32_rel_l2_tol: 1.0e-5                 # 真 fp32 算子相对 fp64 的相对 L2 误差上限
+  fp16_rel_l2_tol: 5.0e-3                 # fp16 路径：尾数 10 位，误差量级 1e-4
+  bf16_rel_l2_tol: 1.0e-1                 # bf16 路径：尾数 7 位，误差量级 1e-2
+  mlx_fp32_mm_rel_min: 1.0e-4             # MLX GPU fp32 matmul 的误差下限：实测 ~7.7e-4（fp16 精度乘）
+  fp16_representable_rel_max: 1.0e-6      # 输入可被 fp16 精确表示时误差骤降：证明误差来自乘法降精度
+
+runtime:
+  lazy_ratio_min: 100                     # 惰性求值：构图耗时 × 100 < 求值耗时
+  matmul_n: 4096
+  alloc_mib: 256                          # 内存计数器探针的分配量
+  active_growth_min_mib: 200              # eval 后 active memory 至少增长这么多
+  residual_max_mib: 10                    # del + synchronize 后回落到基线的容差
+  soft_limit_mib: 256                     # set_memory_limit 的"限额"
+  oversize_mib: 1024                      # 超限分配量：限额的 4 倍，实测仍不报错（软限制）
+
+interconnect:
+  procs: 2                                # 并发进程数（单 GPU 上共享设备）
+  n: 512
+
+# -----------------------------------------------------------------------------
+# 六层对照表：真机上是什么 → Mac 上拿什么顶替 → 测什么 / 怎么测 / 真机才有的风险
+# 报告《真机栈 ↔ MacBook 替身 ↔ 业界参照》由这里渲染。
+# -----------------------------------------------------------------------------
+layers:
+  - id: engine
+    name: SDK / 推理引擎
+    real: "vLLM 硬件插件、TensorRT-LLM、MindIE、MagicMind"
+    mac: "mlx_lm.server（OpenAI 兼容 HTTP 服务）"
+    test: "接口契约、流式行为、错误码、并发与长稳"
+    how: "起服务 → 打 /v1/models 与 /v1/chat/completions → 断言状态码与内容"
+    real_only: "多卡张量并行、PD 分离、分布式 KV 传输；Mac 单卡单进程"
+  - id: compiler
+    name: 图编译器
+    real: "nvcc / NVRTC、昇腾毕昇编译器 + GE 图引擎、沐曦 mxcc"
+    mac: "MLX 惰性计算图 + mx.compile（内核融合）+ export_to_dot（导出图）"
+    test: "编译前后等价、首调编译开销、变 shape 重编译"
+    how: "同一函数 eager / compile 双跑 allclose；首调 vs 稳态计时；shapeless 对照"
+    real_only: "产物是设备指令，有编译耗时与 tiling 策略；MLX 是即时编译的 Metal 内核"
+  - id: ops
+    name: 算子库
+    real: "cuBLAS / cuDNN、昇腾算子库（Ascend C）、寒武纪 CNNL、摩尔 muDNN、沐曦 mcDNN"
+    mac: "PyTorch MPS 后端算子 + MLX 内置算子 + mx.fast.* 融合算子 + 手写 Metal kernel"
+    test: "对标 fp64 参考的正确性与精度、输入布局 / 广播 / 边界值"
+    how: "matmul / softmax / rms_norm 在 MLX 与 torch MPS 上各跑一遍，对 CPU fp64 求相对 L2 误差"
+    real_only: "厂商算子多为手写汇编，缺陷密度远高于框架内置算子"
+  - id: runtime
+    name: Runtime
+    real: "CUDA Runtime（cudaMalloc / cudaStream）、CANN Runtime、沐曦 mcr"
+    mac: "MLX runtime（惰性求值 / eval / Stream / 内存计数器 / set_memory_limit）+ torch.mps"
+    test: "异步语义、多 Stream 并发正确性、内存上限、泄漏计数"
+    how: "构图 vs 求值计时；分配 / 释放前后读 active memory；双 Stream 写不相交区域"
+    real_only: "显存 HBM、host↔device 拷贝、多卡设备上下文；Mac 是统一内存，无拷贝"
+  - id: interconnect
+    name: 通信 / 互联
+    real: "NCCL / HCCL / MCCL / CNCL、NVLink + NVSwitch、RDMA（IB / RoCE）"
+    mac: "单 GPU：多进程共享同一设备（无互联）；RDMA 用 verbs 语义模拟器"
+    test: "设备枚举、多进程并发正确性"
+    how: "两框架各查设备数；2 进程并发算同一矩阵，与串行结果逐位比对"
+    real_only: "8 卡 NVLink 全互联 + PCIe Switch + NIC 亲和 + NUMA；集合通信的正确性与性能"
+  - id: driver
+    name: Driver / 固件 / 硬件
+    real: "nvidia-smi / mx-smi、内核驱动、固件、dmesg 设备日志"
+    mac: "IOKit 注册表（ioreg）+ system_profiler + Metal 设备信息（mx.device_info）"
+    test: "设备枚举、内存容量、资源上限、驱动连接数"
+    how: "ioreg 读驱动类名与 user client；两框架读到的推荐内存上限交叉验证"
+    real_only: "驱动安装 / 升级 / 卸载、驱动↔运行时↔固件版本矩阵、设备 reset、ECC 与降频"

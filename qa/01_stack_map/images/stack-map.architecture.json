@@ -1,0 +1,284 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "AI 推理芯片软件栈 ↔ MacBook 替身栈：六层对照",
+    "locale": "zh-CN",
+    "viewBox": [
+      1100,
+      600
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "real_engine",
+      "type": "frontend",
+      "label": "推理引擎 / SDK",
+      "sublabel": "vLLM 插件 · MindIE",
+      "pos": [
+        71,
+        76
+      ],
+      "size": [
+        380,
+        62
+      ]
+    },
+    {
+      "id": "real_compiler",
+      "type": "backend",
+      "label": "图编译器",
+      "sublabel": "融合 · 内存规划",
+      "pos": [
+        71,
+        154
+      ],
+      "size": [
+        380,
+        62
+      ]
+    },
+    {
+      "id": "real_ops",
+      "type": "backend",
+      "label": "算子库",
+      "sublabel": "cuBLAS · CNNL · muDNN",
+      "pos": [
+        71,
+        232
+      ],
+      "size": [
+        380,
+        62
+      ]
+    },
+    {
+      "id": "real_runtime",
+      "type": "backend",
+      "label": "Runtime",
+      "sublabel": "显存 · Stream · 同步",
+      "pos": [
+        71,
+        310
+      ],
+      "size": [
+        380,
+        62
+      ]
+    },
+    {
+      "id": "real_fabric",
+      "type": "messagebus",
+      "label": "通信 / 互联",
+      "sublabel": "NCCL · NVLink · RDMA",
+      "pos": [
+        71,
+        388
+      ],
+      "size": [
+        380,
+        62
+      ]
+    },
+    {
+      "id": "real_driver",
+      "type": "cloud",
+      "label": "Driver / 固件",
+      "sublabel": "nvidia-smi · dmesg",
+      "pos": [
+        71,
+        466
+      ],
+      "size": [
+        380,
+        62
+      ]
+    },
+    {
+      "id": "mac_engine",
+      "type": "frontend",
+      "label": "mlx_lm.server",
+      "sublabel": "OpenAI 兼容服务",
+      "pos": [
+        649,
+        76
+      ],
+      "size": [
+        380,
+        62
+      ]
+    },
+    {
+      "id": "mac_compiler",
+      "type": "backend",
+      "label": "mx.compile + 计算图",
+      "sublabel": "惰性图 · 内核融合",
+      "pos": [
+        649,
+        154
+      ],
+      "size": [
+        380,
+        62
+      ]
+    },
+    {
+      "id": "mac_ops",
+      "type": "backend",
+      "label": "MLX / MPS 算子",
+      "sublabel": "MLX 算子 + torch MPS 后端",
+      "pos": [
+        649,
+        232
+      ],
+      "size": [
+        380,
+        62
+      ]
+    },
+    {
+      "id": "mac_runtime",
+      "type": "backend",
+      "label": "MLX runtime",
+      "sublabel": "惰性求值 · Stream · 内存计数",
+      "pos": [
+        649,
+        310
+      ],
+      "size": [
+        380,
+        62
+      ]
+    },
+    {
+      "id": "mac_fabric",
+      "type": "messagebus",
+      "label": "单 GPU 多进程",
+      "sublabel": "无互联，共享同一设备",
+      "pos": [
+        649,
+        388
+      ],
+      "size": [
+        380,
+        62
+      ]
+    },
+    {
+      "id": "mac_driver",
+      "type": "cloud",
+      "label": "IOKit / Metal 设备",
+      "sublabel": "AGXAcceleratorG17X",
+      "pos": [
+        649,
+        466
+      ],
+      "size": [
+        380,
+        62
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "芯片公司真机栈（被测对象）",
+      "wraps": [
+        "real_engine",
+        "real_compiler",
+        "real_ops",
+        "real_runtime",
+        "real_fabric",
+        "real_driver"
+      ],
+      "pad": 16
+    },
+    {
+      "kind": "region",
+      "label": "MacBook 替身栈",
+      "wraps": [
+        "mac_engine",
+        "mac_compiler",
+        "mac_ops",
+        "mac_runtime",
+        "mac_fabric",
+        "mac_driver"
+      ],
+      "pad": 16
+    }
+  ],
+  "connections": [
+    {
+      "id": "engine-map",
+      "from": "real_engine",
+      "to": "mac_engine",
+      "label": "2.1s 就绪",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "compiler-map",
+      "from": "real_compiler",
+      "to": "mac_compiler",
+      "label": "首调 5.9×",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "ops-map",
+      "from": "real_ops",
+      "to": "mac_ops",
+      "label": "fp32 误差 7.7e-4",
+      "variant": "emphasis",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "runtime-map",
+      "from": "real_runtime",
+      "to": "mac_runtime",
+      "label": "惰性 7913×",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "fabric-map",
+      "from": "real_fabric",
+      "to": "mac_fabric",
+      "label": "2 进程逐位一致",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "driver-map",
+      "from": "real_driver",
+      "to": "mac_driver",
+      "label": "上限 51.84 GiB",
+      "fromSide": "right",
+      "toSide": "left"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "四个要记住的事实",
+      "items": [
+        "同名 dtype ≠ 同精度：MLX 的 GPU fp32 matmul 是 fp16 精度乘 + fp32 累加",
+        "释放是延迟的：del 之后要 synchronize，active memory 才回落",
+        "set_memory_limit 只是指导值：RAM 与 swap 都耗尽才报错",
+        "MPS 没有 fp64：参考实现只能走 CPU"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "探查方法",
+      "items": [
+        "每层至少一条断言，24/24 通过；阈值写在 configs/stack_map.yaml",
+        "参考实现 torch CPU fp64，被测实现在 GPU",
+        "真机才有的差异（多卡、显存、驱动版本矩阵）在报告里逐层列出"
+      ]
+    }
+  ]
+}

@@ -21,6 +21,7 @@ inference/*/outputs/
 finetune/*/tmp/
 finetune/*/outputs/
 infra/*/tmp/
+qa/*/tmp/
 *.log
 nohup.out
 

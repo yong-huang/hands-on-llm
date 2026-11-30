@@ -1,0 +1,79 @@
+# ==============================================================================
+# tolerance.yaml — 算子比对容差（实验 03 标定版，由 calibrate.py 生成，请勿手改）
+#
+# 判据与 torch.testing.assert_close 同式：|got − ref| ≤ atol + rtol · |ref|，超出的元素算超差。
+# 标定方法：每个（算子, 实现, dtype）采 200 组随机输入，对「每组最大误差」做对数正态近似，
+# 上界 = max(实测最大值, exp(μ + 3·σ)) × 安全系数 2：atol 取自 max_abs，
+# rtol 取自量级前 10% 元素上的最大相对误差（判据是逐元素的，统计量也必须是逐元素的）。
+# 同名 dtype 不等于同精度（实验 01）：条目按 op/impl/dtype 细分，default 只作兜底。
+# ==============================================================================
+
+default:
+  fp32: {atol: 9.212e-07, rtol: 3.015e-07}   # 逐元素算子（exp/gelu/silu/add）标定值的中位数
+  fp16: {atol: 4.861e-03, rtol: 9.730e-04}   # 逐元素算子（exp/gelu/silu/add）标定值的中位数
+  bf16: {atol: 3.319e-02, rtol: 7.670e-03}   # 逐元素算子（exp/gelu/silu/add）标定值的中位数
+
+overrides:
+  "softmax/mlx/fp32": {atol: 1.686e-08, rtol: 7.169e-07, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 8.432e-09, obs_max_rel_top: 3.395e-07}
+  "softmax/mlx/fp16": {atol: 5.869e-05, rtol: 5.510e-03, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 2.935e-05, obs_max_rel_top: 2.679e-03}
+  "softmax/mlx/bf16": {atol: 3.444e-04, rtol: 3.605e-02, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 1.722e-04, obs_max_rel_top: 1.682e-02}
+  "softmax/mps/fp32": {atol: 1.481e-08, rtol: 7.467e-07, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 7.404e-09, obs_max_rel_top: 3.643e-07}
+  "softmax/mps/fp16": {atol: 2.955e-05, rtol: 1.001e-03, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 1.478e-05, obs_max_rel_top: 4.878e-04}
+  "softmax/mps/bf16": {atol: 2.495e-04, rtol: 8.005e-03, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 1.220e-04, obs_max_rel_top: 3.891e-03}
+  "softmax/metal/fp32": {atol: 1.388e-07, rtol: 5.471e-06, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 6.940e-08, obs_max_rel_top: 2.735e-06}
+  "softmax/metal/fp16": {atol: 2.955e-05, rtol: 1.001e-03, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 1.478e-05, obs_max_rel_top: 4.889e-04}
+  "softmax/metal/bf16": {atol: 2.495e-04, rtol: 8.005e-03, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 1.220e-04, obs_max_rel_top: 3.891e-03}
+  "rms_norm/mlx/fp32": {atol: 3.081e-06, rtol: 4.343e-07, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 1.454e-06, obs_max_rel_top: 2.069e-07}
+  "rms_norm/mlx/fp16": {atol: 1.673e-02, rtol: 1.947e-03, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 7.749e-03, obs_max_rel_top: 9.736e-04}
+  "rms_norm/mlx/bf16": {atol: 1.327e-01, rtol: 1.573e-02, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 6.336e-02, obs_max_rel_top: 7.700e-03}
+  "rms_norm/mps/fp32": {atol: 3.081e-06, rtol: 4.343e-07, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 1.454e-06, obs_max_rel_top: 2.069e-07}
+  "rms_norm/mps/fp16": {atol: 9.586e-03, rtol: 9.824e-04, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 3.904e-03, obs_max_rel_top: 4.881e-04}
+  "rms_norm/mps/bf16": {atol: 8.277e-02, rtol: 7.825e-03, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 3.123e-02, obs_max_rel_top: 3.891e-03}
+  "rms_norm/metal/fp32": {atol: 2.274e-05, rtol: 2.774e-06, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 1.137e-05, obs_max_rel_top: 1.386e-06}
+  "rms_norm/metal/fp16": {atol: 9.587e-03, rtol: 9.828e-04, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 3.912e-03, obs_max_rel_top: 4.882e-04}
+  "rms_norm/metal/bf16": {atol: 8.277e-02, rtol: 7.826e-03, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 3.123e-02, obs_max_rel_top: 3.893e-03}
+  "layer_norm/mlx/fp32": {atol: 3.461e-06, rtol: 9.422e-07, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 1.730e-06, obs_max_rel_top: 4.711e-07}
+  "layer_norm/mlx/fp16": {atol: 1.644e-02, rtol: 3.822e-03, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 7.576e-03, obs_max_rel_top: 1.911e-03}
+  "layer_norm/mlx/bf16": {atol: 1.318e-01, rtol: 2.844e-02, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 6.008e-02, obs_max_rel_top: 1.420e-02}
+  "layer_norm/mps/fp32": {atol: 4.226e-06, rtol: 1.141e-06, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 2.113e-06, obs_max_rel_top: 5.618e-07}
+  "layer_norm/mps/fp16": {atol: 9.150e-03, rtol: 9.802e-04, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 3.906e-03, obs_max_rel_top: 4.881e-04}
+  "layer_norm/mps/bf16": {atol: 7.394e-02, rtol: 7.818e-03, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 3.125e-02, obs_max_rel_top: 3.891e-03}
+  "matmul/mlx/fp32": {atol: 1.433e-01, rtol: 7.950e-03, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 7.165e-02, obs_max_rel_top: 3.882e-03}
+  "matmul/mlx/fp16": {atol: 7.914e-02, rtol: 9.782e-04, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 3.125e-02, obs_max_rel_top: 4.881e-04}
+  "matmul/mlx/bf16": {atol: 6.406e-01, rtol: 7.797e-03, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 2.499e-01, obs_max_rel_top: 3.891e-03}
+  "matmul/mps/fp32": {atol: 1.278e-04, rtol: 8.212e-06, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 6.388e-05, obs_max_rel_top: 4.106e-06}
+  "matmul/mps/fp16": {atol: 7.914e-02, rtol: 9.782e-04, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 3.125e-02, obs_max_rel_top: 4.881e-04}
+  "matmul/mps/bf16": {atol: 6.406e-01, rtol: 7.797e-03, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 2.499e-01, obs_max_rel_top: 3.891e-03}
+  "matmul/metal/fp32": {atol: 1.278e-04, rtol: 8.212e-06, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 6.388e-05, obs_max_rel_top: 4.106e-06}
+  "matmul/metal/fp16": {atol: 7.914e-02, rtol: 9.785e-04, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 3.126e-02, obs_max_rel_top: 4.885e-04}
+  "matmul/metal/bf16": {atol: 6.406e-01, rtol: 7.796e-03, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 2.499e-01, obs_max_rel_top: 3.891e-03}
+  "sdpa/mlx/fp32": {atol: 1.011e-02, rtol: 1.411e-02, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 5.053e-03, obs_max_rel_top: 7.054e-03}
+  "sdpa/mlx/fp16": {atol: 5.531e-03, rtol: 1.032e-02, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 2.765e-03, obs_max_rel_top: 5.161e-03}
+  "sdpa/mlx/bf16": {atol: 3.333e-02, rtol: 7.674e-02, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 1.612e-02, obs_max_rel_top: 3.837e-02}
+  "sdpa/mps/fp32": {atol: 2.515e-06, rtol: 3.876e-06, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 1.258e-06, obs_max_rel_top: 1.938e-06}
+  "sdpa/mps/fp16": {atol: 3.023e-03, rtol: 9.922e-04, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 9.758e-04, obs_max_rel_top: 4.871e-04}
+  "sdpa/mps/bf16": {atol: 2.487e-02, rtol: 7.907e-03, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 7.803e-03, obs_max_rel_top: 3.891e-03}
+  "gelu/mlx/fp32": {atol: 1.091e-06, rtol: 8.834e-07, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 5.452e-07, obs_max_rel_top: 4.378e-07}
+  "gelu/mlx/fp16": {atol: 3.938e-03, rtol: 1.839e-03, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 1.922e-03, obs_max_rel_top: 9.195e-04}
+  "gelu/mlx/bf16": {atol: 1.673e-02, rtol: 1.230e-02, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 8.367e-03, obs_max_rel_top: 6.017e-03}
+  "gelu/mps/fp32": {atol: 8.368e-07, rtol: 2.800e-07, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 4.083e-07, obs_max_rel_top: 1.374e-07}
+  "gelu/mps/fp16": {atol: 1.953e-03, rtol: 9.644e-04, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 9.763e-04, obs_max_rel_top: 4.788e-04}
+  "gelu/mps/bf16": {atol: 1.554e-02, rtol: 7.557e-03, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 7.769e-03, obs_max_rel_top: 3.779e-03}
+  "silu/mlx/fp32": {atol: 7.240e-07, rtol: 3.229e-07, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 3.429e-07, obs_max_rel_top: 1.615e-07}
+  "silu/mlx/fp16": {atol: 5.785e-03, rtol: 1.943e-03, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 2.893e-03, obs_max_rel_top: 9.714e-04}
+  "silu/mlx/bf16": {atol: 3.513e-02, rtol: 1.549e-02, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 1.650e-02, obs_max_rel_top: 7.745e-03}
+  "silu/mps/fp32": {atol: 1.006e-06, rtol: 2.737e-07, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 4.840e-07, obs_max_rel_top: 1.352e-07}
+  "silu/mps/fp16": {atol: 6.115e-03, rtol: 9.602e-04, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 1.930e-03, obs_max_rel_top: 4.787e-04}
+  "silu/mps/bf16": {atol: 3.904e-02, rtol: 7.149e-03, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 1.538e-02, obs_max_rel_top: 3.574e-03}
+  "exp/mlx/fp32": {atol: 2.708e-05, rtol: 3.374e-07, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 1.354e-05, obs_max_rel_top: 1.592e-07}
+  "exp/mlx/fp16": {atol: 1.182e-01, rtol: 9.700e-04, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 5.912e-02, obs_max_rel_top: 4.713e-04}
+  "exp/mlx/bf16": {atol: 8.425e-01, rtol: 7.328e-03, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 4.213e-01, obs_max_rel_top: 3.486e-03}
+  "exp/mps/fp32": {atol: 2.708e-05, rtol: 3.374e-07, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 1.354e-05, obs_max_rel_top: 1.592e-07}
+  "exp/mps/fp16": {atol: 1.182e-01, rtol: 9.700e-04, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 5.912e-02, obs_max_rel_top: 4.713e-04}
+  "exp/mps/bf16": {atol: 8.425e-01, rtol: 7.328e-03, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 4.213e-01, obs_max_rel_top: 3.486e-03}
+  "add/mlx/fp32": {atol: 4.768e-07, rtol: 1.192e-07, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 2.384e-07, obs_max_rel_top: 5.960e-08}
+  "add/mlx/fp16": {atol: 3.906e-03, rtol: 9.761e-04, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 1.953e-03, obs_max_rel_top: 4.880e-04}
+  "add/mlx/bf16": {atol: 3.125e-02, rtol: 7.782e-03, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 1.562e-02, obs_max_rel_top: 3.891e-03}
+  "add/mps/fp32": {atol: 4.768e-07, rtol: 1.192e-07, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 2.384e-07, obs_max_rel_top: 5.960e-08}
+  "add/mps/fp16": {atol: 3.906e-03, rtol: 9.761e-04, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 1.953e-03, obs_max_rel_top: 4.880e-04}
+  "add/mps/bf16": {atol: 3.125e-02, rtol: 7.782e-03, basis: "lognormal-3sigma x2", n: 200, z: 3, safety_factor: 2, obs_max_abs: 1.562e-02, obs_max_rel_top: 3.891e-03}
