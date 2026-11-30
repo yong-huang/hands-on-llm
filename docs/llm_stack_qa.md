@@ -1,14 +1,14 @@
-# 🧪 AI 推理芯片软件栈测试 20 小项目学习清单 · Todo List（2 周面试速攻 · MacBook 替身栈）
+# 🧪 AI 推理芯片软件栈测试 20 小项目学习清单 · Todo List（2 周冲刺 · MacBook 替身栈）
 
 > 通过 20 个小项目（14 项必做 + 6 项选做，每项目 150-300 行）把「测试开发老兵」的经验迁移到 **AI 推理芯片软件栈**：
 > 画得出分层测试体系、讲得清算子/模型精度怎么验与容差怎么定、TTFT/TPOT 怎么测、性能与精度问题怎么定位、新模型怎么验兼容
-> **已对齐约束**（2026-11-30 问询）：**2 周速攻**（14 必做 + 6 选做）；语言栈 **Python 主 + C++ 辅**；
+> **已对齐约束**（2026-11-30 问询）：**2 周冲刺**（14 必做 + 6 选做）；语言栈 **Python 主 + C++ 辅**；
 > 背景 **测试开发老兵** → pytest/CI/缺陷流程从简、只做整合，火力对准芯片栈分层 / 精度校验 / 性能基准与剖析 / 大模型兼容性
 > **环境约束**：仅这台 MacBook（M5 Pro / 64GB / macOS 27.2），免费零云依赖，**没有目标芯片**——每一层都拿 Mac 上的现成件顶替
 > （MLX 当 Runtime、MPS 与手写 Metal kernel 当算子库……见下方对照表）；模型走 ModelScope，镜像走 daocloud 源，pip 走清华源
-> **串联机制**：考点驱动型——每道高频题对应一个能跑出数据的项目；全部项目共用同一个被测对象（Mac 替身栈）与同一套
-> 产物目录 `results/stackqa_*.md`，项目 14 🏁 汇成《分层测试体系蓝图》+ 30 题答案卡
-> 预计周期：2 周（每天 2-3 小时：第 1 周项目 1-7，第 2 周项目 8-14；选做 15-20 放面试后）
+> **串联机制**：问题驱动型——每个岗位核心问题对应一个能跑出数据的项目；全部项目共用同一个被测对象（Mac 替身栈）与同一套
+> 产物目录 `results/stackqa_*.md`，项目 14 🏁 汇成《分层测试体系蓝图》+ 30 问速答卡
+> 预计周期：2 周（每天 2-3 小时：第 1 周项目 1-7，第 2 周项目 8-14；选做 15-20 放冲刺后）
 
 ## 🍎 替身栈蓝图：真机栈 ↔ MacBook 对照（没有芯片，每一层拿什么顶替）
 
@@ -27,7 +27,7 @@
  CI：Jenkins / GitLab CI          →   Docker Jenkins + 双 agent（无卡容器 / 宿主机扮演"有卡节点"）    项目 11
 ```
 
-| 栈层 | 真机上是什么（业界参照） | MacBook 替身 | 在本清单里怎么用 | 真机才有的差异（面试要能讲） |
+| 栈层 | 真机上是什么（业界参照） | MacBook 替身 | 在本清单里怎么用 | 真机才有的差异（要讲得清） |
 |:---|:---|:---|:---|:---|
 | **SDK / 推理引擎** | vLLM 硬件插件（如 vllm-ascend）、TensorRT-LLM、MindIE、MagicMind | `mlx_lm.server`、`llama-server`、自研 `minivll`；可选 vLLM-Metal（项目 10，⚠️ 待装） | 当被测服务跑 E2E / 基准 / 长稳 / 兼容性矩阵 | 多卡张量并行、PD 分离、分布式 KV 传输；Mac 单卡单进程 |
 | **图编译器** | nvcc / NVRTC、昇腾毕昇编译器 + GE 图引擎、沐曦 mxcc | MLX 惰性计算图 + `mx.compile`（内核融合）+ `mx.export_to_dot`（导出计算图） | L1：编译前后等价性、融合正确性、变 shape 重编译、峰值内存 | 真机产物是设备指令，有编译耗时、tiling 与算子切分策略；MLX 是即时编译的 Metal 内核 |
@@ -39,38 +39,38 @@
 | **CI** | Jenkins / GitLab CI + 有卡机器池 | Docker 里的 Jenkins + 双 agent：`docker`（无卡容器）与 `gpu`（宿主机，扮演有卡节点） | 项目 11 | 结构同构：有卡机器是稀缺资源池，用 label 调度；无卡任务进容器 |
 | **大模型** | DeepSeek / Qwen / GLM 满血版 | 小杯 MLX 4bit：Qwen3-0.6B / 1.7B / 4B（本地已有）、GLM-4-9B-0414、DeepSeek-R1-Distill-Qwen-1.5B / 7B | 项目 9 兼容性矩阵 | 真机跑 671B MoE 与多机；Mac 跑蒸馏小杯，但「架构差异 → 兼容性」的规律相同 |
 
-> 没有真机才有的东西怎么办：能 mock 的 mock（设备丢失、OOM、加载失败），不能 mock 的写成「真机差异」笔记——项目 1、12、14 与选做 17 各留一栏，面试时主动讲「这部分我是读文档 + 模拟器学的，没碰过真卡」。
+> 没有真机才有的东西怎么办：能 mock 的 mock（设备丢失、OOM、加载失败），不能 mock 的写成「真机差异」笔记——项目 1、12、14 与选做 17 各留一栏，讲到这部分时主动说明「我是读文档 + 模拟器学的，没碰过真卡」。
 
 ## 🗺️ 知识地图
 
 ```
  替身栈与精度(01-04)            性能基准与剖析(05-08)          兼容性·CI·环境(09-12)         收官(13-14)
  栈地形图→算子验证框架→         基准工具→回归判定→            兼容矩阵→vLLM插件+无卡CI→     质量门禁→
- 容差标定→精度异常定位          Profiler→长稳/故障注入        分层CI→Linux/RDMA/拓扑        🏁蓝图+30题答案卡
+ 容差标定→精度异常定位          Profiler→长稳/故障注入        分层CI→Linux/RDMA/拓扑        🏁蓝图+30题速答卡
 
- 面试后加餐(15-20，选做)：C++ Tracy埋点 · Instruments/Metal捕获 · Driver/Runtime专项 · 真24h长稳 · Soft-RoCE虚机 · RobotFramework
+ 冲刺后加餐(15-20，选做)：C++ Tracy埋点 · Instruments/Metal捕获 · Driver/Runtime专项 · 真24h长稳 · Soft-RoCE虚机 · RobotFramework
 ```
 
-## 🎯 考点 → 项目速查
+## 🎯 关键问题 → 项目速查
 
-题目标记：**【真题·Sx】** = 公开面经 / 题库里的原题（出处见文末 📚 来源）；**【JD 推导】** = 没找到公开真题、按这份 JD 的职责与要求反推的高概率题。
+问题标记：**【公开题·Sx】** = 公开技术帖 / 题库里的原题（出处见文末 📚 来源）；**【JD 推导】** = 没找到公开原题、按这份 JD 的职责与要求反推的问题。
 
-| 面试考点 | 依据 | 项目 |
+| 关键问题 | 依据 | 项目 |
 |:---|:---|:---|
-| 软件栈分几层、每层测什么；vLLM 架构与请求流转 | JD 职责 1；真题 S7 | 1、14 |
-| 算子正确性怎么验、测试框架怎么写、输入怎么设计 | JD 职责 2；真题 S3 | 2 |
-| atol/rtol 怎么定；fp16 与 bf16 区别与场景；精度与速度 | JD 职责 2 / 要求 5；真题 S6、S8 | 3 |
+| 软件栈分几层、每层测什么；vLLM 架构与请求流转 | JD 职责 1；公开题 S7 | 1、14 |
+| 算子正确性怎么验、测试框架怎么写、输入怎么设计 | JD 职责 2；公开题 S3 | 2 |
+| atol/rtol 怎么定；fp16 与 bf16 区别与场景；精度与速度 | JD 职责 2 / 要求 5；公开题 S6、S8 | 3 |
 | 精度异常怎么定位（输出乱码 / 精度不达标） | JD 职责 2、5 | 4 |
-| TTFT / TPOT / 吞吐怎么定义怎么测；MFU、利用率与吞吐的关系 | JD 职责 3；真题 S9 | 5 |
+| TTFT / TPOT / 吞吐怎么定义怎么测；MFU、利用率与吞吐的关系 | JD 职责 3；公开题 S9 | 5 |
 | 性能回归怎么判、机器噪声怎么治 | JD 职责 3 | 6 |
-| 慢 kernel 排查顺序、stall 分类、Profiler 看哪些指标 | JD 职责 5；真题 S4、S5、S9 | 7、15、16 |
-| 稳定性测试是什么、长稳怎么设计、内存泄漏与溢出 | JD 职责 3；真题 S10 | 8、18 |
-| 新模型兼容性验证；量化方案与量化精度 | JD 职责 6；真题 S5、S7、S8 | 9 |
-| vLLM 接新硬件要改什么；PagedAttention / PD 分离 / Continuous Batching | JD 职责 6；真题 S7、S8 | 10 |
-| CI 分层；fixture、git、Dockerfile 基本功 | JD 职责 7；真题 S1、S2 | 11 |
-| RDMA（QP / CQ / MR、内存注册）、NVLink 与 8 卡拓扑、NUMA、Linux 排查 | JD 职责 8；真题 S1、S4、S6、S9 | 12、19 |
-| 缺陷不可复现怎么沟通、发布评审、质量门禁 | JD 职责 4；真题 S11 | 13 |
-| 系统设计大题：给一颗芯片的软件栈从 0 建测试体系 | JD 职责 1、4 | 14 |
+| 慢 kernel 排查顺序、stall 分类、Profiler 看哪些指标 | JD 职责 5；公开题 S4、S5、S9 | 7、15、16 |
+| 稳定性测试是什么、长稳怎么设计、内存泄漏与溢出 | JD 职责 3；公开题 S10 | 8、18 |
+| 新模型兼容性验证；量化方案与量化精度 | JD 职责 6；公开题 S5、S7、S8 | 9 |
+| vLLM 接新硬件要改什么；PagedAttention / PD 分离 / Continuous Batching | JD 职责 6；公开题 S7、S8 | 10 |
+| CI 分层；fixture、git、Dockerfile 基本功 | JD 职责 7；公开题 S1、S2 | 11 |
+| RDMA（QP / CQ / MR、内存注册）、NVLink 与 8 卡拓扑、NUMA、Linux 排查 | JD 职责 8；公开题 S1、S4、S6、S9 | 12、19 |
+| 缺陷不可复现怎么沟通、发布评审、质量门禁 | JD 职责 4；公开题 S11 | 13 |
+| 系统设计题：给一颗芯片的软件栈从 0 建测试体系 | JD 职责 1、4 | 14 |
 | RobotFramework | JD 要求 3 | 20 |
 
 **时间不够时的砍单顺序**：先砍 11、13（老兵可凭经验讲）→ 再砍 6、10（读数据卡模板即可）→ 保底 8 项：1、2、3、4、5、7、9、14。
@@ -79,10 +79,10 @@
 
 | 场景 | 提示词 |
 |:---|:---|
-| **开始一个新项目** | `我要开始芯片栈测试项目「[名称]」，考点是 [考点]，被测对象是 Mac 替身栈（MLX 0.32 / torch 2.14 MPS / minivll / mlx_lm.server），Python 3.12 在 ~/venvs/llmlab。请给我完整 Python 代码约 [行数] 行，含断言验收与 results/ 数据卡输出。只输出代码。` |
-| **答不上来时** | `面试题：「[题目]」。请按 [定义→原理→我在 Mac 上怎么做的（引用 qa/ 项目与实测数据）→真机差异→追问] 五段给参考答案，没实测数据的地方明确标注"未验证"。` |
-| **模拟面试** | `你扮演 AI 芯片公司的测试开发面试官，这是 JD：[粘贴]。针对我的 qa/ 项目经历连续追问 5 个由浅入深的问题（含 1 道系统设计题和 1 道精度或性能问题的故障排查题），等我回答后再点评并出下一题。` |
-| **写数据卡** | `把以下输出整理成 results/stackqa_NN_xxx_card.md：环境、方法、数据表、结论、真机差异、面试一句话总结。原始输出：[粘贴]。` |
+| **开始一个新项目** | `我要开始芯片栈测试项目「[名称]」，要回答的问题是 [问题]，被测对象是 Mac 替身栈（MLX 0.32 / torch 2.14 MPS / minivll / mlx_lm.server），Python 3.12 在 ~/venvs/llmlab。请给我完整 Python 代码约 [行数] 行，含断言验收与 results/ 数据卡输出。只输出代码。` |
+| **讲不清时** | `技术问题：「[题目]」。请按 [定义→原理→我在 Mac 上怎么做的（引用 qa/ 项目与实测数据）→真机差异→追问] 五段给参考答案，没实测数据的地方明确标注"未验证"。` |
+| **追问演练** | `你扮演严格的技术评审，这是岗位 JD：[粘贴]。针对我的 qa/ 项目经历连续追问 5 个由浅入深的问题（含 1 道系统设计题和 1 道精度或性能问题的故障排查题），等我回答后再点评并出下一题。` |
+| **写数据卡** | `把以下输出整理成 results/stackqa_NN_xxx_card.md：环境、方法、数据表、结论、真机差异、一句话结论。原始输出：[粘贴]。` |
 
 ## 📊 总进度
 
@@ -94,21 +94,21 @@
 | 第二阶段：性能基准与剖析（必做） | 4 | 0 |
 | 第三阶段：兼容性、CI 与环境（必做） | 4 | 0 |
 | 第四阶段：收官（必做） | 2 | 0 |
-| 第五阶段：面试后加餐（选做） | 6 | 0 |
+| 第五阶段：冲刺后加餐（选做） | 6 | 0 |
 | **合计** | **20**（必做 14 + 选做 6） | **0** |
 
 ---
 
 ## 🗂️ 第一阶段：替身栈与精度校验（项目 1-4）
 
-> **目标**：面试主线①——芯片软件栈每一层测什么；算子与模型精度怎么验、容差怎么定、出了精度问题怎么一步步定位到算子。
+> **目标**：能力主线①——芯片软件栈每一层测什么；算子与模型精度怎么验、容差怎么定、出了精度问题怎么一步步定位到算子。
 
 ### [ ] 项目 1：替身芯片栈地形图——六层探查与真机↔Mac 对照
 
 | 项目信息 | 详情 |
 |:---|:---|
 | **行数** | ~200 行 |
-| **覆盖面试题** | 【JD 推导】AI 推理芯片软件栈分几层？Driver、Runtime、编译器、算子库各层出问题时现象有什么不同？【真题·S7】vLLM 的架构与请求流转是怎样的？ |
+| **要能回答的问题** | 【JD 推导】AI 推理芯片软件栈分几层？Driver、Runtime、编译器、算子库各层出问题时现象有什么不同？【公开题·S7】vLLM 的架构与请求流转是怎样的？ |
 | **核心知识点** | 栈分层职责、惰性求值与同步、图编译、设备信息与理论峰值、统一内存、IOKit 驱动条目 |
 | **产出模块** | `qa/01_stack_map/stack_map.sh` + `stack_probe.py`；`results/stackqa_01_stack_map.md` |
 | **技术栈** | MLX 0.32.2（`mx.compile`、`mx.export_to_dot` ✅ 实测）、torch 2.14 MPS ✅、mlx_lm.server ✅、Qwen3-0.6B-4bit ✅（已在 `~/models/mlx`）、`system_profiler` / `ioreg` ✅ |
@@ -128,7 +128,7 @@
 | 项目信息 | 详情 |
 |:---|:---|
 | **行数** | ~300 行 |
-| **覆盖面试题** | 【JD 推导】算子正确性怎么验证？参考实现怎么选？随机输入之外还要覆盖什么？怎么证明框架能抓到 bug？【真题·S3】有没有自己写过测试框架？ |
+| **要能回答的问题** | 【JD 推导】算子正确性怎么验证？参考实现怎么选？随机输入之外还要覆盖什么？怎么证明框架能抓到 bug？【公开题·S3】有没有自己写过测试框架？ |
 | **核心知识点** | pytest 参数化数据驱动、fp64 参考实现、多维误差指标（MaxAbsErr / MaxRelErr / ULP / Cosine / EucDist / 千分位超差占比）、变异测试、非连续内存与广播与边界值 |
 | **产出模块** | `qa/framework/compare.py`、`qa/kernels/`（手写 Metal kernel + 变异体）、`qa/tests/test_ops.py`；`results/stackqa_02_ops_card.md` |
 | **技术栈** | pytest 8.x（⚠️ 需装进 llmlab）、`mx.fast.metal_kernel` ✅（fp32 / fp16 / bf16 均实测可编译）、torch CPU fp64 ✅（MPS 不支持 fp64，参考实现必须走 CPU） |
@@ -148,7 +148,7 @@
 | 项目信息 | 详情 |
 |:---|:---|
 | **行数** | ~250 行 |
-| **覆盖面试题** | 【JD 推导】atol / rtol 你们怎么定？依据是什么？设松了、设紧了各有什么后果？【真题·S8】bfloat16 与 fp16 节省内存是否相同？优缺点主要有哪些？【真题·S6】FP32、FP16 区别及场景？【真题·S8】量化怎么平衡精度和速度？ |
+| **要能回答的问题** | 【JD 推导】atol / rtol 你们怎么定？依据是什么？设松了、设紧了各有什么后果？【公开题·S8】bfloat16 与 fp16 节省内存是否相同？优缺点主要有哪些？【公开题·S6】FP32、FP16 区别及场景？【公开题·S8】量化怎么平衡精度和速度？ |
 | **核心知识点** | 误差分布采样、分位数 / 3σ 定阈、累加精度随规模的变化、fp16 溢出与 bf16 动态范围、容差规格化、业界口径对照（`torch.testing.assert_close` 默认值、昇腾 msprobe 的 ULP 阈值、寒武纪 MLU-OPS 的 diff1 / diff2） |
 | **产出模块** | `qa/framework/tolerance.yaml`、`qa/tests/test_tolerance.py`；`results/stackqa_03_tolerance_card.md` |
 | **技术栈** | 复用项目 2 的 `compare.py` 与变异体；fp64 参照法沿用 `results/engine_01_precision_card.md`（✅ 已验证） |
@@ -168,7 +168,7 @@
 | 项目信息 | 详情 |
 |:---|:---|
 | **行数** | ~300 行 |
-| **覆盖面试题** | 【JD 推导】模型在芯片上输出乱码 / 精度不达标，你怎么定位？逐层对拍怎么做？golden 数据从哪来？贪心解码结果和参考不一致，一定是 bug 吗？【真题·S11】如果有一个 Bug 不能复现，怎么去跟开发沟通？（精度问题的可复现是定位前提） |
+| **要能回答的问题** | 【JD 推导】模型在芯片上输出乱码 / 精度不达标，你怎么定位？逐层对拍怎么做？golden 数据从哪来？贪心解码结果和参考不一致，一定是 bug 吗？【公开题·S11】如果有一个 Bug 不能复现，怎么去跟开发沟通？（精度问题的可复现是定位前提） |
 | **核心知识点** | 逐层对拍（layer-wise dump）、首发散层、层内二分、hook 注入、数值复现性（固定种子与确定性）、精度缺陷的典型类型（位置编码 / mask / 归一化 / 低精度累加 / 量化 scale） |
 | **产出模块** | `qa/framework/layer_probe.py`；`results/stackqa_04_precision_locate_card.md`（5 份定位报告） |
 | **技术栈** | `engine/minivll`（✅ engine 线 15/20，已与 HF 逐位对齐）、transformers 5.17 ✅（golden：CPU fp32 eager）、Qwen3-0.6B ✅（本地已有 bf16 权重） |
@@ -186,14 +186,14 @@
 
 ## 🗂️ 第二阶段：性能基准与剖析（项目 5-8）
 
-> **目标**：面试主线②——TTFT / TPOT / 吞吐怎么定义怎么测、性能回归怎么判、慢在哪怎么用 profiler 找出来、长稳怎么设计。
+> **目标**：能力主线②——TTFT / TPOT / 吞吐怎么定义怎么测、性能回归怎么判、慢在哪怎么用 profiler 找出来、长稳怎么设计。
 
 ### [ ] 项目 5：LLM 推理基准测试工具（TTFT / TPOT / ITL / 吞吐 / p99）
 
 | 项目信息 | 详情 |
 |:---|:---|
 | **行数** | ~300 行 |
-| **覆盖面试题** | 【JD 推导】TTFT、TPOT、吞吐怎么定义？从哪个时刻开始计时？流式和非流式下有什么区别？输入输出长度与并发怎么设计？为什么要预热？【真题·S9】MFU、GPU 利用率、吞吐之间是什么关系？【真题·S6】模型性能和精度是什么关系？ |
+| **要能回答的问题** | 【JD 推导】TTFT、TPOT、吞吐怎么定义？从哪个时刻开始计时？流式和非流式下有什么区别？输入输出长度与并发怎么设计？为什么要预热？【公开题·S9】MFU、GPU 利用率、吞吐之间是什么关系？【公开题·S6】模型性能和精度是什么关系？ |
 | **核心知识点** | 流式逐 chunk 打点、TTFT / TPOT / ITL / E2E、请求吞吐与输出 token 吞吐、分位数统计、ISL / OSL 矩阵、mock 标定（与 vLLM `vllm bench serve` 同口径：TPOT = (E2E − TTFT) / (输出 token 数 − 1)） |
 | **产出模块** | `qa/framework/bench.py`、`qa/framework/mock_server.py`；`results/stackqa_05_bench_card.md` |
 | **技术栈** | httpx ✅（llmlab 已装）、mlx_lm.server ✅、Qwen3-0.6B-4bit ✅ |
@@ -213,7 +213,7 @@
 | 项目信息 | 详情 |
 |:---|:---|
 | **行数** | ~250 行 |
-| **覆盖面试题** | 【JD 推导】性能下降多少算回归？阈值怎么定？测试机本身有波动怎么办？性能门禁放在流水线哪一步，失败了怎么处理？ |
+| **要能回答的问题** | 【JD 推导】性能下降多少算回归？阈值怎么定？测试机本身有波动怎么办？性能门禁放在流水线哪一步，失败了怎么处理？ |
 | **核心知识点** | 重复测量与变异系数、置换检验、基线取法（中位数）、门禁双条件、噪声源隔离（冷启动 / 后台负载 / 电源与热状态） |
 | **产出模块** | `qa/framework/perf_gate.py`、`qa/tests/test_perf_gate.py`；`results/stackqa_06_perf_gate_card.md` + 《性能回归判定规范》 |
 | **技术栈** | 复用项目 5 的 `bench.py` / `mock_server.py`；只用标准库 `statistics`（scipy 不在 llmlab，置换检验手写） |
@@ -233,10 +233,10 @@
 | 项目信息 | 详情 |
 |:---|:---|
 | **行数** | ~300 行 |
-| **覆盖面试题** | 【真题·S9】拿到慢 kernel，排查顺序怎么走？Nsight / ncu / nvprof 通常看哪些核心指标？【真题·S4】发生 stall 时主要有哪些分类？怎么定位 stall 的原因？平时用哪些调优工具，主要看哪些条目？【真题·S5】如何分析 GPU 性能？ncu 用过、做过哪些事？【JD 推导】用过 Perfetto / Tracy 吗？各适合看什么？ |
+| **要能回答的问题** | 【公开题·S9】拿到慢 kernel，排查顺序怎么走？Nsight / ncu / nvprof 通常看哪些核心指标？【公开题·S4】发生 stall 时主要有哪些分类？怎么定位 stall 的原因？平时用哪些调优工具，主要看哪些条目？【公开题·S5】如何分析 GPU 性能？ncu 用过、做过哪些事？【JD 推导】用过 Perfetto / Tracy 吗？各适合看什么？ |
 | **核心知识点** | Chrome Trace Event 格式、`trace_processor` SQL 分析、算子耗时归因、同步点与空闲间隙、计算 / 访存 / 调度瓶颈分类、MLX 惰性求值开销、修复前后对比 |
 | **产出模块** | `qa/framework/trace_tools.py`、`qa/framework/perf_defects.py`；`results/stackqa_07_profile_card.md` |
-| **技术栈** | torch.profiler ✅（实测：MPS 下只有 CPU 侧 `cpu_op` 事件，无 GPU kernel 时间）；Perfetto `trace_processor_shell` v59.1 ✅（GitHub release 的 `mac-arm64.zip`，实测可加载 Chrome Trace 并跑 SQL；下载慢需续传，命令见环境配置）；Perfetto UI 离线包 ✅（自托管渲染并加载 trace 实测通过；在 Chrome / Safari 里用「Open trace file」打开，别用内置浏览器的 `?url=` 深链，见文末速查表）；`xctrace` ⚠️（需先接受 Xcode license，面试后选做 16 再用） |
+| **技术栈** | torch.profiler ✅（实测：MPS 下只有 CPU 侧 `cpu_op` 事件，无 GPU kernel 时间）；Perfetto `trace_processor_shell` v59.1 ✅（GitHub release 的 `mac-arm64.zip`，实测可加载 Chrome Trace 并跑 SQL；下载慢需续传，命令见环境配置）；Perfetto UI 离线包 ✅（自托管渲染并加载 trace 实测通过；在 Chrome / Safari 里用「Open trace file」打开，别用内置浏览器的 `?url=` 深链，见文末速查表）；`xctrace` ⚠️（需先接受 Xcode license，留给选做 16 再用） |
 | **前置** | 项目 5；infra 线项目 5（torch.profiler 基础用法，✅ 已完成，不重复） |
 | **⚠️ 风险** | GPU 侧 kernel 时间线拿不到时（license / 网络），证据链从「kernel 时间」换成「同步次数 + 算子耗时占比 + 空闲间隙」，学习目标不变 |
 | **验收标准** | ① 4 个植入的性能缺陷（每步多余 synchronize / eval、每步重建计算图不编译、logits 逐 token 搬回 CPU、attention 退化成逐头 O(L²) 循环）全部在分析器输出里有明确证据，且修复后至少 3 项提速 ≥1.5×；② 自写分析器有单元测试（构造 10 事件的小 trace，热点表与间隙统计断言精确值），且与 `trace_processor_shell` 的 SQL 结果交叉验证：同一 trace 的 Top3 算子及耗时一致（相对误差 <1%）；③ 数据卡含「请求耗时拆解」（prefill / decode / 采样 / 框架开销）表 |
@@ -254,7 +254,7 @@
 | 项目信息 | 详情 |
 |:---|:---|
 | **行数** | ~300 行 |
-| **覆盖面试题** | 【真题·S10】什么是稳定性测试？如何进行稳定性测试？内存泄漏和内存溢出有什么区别？【JD 推导】7×24 长稳怎么设计？采样哪些指标？服务跑久了变慢或输出质量变差，可能是什么原因？ |
+| **要能回答的问题** | 【公开题·S10】什么是稳定性测试？如何进行稳定性测试？内存泄漏和内存溢出有什么区别？【JD 推导】7×24 长稳怎么设计？采样哪些指标？服务跑久了变慢或输出质量变差，可能是什么原因？ |
 | **核心知识点** | soak 设计（负载波形 / 采样频率）、RSS 与句柄的线性回归泄漏检测、输出质量漂移、故障注入（kill -9 / 畸形请求 / 超长上下文 / 流中断开）、过热降频 |
 | **产出模块** | `qa/framework/soak.py`、`qa/framework/leaky_server.py`；`results/stackqa_08_soak_card.md` |
 | **技术栈** | mlx_lm.server ✅、`ps` / `lsof` / `pmset -g therm` ✅（免 sudo）、k6 2.2 ✅（可选） |
@@ -272,14 +272,14 @@
 
 ## 🗂️ 第三阶段：兼容性、CI 与环境（项目 9-12）
 
-> **目标**：面试主线③——新模型 / 新框架接入怎么验、vLLM 怎么挂新硬件、CI 怎么分层、Linux 环境与 RDMA / 拓扑怎么讲。
+> **目标**：能力主线③——新模型 / 新框架接入怎么验、vLLM 怎么挂新硬件、CI 怎么分层、Linux 环境与 RDMA / 拓扑怎么讲。
 
 ### [ ] 项目 9：模型 × 引擎 × 精度 兼容性矩阵
 
 | 项目信息 | 详情 |
 |:---|:---|
 | **行数** | ~300 行 |
-| **覆盖面试题** | 【JD 推导】DeepSeek / Qwen / GLM 新模型上了你们的芯片，兼容性验证要测什么？通过标准是什么？矩阵太大跑不完怎么裁剪？【真题·S5】INT8 量化与 W4A16 的流程及场景？数据分布极不均匀（最小值 -10000）选什么量化方案？【真题·S7】量化类型与原理？【真题·S8】SmoothQuant 为什么能解决 int8 LLM 的 accuracy 问题？ |
+| **要能回答的问题** | 【JD 推导】DeepSeek / Qwen / GLM 新模型上了你们的芯片，兼容性验证要测什么？通过标准是什么？矩阵太大跑不完怎么裁剪？【公开题·S5】INT8 量化与 W4A16 的流程及场景？数据分布极不均匀（最小值 -10000）选什么量化方案？【公开题·S7】量化类型与原理？【公开题·S8】SmoothQuant 为什么能解决 int8 LLM 的 accuracy 问题？ |
 | **核心知识点** | 兼容性矩阵设计、失败分类（FAIL / BLOCKED / UNSUPPORTED）、greedy 一致率、量化精度损失、长上下文 needle 测试、架构差异（Qwen3 / GLM4 / Qwen2） |
 | **产出模块** | `qa/cases/compat.yaml`、`qa/framework/compat_matrix.py`；`results/stackqa_09_compat_card.md` + 《新模型接入验证清单》 |
 | **技术栈** | mlx_lm.server ✅、llama-server ✅、minivll ✅；模型 ModelScope ✅（API 确认存在，下载未实测） |
@@ -300,7 +300,7 @@
 | 项目信息 | 详情 |
 |:---|:---|
 | **行数** | ~250 行代码 + 阅读笔记 |
-| **覆盖面试题** | 【JD 推导】vLLM 要支持一颗新芯片，需要改哪些？没有卡的 CI 环境怎么跑测试？【真题·S7】vLLM 架构与请求流转、KV cache 计算、prefix cache；PD 分离、Prefix Caching、Continuous Batching、MoE / EP？【真题·S8】PagedAttention 的原理、为何提升推理速度、和 FlashAttention 的区别？ |
+| **要能回答的问题** | 【JD 推导】vLLM 要支持一颗新芯片，需要改哪些？没有卡的 CI 环境怎么跑测试？【公开题·S7】vLLM 架构与请求流转、KV cache 计算、prefix cache；PD 分离、Prefix Caching、Continuous Batching、MoE / EP？【公开题·S8】PagedAttention 的原理、为何提升推理速度、和 FlashAttention 的区别？ |
 | **核心知识点** | vLLM 平台抽象（`Platform` / `WorkerBase` / `AttentionBackend` / `DeviceCommunicatorBase`）、`vllm.platform_plugins` 等 entry point 注册、pytest marker 分层、skip 与 error 的区别、无卡 CI |
 | **产出模块** | `qa/framework/platform.py`、`qa/tests/test_nocard/`、`qa/10_vllm_platform/README.md`（架构图 + 测试点清单） |
 | **技术栈** | vLLM 源码只读（GitHub ✅ 可达，`git clone --depth 1`，不安装——PyPI 没有 macOS 版 vllm）；Docker `python:3.12-slim` ✅（daocloud 源有 arm64） |
@@ -321,7 +321,7 @@
 | 项目信息 | 详情 |
 |:---|:---|
 | **行数** | ~300 行 |
-| **覆盖面试题** | 【JD 推导】CI/CD 里测试怎么分层？全量跑不完怎么办？有卡机器很少，流水线怎么调度？flaky 用例怎么治理？【真题·S2】pytest fixture 的作用？测试用例的公有配置怎么实现？【真题·S1】merge 和 rebase 的区别？Dockerfile 的组成有哪些？ |
+| **要能回答的问题** | 【JD 推导】CI/CD 里测试怎么分层？全量跑不完怎么办？有卡机器很少，流水线怎么调度？flaky 用例怎么治理？【公开题·S2】pytest fixture 的作用？测试用例的公有配置怎么实现？【公开题·S1】merge 和 rebase 的区别？Dockerfile 的组成有哪些？ |
 | **核心知识点** | Pipeline as Code、agent label 调度、push / nightly 两级触发、JUnit 归档、质量门禁接入、flaky 重试与隔离 |
 | **产出模块** | `qa/ci/docker-compose.yml`、`qa/ci/Jenkinsfile`、`qa/ci/Jenkinsfile.nightly`、`.gitlab-ci.yml`；`qa/ci/README.md` |
 | **技术栈** | Jenkins LTS（`docker.m.daocloud.io/jenkins/jenkins:lts-jdk21` ✅ manifest 确认 arm64）、Docker Desktop ✅、`python:3.12-slim` ✅、`gitlab-ci-local` ⚠️（npm 镜像可达，运行待探活） |
@@ -342,12 +342,12 @@
 | 项目信息 | 详情 |
 |:---|:---|
 | **行数** | ~300 行 |
-| **覆盖面试题** | 【真题·S9】RDMA 绕开内核后有哪些好处？QP / CQ / MR / MW / PD / AH 分别抽象什么资源？为什么 RDMA 要做内存注册，注册 GPU 显存多哪些限制？NVLink 比 PCIe 强在哪，8 卡拓扑长什么样？从 0 部署 IB / RDMA 环境，PORT DOWN 怎么排查？【真题·S4】跨 NUMA 掉性能怎么调？【真题·S1】如何查看一个服务状态？chmod 三个数字分别代表谁？【真题·S6】undefined symbol 是什么情况？静态链接和动态链接的区别？【JD 推导】让你搭一套可重复的测试环境，你会怎么做？ |
+| **要能回答的问题** | 【公开题·S9】RDMA 绕开内核后有哪些好处？QP / CQ / MR / MW / PD / AH 分别抽象什么资源？为什么 RDMA 要做内存注册，注册 GPU 显存多哪些限制？NVLink 比 PCIe 强在哪，8 卡拓扑长什么样？从 0 部署 IB / RDMA 环境，PORT DOWN 怎么排查？【公开题·S4】跨 NUMA 掉性能怎么调？【公开题·S1】如何查看一个服务状态？chmod 三个数字分别代表谁？【公开题·S6】undefined symbol 是什么情况？静态链接和动态链接的区别？【JD 推导】让你搭一套可重复的测试环境，你会怎么做？ |
 | **核心知识点** | 幂等环境脚本、日志分析（grep / awk / sed + Python）、verbs 编程模型（QP / CQ / MR / WR）、RDMA 与 TCP、GPU 服务器拓扑（NVLink / PCIe Switch / NIC 亲和 / NUMA）、PD 分离 |
 | **产出模块** | `qa/12_linux_rdma/env_setup.sh`、`gen_mock_log.py` + `log_analyze.py`、`qa/framework/rdma_sim.py`、`topology.md`；`results/stackqa_12_env_card.md` |
 | **技术栈** | Docker `ubuntu:24.04` ✅（daocloud 源有 arm64）；Python 标准库；`iperf3`（可选，brew 安装） |
 | **前置** | 项目 10（nocard 用例集作为冒烟内容） |
-| **⚠️ 风险** | RDMA 在 Mac 上**无硬件可碰**——动手部分是 verbs 语义模拟器，真 Soft-RoCE 见选做 19；面试时如实说「用模拟器学的语义，没碰过真网卡」 |
+| **⚠️ 风险** | RDMA 在 Mac 上**无硬件可碰**——动手部分是 verbs 语义模拟器，真 Soft-RoCE 见选做 19；讲到这里时如实说明「是用模拟器学的语义，没碰过真网卡」 |
 | **验收标准** | ① `env_setup.sh` 在全新 `ubuntu:24.04` 容器内一次跑通冒烟（`pytest -m nocard` 全绿），重复执行幂等（第二次 <30s 且退出码 0）；② 对 20 万行 mock 日志（植入运行时加载 `.so` 报 undefined symbol、设备 reset、OOM、服务崩溃的已知时间线），分析脚本输出的「错误 Top5 / 首次报错行 / 崩溃前 30 行上下文」与答案文件逐项一致；③ `rdma_sim.py` 单测 ≥12 例全绿（含 MR 越界报错、RDMA_WRITE 不经对端 CPU、完成队列乱序、SEND 需先 post recv）；`topology.md` 含 8 卡拓扑图 + ≥10 条问答笔记 |
 
 **🤖 开始提示词**：
@@ -360,14 +360,14 @@
 
 ## 🗂️ 第四阶段：收官（项目 13-14）
 
-> **目标**：面试主线④——质量门禁与发布评审怎么讲；把全部产物汇成《分层测试体系蓝图》与 30 题答案卡，完成模拟面试。
+> **目标**：能力主线④——质量门禁与发布评审怎么讲；把全部产物汇成《分层测试体系蓝图》与 30 问速答卡，完成追问演练。
 
 ### [ ] 项目 13：质量门禁与发布质量评审
 
 | 项目信息 | 详情 |
 |:---|:---|
 | **行数** | ~250 行 |
-| **覆盖面试题** | 【JD 推导】发布质量评审你看什么？质量门禁怎么定？测试报告要包含什么？缺陷的严重级和优先级怎么分，和开发有分歧怎么办？【真题·S11】有一个 Bug 不能复现，怎么去跟开发沟通？ |
+| **要能回答的问题** | 【JD 推导】发布质量评审你看什么？质量门禁怎么定？测试报告要包含什么？缺陷的严重级和优先级怎么分，和开发有分歧怎么办？【公开题·S11】有一个 Bug 不能复现，怎么去跟开发沟通？ |
 | **核心知识点** | 退出准则（exit criteria）、门禁判定、测试报告结构、缺陷生命周期、风险沟通 |
 | **产出模块** | `qa/cases/exit_criteria.yaml`、`qa/cases/defect_template.md`、`qa/framework/release_gate.py`；`results/stackqa_13_release_report.md` |
 | **技术栈** | Python 标准库（`xml.etree` / `json` / `jinja2` ✅）；`gh` ✅（GitHub issue 作缺陷库，可选） |
@@ -382,36 +382,36 @@
 
 ---
 
-### [ ] 🏁 项目 14：分层测试体系蓝图 + 30 题答案卡 + 模拟面试
+### [ ] 🏁 项目 14：分层测试体系蓝图 + 30 问速答卡 + 追问演练
 
 | 项目信息 | 详情 |
 |:---|:---|
 | **行数** | ~150 行脚本 + 两份文档 |
-| **覆盖面试题** | 【JD 推导·系统设计大题】给你一颗新的推理芯片和它的软件栈，测试体系怎么从 0 到 1 建？芯片 bring-up 阶段和量产阶段的测试重点有什么不同？ |
-| **核心知识点** | 分层测试体系（L0-L5）、基于风险的测试策略、按芯片阶段的测试侧重、JD 职责映射、带数据的面试表达 |
-| **产出模块** | `results/stackqa_14_blueprint.md`、`results/stackqa_14_answer_card.md`、`qa/14_capstone/interview_drill.py` |
+| **要能回答的问题** | 【JD 推导·系统设计题】给你一颗新的推理芯片和它的软件栈，测试体系怎么从 0 到 1 建？芯片 bring-up 阶段和量产阶段的测试重点有什么不同？ |
+| **核心知识点** | 分层测试体系（L0-L5）、基于风险的测试策略、按芯片阶段的测试侧重、JD 职责映射、带数据的表达 |
+| **产出模块** | `results/stackqa_14_blueprint.md`、`results/stackqa_14_quick_answers.md`、`qa/14_capstone/question_drill.py` |
 | **技术栈** | 全部前序产物（`results/stackqa_01~13`） |
 | **前置** | 项目 1-13 |
-| **验收标准** | ① 蓝图覆盖 JD 8 条职责（职责 → 章节映射表逐条可定位），分层表 6 层 × 「测什么 / 怎么测 / 工具 / 通过标准 / 执行频率 / 真机与 Mac 差异 / 对应项目与实测数据」无空格；② 答案卡 30 题，每题按「定义 → 原理 → 我在 Mac 上怎么做的 → 真机差异 → 追问」五段，其中「怎么做的」≥1 条本人实测数据（项目号 + 数字）；③ 完成 2 轮模拟面试（文字稿留存），第 2 轮答不上来的题 ≤3 道，并列入面试前最后复习清单 |
+| **验收标准** | ① 蓝图覆盖 JD 8 条职责（职责 → 章节映射表逐条可定位），分层表 6 层 × 「测什么 / 怎么测 / 工具 / 通过标准 / 执行频率 / 真机与 Mac 差异 / 对应项目与实测数据」无空格；② 速答卡 30 题，每题按「定义 → 原理 → 我在 Mac 上怎么做的 → 真机差异 → 追问」五段，其中「怎么做的」≥1 条本人实测数据（项目号 + 数字）；③ 完成 2 轮追问演练（文字稿留存），第 2 轮答不上来的问题 ≤3 个，并列入冲刺末尾的复查清单 |
 
 **🤖 开始提示词**：
-> `我要开始芯片栈测试项目「🏁 分层测试体系蓝图 + 30 题答案卡 + 模拟面试」，素材是 results/stackqa_01~13 的数据卡。请给我：① results/stackqa_14_blueprint.md 模板——ASCII 分层图（L0 算子→L1 图/编译器与 Runtime→L2 模型→L3 服务/E2E→L4 性能→L5 稳定性，旁挂 Driver/Runtime 专项与无卡 CI），6 层 × 「测什么/怎么测/工具/通过标准/执行频率/真机与 Mac 差异/对应项目与实测数据」表，按芯片阶段（bring-up→Alpha→Beta→RC）的测试策略，JD 8 条职责→章节映射表；② results/stackqa_14_answer_card.md 模板——30 题答案卡，每题按「定义→原理→我在 Mac 上怎么做的（项目号+实测数字）→真机差异→追问」五段；③ 一个生成模拟面试题单的脚本（按考点权重抽 5 题，含 1 道系统设计与 1 道精度/性能定位题）。只输出内容与代码。`
+> `我要开始芯片栈测试项目「🏁 分层测试体系蓝图 + 30 问速答卡 + 追问演练」，素材是 results/stackqa_01~13 的数据卡。请给我：① results/stackqa_14_blueprint.md 模板——ASCII 分层图（L0 算子→L1 图/编译器与 Runtime→L2 模型→L3 服务/E2E→L4 性能→L5 稳定性，旁挂 Driver/Runtime 专项与无卡 CI），6 层 × 「测什么/怎么测/工具/通过标准/执行频率/真机与 Mac 差异/对应项目与实测数据」表，按芯片阶段（bring-up→Alpha→Beta→RC）的测试策略，JD 8 条职责→章节映射表；② results/stackqa_14_quick_answers.md 模板——30 问速答卡，每问按「定义→原理→我在 Mac 上怎么做的（项目号+实测数字）→真机差异→追问」五段；③ 一个生成追问演练题单的脚本（按问题权重抽 5 题，含 1 道系统设计与 1 道精度/性能定位题）。只输出内容与代码。`
 
 **完成日期**：________
 **踩坑记录**：________
 
 ---
 
-## 🗂️ 第五阶段：面试后加餐（项目 15-20，🌙 选做）
+## 🗂️ 第五阶段：冲刺后加餐（项目 15-20，🌙 选做）
 
-> **目标**：补齐 Mac 上做不了或做不深的部分：C++ 侧 Tracy 埋点、Instruments 与 Metal 捕获、Driver / Runtime 深挖、真 24 小时长稳、RDMA 动手、RobotFramework。面试前只需读各自「真机差异」笔记。
+> **目标**：补齐 Mac 上做不了或做不深的部分：C++ 侧 Tracy 埋点、Instruments 与 Metal 捕获、Driver / Runtime 深挖、真 24 小时长稳、RDMA 动手、RobotFramework。冲刺期间只需读各自「真机差异」笔记。
 
 ### [ ] 项目 15：🌙 C++ 辅——Tracy / Perfetto 埋点的 mock runtime
 
 | 项目信息 | 详情 |
 |:---|:---|
 | **行数** | ~250 行 C++ |
-| **覆盖面试题** | 【JD 推导】用过 Tracy / Perfetto 吗？C++ 侧怎么埋点？时间线上能看出什么？【真题·S6】静态链接和动态链接的区别？ |
+| **要能回答的问题** | 【JD 推导】用过 Tracy / Perfetto 吗？C++ 侧怎么埋点？时间线上能看出什么？【公开题·S6】静态链接和动态链接的区别？ |
 | **核心知识点** | 手动 zone 埋点、Chrome Trace Event 输出、mock runtime 的命令队列与同步、用时间线读同步瓶颈 |
 | **产出模块** | `qa/15_tracy_runtime/`（CMakeLists + 源码）；`results/stackqa_15_tracy_card.md` |
 | **技术栈** | clang（CommandLineTools ✅）、cmake ✅、Tracy 手动 zone（源码经 GitHub clone ✅）与预编译 profiler（GitHub release ⚠️ 下载极慢，见文末速查表）；fallback 的 Chrome Trace 用本地 Perfetto UI 打开（✅ 已验证） |
@@ -431,7 +431,7 @@
 | 项目信息 | 详情 |
 |:---|:---|
 | **行数** | ~150 行 |
-| **覆盖面试题** | 【真题·S5】如何分析 GPU 性能？【JD 推导】GPU 侧 kernel 耗时怎么拿到？CPU 侧证据和 GPU 侧怎么互相印证？ |
+| **要能回答的问题** | 【公开题·S5】如何分析 GPU 性能？【JD 推导】GPU 侧 kernel 耗时怎么拿到？CPU 侧证据和 GPU 侧怎么互相印证？ |
 | **核心知识点** | `xctrace record / export`、Time Profiler、Metal System Trace、GPU capture、kernel 耗时 Top-N |
 | **产出模块** | `qa/16_instruments/`；`results/stackqa_16_instruments_card.md` |
 | **技术栈** | `xctrace`（❌ 当前不可用：Xcode 27.2 已装但 license 未接受，先执行 `sudo xcodebuild -license accept`）；`mx.metal.start_capture`（⚠️ 实测报 `Capture layer is not inserted`，需进程启动前设 `METAL_CAPTURE_ENABLED=1`） |
@@ -451,7 +451,7 @@
 | 项目信息 | 详情 |
 |:---|:---|
 | **行数** | ~250 行 |
-| **覆盖面试题** | 【JD 推导】Driver 和 Runtime 层怎么测？和上层应用测试有什么不同？【真题·S5】iommu 的作用？kmalloc / vmalloc / mmap 原理？中断全流程与下半部分机制？（理论题，做只读笔记） |
+| **要能回答的问题** | 【JD 推导】Driver 和 Runtime 层怎么测？和上层应用测试有什么不同？【公开题·S5】iommu 的作用？kmalloc / vmalloc / mmap 原理？中断全流程与下半部分机制？（理论题，做只读笔记） |
 | **核心知识点** | 多 Stream 并发正确性与竞态、内存超配行为、设备丢失 / OOM / 超时的故障注入、驱动↔运行时↔固件版本矩阵（笔记） |
 | **产出模块** | `qa/17_runtime/`；`results/stackqa_17_runtime_card.md` |
 | **技术栈** | MLX 0.32（`new_stream` ✅、`set_memory_limit` ⚠️ 软限制） |
@@ -471,7 +471,7 @@
 | 项目信息 | 详情 |
 |:---|:---|
 | **行数** | ~150 行 |
-| **覆盖面试题** | 【JD 推导】7×24 长稳跑出来后你怎么分析？短时测试看不到的问题有哪些？ |
+| **要能回答的问题** | 【JD 推导】7×24 长稳跑出来后你怎么分析？短时测试看不到的问题有哪些？ |
 | **核心知识点** | 长时运行的时间序列分析、热降频对 TPOT 的影响、内存台阶与缓存增长、防休眠 |
 | **产出模块** | `qa/18_soak24/`；`results/stackqa_18_soak24_card.md` |
 | **技术栈** | 复用项目 8 的 `soak.py`；`caffeinate -i` |
@@ -492,7 +492,7 @@
 | 项目信息 | 详情 |
 |:---|:---|
 | **行数** | ~200 行 |
-| **覆盖面试题** | 【真题·S9】从 0 部署 IB / RDMA 环境，PORT DOWN 怎么排查？RDMA 绕开内核后有哪些好处？ |
+| **要能回答的问题** | 【公开题·S9】从 0 部署 IB / RDMA 环境，PORT DOWN 怎么排查？RDMA 绕开内核后有哪些好处？ |
 | **核心知识点** | Soft-RoCE（`rdma_rxe`）、network namespace、perftest（`ib_send_bw` / `ib_write_bw` / `ib_send_lat`）、与 TCP iperf3 的对比 |
 | **产出模块** | `qa/19_rdma_vm/`；`results/stackqa_19_rdma_card.md` |
 | **技术栈** | UTM 或 Lima + Ubuntu 24.04 ARM64 虚机；rdma-core、perftest、iperf3 |
@@ -512,7 +512,7 @@
 | 项目信息 | 详情 |
 |:---|:---|
 | **行数** | ~200 行 |
-| **覆盖面试题** | 【JD 要求 3】用过 RobotFramework 吗？它和 pytest 各适合什么场景？ |
+| **要能回答的问题** | 【JD 要求 3】用过 RobotFramework 吗？它和 pytest 各适合什么场景？ |
 | **核心知识点** | 关键字封装、表驱动用例、RF 与 pytest 的分工（验收测试 vs 开发侧单测） |
 | **产出模块** | `qa/20_robot/`（关键字库 + 用例）；`log.html` / `report.html` |
 | **技术栈** | `robotframework`（⚠️ 需 pip 安装，清华源可达） |
@@ -532,15 +532,15 @@
 | 周次 | 内容 | 项目数 |
 |:---|:---|:---:|
 | **第 1 周** | D1 项目 1 → D2 项目 2 → D3 项目 3 → D4 项目 4 → D5 项目 5 → D6 项目 6 → D7 项目 7（精度主线 → 性能主线） | 7 |
-| **第 2 周** | D8 项目 8（soak 挂机 2 小时，同时起项目 9 的模型下载）→ D9 项目 9 → D10 项目 10 → D11 项目 11 → D12 项目 12 → D13 项目 13 → D14 项目 14 + 模拟面试 | 7 |
-| **面试后** | 选做 15-20（建议顺序：17 Driver/Runtime → 16 Instruments → 15 Tracy → 18 长稳 → 19 RDMA → 20 RF） | 6 |
+| **第 2 周** | D8 项目 8（soak 挂机 2 小时，同时起项目 9 的模型下载）→ D9 项目 9 → D10 项目 10 → D11 项目 11 → D12 项目 12 → D13 项目 13 → D14 项目 14 + 追问演练 | 7 |
+| **冲刺后** | 选做 15-20（建议顺序：17 Driver/Runtime → 16 Instruments → 15 Tracy → 18 长稳 → 19 RDMA → 20 RF） | 6 |
 
 ## 🏆 里程碑
 
-- [ ] **完成项目 1-4** → 面试主线①：能画栈分层图，讲清精度怎么验、容差怎么定、精度问题怎么一步步定位
-- [ ] **完成项目 5-8** → 面试主线②：讲得清 TTFT / TPOT 口径、回归怎么判、瓶颈怎么找、长稳怎么设计
-- [ ] **完成项目 9-12** → 面试主线③：兼容性矩阵怎么跑、vLLM 怎么挂新硬件、CI 怎么分层、RDMA 与拓扑怎么讲
-- [ ] **完成项目 13-14** → 面试主线④：质量门禁 + 《分层测试体系蓝图》+ 30 题答案卡，带着作品进面试
+- [ ] **完成项目 1-4** → 能力主线①：能画栈分层图，讲清精度怎么验、容差怎么定、精度问题怎么一步步定位
+- [ ] **完成项目 5-8** → 能力主线②：讲得清 TTFT / TPOT 口径、回归怎么判、瓶颈怎么找、长稳怎么设计
+- [ ] **完成项目 9-12** → 能力主线③：兼容性矩阵怎么跑、vLLM 怎么挂新硬件、CI 怎么分层、RDMA 与拓扑怎么讲
+- [ ] **完成项目 13-14** → 能力主线④：质量门禁 + 《分层测试体系蓝图》+ 30 题速答卡，带着可运行的产物去讲
 - [ ] **全部完成（含选做）** → MacBook 上跑通的「芯片软件栈测试体系」全链路
 
 ## 📝 每日日志
@@ -636,19 +636,19 @@ caffeinate -i &   # soak / 长跑时防休眠，结束时 kill %1
 - Perfetto：[自托管 UI](https://perfetto.dev/docs/visualization/embedding-the-ui)、[Releases](https://github.com/google/perfetto/releases)、[trace_processor](https://perfetto.dev/docs/analysis/trace-processor)、[Tracing SDK](https://perfetto.dev/docs/instrumentation/tracing-sdk)
 - Tracy：[手册](https://github.com/wolfpld/tracy/blob/master/manual/tracy.tex)、[Releases](https://github.com/wolfpld/tracy/releases)
 
-**面经与题库（S1–S11；S1–S4、S8 为原帖，S5–S7 为牛客企业面经页的主题级转述，S9 为作者自整理考点清单，S10 / S11 为题库）**
+**公开问题与题库来源（S1–S11；S1–S4、S8 为原帖，S5–S7 为牛客企业页面的主题级转述，S9 为作者自整理的知识点清单，S10 / S11 为题库）**
 
-- S1 [英伟达测开面经（2025-01）](https://www.nowcoder.com/feed/main/detail/b565f9a97d054b54adce4700528fdb6e)
-- S2 [清微智能 AI 测试开发一面](https://mj.mianlingai.com/interview/tsingmicro-ai-qa-first-round-2926581)
-- S3 [燧原 C++ 测开一面（Runtime）](https://www.nowcoder.com/feed/main/detail/a7ee6639354641a695787a924dc858c1)
-- S4 [沐曦 AI 工程师一面](https://www.nowcoder.com/discuss/943147700050984960)
-- S5 [摩尔线程校招面经页](https://www.nowcoder.com/enterprise/14393/interview)
-- S6 [昆仑芯校招面经页](https://www.nowcoder.com/enterprise/150940/interview)
-- S7 [寒武纪校招面经页](https://www.nowcoder.com/enterprise/1082/interview)
-- S8 [英伟达 AI 推理加速类岗位面经（2024-03）](https://www.nowcoder.com/discuss/594197314479099904)
-- S9 [C++ / CUDA / AI-infra 面试经验总结](https://www.nowcoder.com/discuss/851502759596523520)
-- S10 [测试常考面经 55 道](https://www.nowcoder.com/discuss/917509072205713408)
-- S11 [JavaGuide 测试开发面试题](https://interview.javaguide.cn/other/test-development.html)
+- S1 [英伟达测开岗位问题帖（2025-01）](https://www.nowcoder.com/feed/main/detail/b565f9a97d054b54adce4700528fdb6e)
+- S2 [清微智能 AI 测试开发岗位问题记录](https://mj.mianlingai.com/interview/tsingmicro-ai-qa-first-round-2926581)
+- S3 [燧原 Runtime 岗位问题记录](https://www.nowcoder.com/feed/main/detail/a7ee6639354641a695787a924dc858c1)
+- S4 [沐曦 AI 工程师岗位问题记录](https://www.nowcoder.com/discuss/943147700050984960)
+- S5 [摩尔线程校招问题汇总页](https://www.nowcoder.com/enterprise/14393/interview)
+- S6 [昆仑芯校招问题汇总页](https://www.nowcoder.com/enterprise/150940/interview)
+- S7 [寒武纪校招问题汇总页](https://www.nowcoder.com/enterprise/1082/interview)
+- S8 [英伟达 AI 推理加速类岗位问题帖（2024-03）](https://www.nowcoder.com/discuss/594197314479099904)
+- S9 [C++ / CUDA / AI-infra 知识点总结](https://www.nowcoder.com/discuss/851502759596523520)
+- S10 [测试常见问题 55 道](https://www.nowcoder.com/discuss/917509072205713408)
+- S11 [JavaGuide 测试开发题库](https://interview.javaguide.cn/other/test-development.html)
 
 ## ⚠️ 能力覆盖速查表（2026-11-30 实测）
 
@@ -656,7 +656,7 @@ caffeinate -i &   # soak / 长跑时防休眠，结束时 kill %1
 |:---|:---|:---|
 | MLX 内置 / 融合算子、`mx.compile`、`mx.export_to_dot`、Stream | 项目 1、2 | ✅ 实测通过（惰性构图 0.01ms vs 求值 14.9ms） |
 | 手写 Metal kernel（`mx.fast.metal_kernel`） | 项目 2 | ✅ 实测误差 0；fp32 / fp16 / bf16（`bfloat16_t`）均可编译 |
-| `mx.set_memory_limit` 超限行为 | 项目 1、选做 17 | ⚠️ 软限制：限额 256MiB 下分配 1GiB 不报错（与 CUDA 的 OOM 语义不同，面试时别说错） |
+| `mx.set_memory_limit` 超限行为 | 项目 1、选做 17 | ⚠️ 软限制：限额 256MiB 下分配 1GiB 不报错（与 CUDA 的 OOM 语义不同，别讲错） |
 | torch MPS matmul、`torch.compile` 默认后端 | 项目 7 | ✅ 可用；MPS 不支持 fp64（参考实现必须走 CPU） |
 | torch.profiler 导出 Chrome Trace | 项目 7 | ✅ 可导出，但只有 `cpu_op` 事件，无 GPU kernel 时间 |
 | Perfetto UI（在线 ui.perfetto.dev） | 项目 7、15 | ⚠️ 首页 HTTP 200 可达，但在线版依赖的 googleapis 被墙——用下面的离线包 |

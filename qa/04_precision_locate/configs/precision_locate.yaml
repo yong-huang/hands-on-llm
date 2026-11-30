@@ -1,0 +1,32 @@
+# =============================================================================
+# precision_locate.yaml — 实验 04：精度异常定位的参数与缺陷清单
+#
+# 被测实现（minivll）与参考实现（HF transformers）都固定 CPU fp32：两边 logits 逐位相同，
+# 基线干净，任何发散都能明确归因到植入的缺陷。真机上两边精度不同时，把阈值抬到基线之上即可。
+# =============================================================================
+model: "~/models/Qwen3-0.6B"
+sut: {dtype: float32, device: cpu}          # minivll：手写实现（engine 线）
+golden: {dtype: float32, attn_implementation: eager}   # HF：逐算子展开的 eager 注意力，不用融合实现
+
+thresholds:
+  diverge_rel_l2: 1.0e-5       # 子模块输出的相对 L2 误差超过它就算发散（基线实测为 0）
+  baseline_rel_l2_max: 1.0e-6  # 无缺陷时全链路相对误差必须低于它，否则说明参考实现对不齐
+
+prompts:                       # 裸文本（不走 chat 模板），三种语言 / 长度
+  - "机器学习里，过拟合指的是"
+  - "The quick brown fox jumps over"
+  - "数据库事务的隔离级别包括"
+greedy: {max_new_tokens: 8, prompts: 2}   # 模型级现象：贪心续写比对（前 N 条 prompt）
+repeat: 3                      # 复现性：同输入重复跑几次，数值必须逐位一致
+
+# 五个植入缺陷：expected 是定位结果应该落到的位置（层号, 子模块）
+bugs:
+  rope_theta:  {theta: 1.0e+4,             expected: [0, "attn"]}        # RoPE 的 base 配错（应为配置里的 1e6）
+  mask_shift:  {shift: 1,                 expected: [0, "attn"]}        # causal mask 多放开一个位置
+  rms_eps:     {eps: 1.0e-2,              expected: [0, "input_norm"]}  # RMSNorm 里 eps 硬编码写错
+  layer_lowprec: {layer: 5, dtype: bfloat16, expected: [5, "attn"]}    # 单层的注意力以 bf16 计算
+  quant_scale: {layer: 10, factor: 1.05,  expected: [10, "mlp"]}       # int8 反量化的 scale 偏大 5%
+
+outputs:
+  card: "../../results/stackqa_04_precision_locate_card.md"
+  json: "tmp/locate.json"

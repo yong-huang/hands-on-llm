@@ -1,0 +1,188 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "容差标定：从误差分布到可验证的阈值",
+    "locale": "zh-CN",
+    "viewBox": [
+      900,
+      560
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "输入"
+    },
+    {
+      "label": "采样与统计"
+    },
+    {
+      "label": "拟合与容差表"
+    },
+    {
+      "label": "交叉验证"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "inputs",
+      "type": "database",
+      "label": "随机输入",
+      "sublabel": "每组合 200 组 · 逐次换种子",
+      "stage": 0,
+      "row": 0,
+      "width": 140
+    },
+    {
+      "id": "ref",
+      "type": "database",
+      "label": "参考实现",
+      "sublabel": "torch CPU fp64",
+      "stage": 0,
+      "row": 1,
+      "width": 140
+    },
+    {
+      "id": "run",
+      "type": "backend",
+      "label": "被测实现",
+      "sublabel": "21 个组合 × 3 种 dtype",
+      "stage": 1,
+      "row": 0,
+      "width": 150
+    },
+    {
+      "id": "stats",
+      "type": "backend",
+      "label": "逐样本统计",
+      "sublabel": "max_abs · 前 10% 元素最大相对误差",
+      "stage": 1,
+      "row": 1,
+      "width": 150
+    },
+    {
+      "id": "fit",
+      "type": "backend",
+      "label": "对数正态拟合",
+      "sublabel": "取对数后的 μ 与 σ",
+      "stage": 2,
+      "row": 0,
+      "width": 150
+    },
+    {
+      "id": "bound",
+      "type": "backend",
+      "label": "上界",
+      "sublabel": "max(实测最大, exp(μ+3σ)) × 2",
+      "stage": 2,
+      "row": 1,
+      "width": 150
+    },
+    {
+      "id": "yaml",
+      "type": "backend",
+      "label": "tolerance.yaml",
+      "sublabel": "63 条 · 带 n / z / 安全系数",
+      "stage": 2,
+      "row": 2,
+      "width": 150
+    },
+    {
+      "id": "verify",
+      "type": "external",
+      "label": "两重交叉验证",
+      "sublabel": "新鲜采样 0 误报 · 428 条全绿",
+      "stage": 3,
+      "row": 1,
+      "width": 150
+    },
+    {
+      "id": "card",
+      "type": "external",
+      "label": "数据卡",
+      "sublabel": "标定表 · K 曲线 · 溢出扫描",
+      "stage": 3,
+      "row": 2,
+      "width": 150
+    }
+  ],
+  "flows": [
+    {
+      "id": "inputs-run",
+      "from": "inputs",
+      "to": "run",
+      "label": "已舍入输入"
+    },
+    {
+      "id": "ref-stats",
+      "from": "ref",
+      "to": "stats",
+      "label": "fp64 结果"
+    },
+    {
+      "id": "run-stats",
+      "from": "run",
+      "to": "stats",
+      "label": "逐元素误差",
+      "labelDy": 24
+    },
+    {
+      "id": "stats-fit",
+      "from": "stats",
+      "to": "fit",
+      "label": "200 个最大值",
+      "variant": "emphasis"
+    },
+    {
+      "id": "fit-bound",
+      "from": "fit",
+      "to": "bound",
+      "label": "μ、σ",
+      "labelDy": 24
+    },
+    {
+      "id": "bound-yaml",
+      "from": "bound",
+      "to": "yaml",
+      "label": "atol / rtol",
+      "variant": "emphasis",
+      "labelDy": 24
+    },
+    {
+      "id": "yaml-verify",
+      "from": "yaml",
+      "to": "verify",
+      "label": "替换容差",
+      "variant": "emphasis"
+    },
+    {
+      "id": "verify-card",
+      "from": "verify",
+      "to": "card",
+      "label": "结果入卡",
+      "labelDy": 24
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "标定结果示例（实测）",
+      "items": [
+        "matmul fp32：MLX atol 1.4e-1，torch MPS 1.3e-4——同名 dtype 差三个数量级",
+        "add bf16：rtol 7.8e-3 = bf16 最大舍入误差 2^-8 × 安全系数 2",
+        "同为 fp32：matmul 的 atol 是 exp 的 5000 倍（1.4e-1 对 2.7e-5），一刀切必然在一侧误报或放水"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "为什么要逐元素标定",
+      "items": [
+        "判据是逐元素的，统计量也必须是逐元素的",
+        "用整张量 rel_l2 标 rtol 偏小：add 极大值用例冒出 6 个误报",
+        "阈值不低于已观测到的极值，再乘安全系数"
+      ]
+    }
+  ]
+}

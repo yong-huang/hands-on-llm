@@ -19,17 +19,23 @@ _HF_NAMES = {"input_norm": "input_layernorm", "attn": "self_attn",
 
 
 class LowPrecision:
-    """缺陷注入用包装：让一个子模块以 bf16 计算（模拟「某一层被降精度」）。"""
+    """缺陷注入用包装：让一个子模块的权重与激活都以 bf16 计算（模拟「某一层被降精度加载」），输出还原成 fp32。"""
 
-    def __init__(self, module) -> None:
-        self.module = module
+    def __init__(self, module, dtype: torch.dtype = torch.bfloat16) -> None:
+        self.module, self.dtype = module, dtype
 
     def __call__(self, *args, **kwargs):
-        args = [a.to(torch.bfloat16) if torch.is_tensor(a) and a.is_floating_point() else a for a in args]
-        out = self.module(*args, **kwargs)
-        if isinstance(out, tuple):
-            return tuple(o.to(torch.float32) if torch.is_tensor(o) and o.is_floating_point() else o for o in out)
-        return out.to(torch.float32)
+        saved = {k: v for k, v in vars(self.module).items() if torch.is_tensor(v) and v.is_floating_point()}
+        try:
+            for k, v in saved.items():                         # 权重降精度
+                setattr(self.module, k, v.to(self.dtype))
+            args = [a.to(self.dtype) if torch.is_tensor(a) and a.is_floating_point() else a for a in args]
+            out = self.module(*args, **kwargs)
+        finally:
+            for k, v in saved.items():                         # 无论成败都还原，不污染后续用例
+                setattr(self.module, k, v)
+        cast = lambda o: o.to(torch.float32) if torch.is_tensor(o) and o.is_floating_point() else o   # noqa: E731
+        return tuple(cast(o) for o in out) if isinstance(out, tuple) else cast(out)
 
 
 class Tracer:
@@ -39,6 +45,7 @@ class Tracer:
     def __init__(self, model) -> None:
         self.m = model
         self._verified = False
+        self.inputs: dict[str, torch.Tensor] = {}       # 每个子模块的输入（根因确认探针要用）
 
     @torch.no_grad()
     def run(self, tokens: list[int]) -> tuple[torch.Tensor, dict[str, torch.Tensor]]:
@@ -46,14 +53,19 @@ class Tracer:
         pos = torch.arange(len(ids))
         x = m.embed[ids][None]
         tr = {"embed": x[0]}
+        self.inputs, self.trace = {}, tr
         for i, layer in enumerate(m.layers):
+            self.inputs[f"L{i}.input_norm"] = x[0]
             h = layer.input_norm(x)
             tr[f"L{i}.input_norm"] = h[0]
+            self.inputs[f"L{i}.attn"] = h[0]
             a, _, _ = layer.attn(h, pos, None, None)
             tr[f"L{i}.attn"] = a[0]
             x = x + a
+            self.inputs[f"L{i}.post_norm"] = x[0]
             pn = layer.post_norm(x)
             tr[f"L{i}.post_norm"] = pn[0]
+            self.inputs[f"L{i}.mlp"] = pn[0]
             mp = layer.mlp(pn)
             tr[f"L{i}.mlp"] = mp[0]
             x = x + mp

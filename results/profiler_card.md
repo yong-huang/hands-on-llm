@@ -1,7 +1,7 @@
-# Transformer Block 性能剖析（生成于 2026-10-23 11:38:58）
+# Transformer Block 性能剖析（生成于 2026-12-01 00:14:19）
 
 - 配置：d_model=512, heads=8, ff=2048, seq=512, 前向 5 次（MPS 后端）
-- 设备侧总耗时 0.00 ms ｜ CPU 侧总耗时 2.66 ms（本表按CPU耗时排序）
+- 设备侧总耗时 0.00 ms ｜ CPU 侧总耗时 1.47 ms（本表按CPU耗时排序）
 - Chrome trace：`/Users/hyhit/Desktop/workspace/projects/hands-on-llm/results/transformer_block_trace.json`（拖入 chrome://tracing 或 ui.perfetto.dev 查看）
 
 ## 解读要点
@@ -13,11 +13,11 @@
 
 | 算子 | 设备耗时 (μs) | 调用次数 |
 |---|---|---|
-| aten::linear | 545.0 | 20 |
-| aten::bmm | 403.7 | 10 |
-| aten::native_layer_norm | 228.1 | 10 |
-| aten::copy_ | 208.0 | 20 |
-| aten::_softmax | 160.2 | 5 |
-| aten::where | 152.3 | 5 |
-| aten::matmul | 140.3 | 10 |
-| aten::_scaled_dot_product_attention_math | 138.5 | 5 |
+| aten::linear | 483.5 | 20 |
+| aten::bmm | 246.4 | 10 |
+| aten::_softmax | 108.8 | 5 |
+| aten::native_layer_norm | 105.4 | 10 |
+| aten::where | 104.6 | 5 |
+| aten::isneginf | 74.5 | 5 |
+| aten::copy_ | 34.4 | 20 |
+| aten::mul | 34.3 | 10 |

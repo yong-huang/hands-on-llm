@@ -51,3 +51,4 @@ gateway/**/ledger.db
 gateway/**/usage.jsonl
 gateway/**/threshold_report.json
 gateway/**/confusion_matrix.json
+gateway/**/dump.rdb
