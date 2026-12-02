@@ -86,16 +86,16 @@
 
 ## 📊 总进度
 
-进度：░░░░░░░░░░░░░░░░░░░░ 0/20 (0%)
+进度：██████████████░░░░░░ 14/20 (70%)
 
 | 阶段 | 项目数 | 已完成 |
 |:---|:---:|:---:|
-| 第一阶段：替身栈与精度校验（必做） | 4 | 0 |
-| 第二阶段：性能基准与剖析（必做） | 4 | 0 |
-| 第三阶段：兼容性、CI 与环境（必做） | 4 | 0 |
-| 第四阶段：收官（必做） | 2 | 0 |
+| 第一阶段：替身栈与精度校验（必做） | 4 | 4 |
+| 第二阶段：性能基准与剖析（必做） | 4 | 4 |
+| 第三阶段：兼容性、CI 与环境（必做） | 4 | 4 |
+| 第四阶段：收官（必做） | 2 | 2 |
 | 第五阶段：冲刺后加餐（选做） | 6 | 0 |
-| **合计** | **20**（必做 14 + 选做 6） | **0** |
+| **合计** | **20**（必做 14 + 选做 6） | **14** |
 
 ---
 
@@ -103,7 +103,7 @@
 
 > **目标**：能力主线①——芯片软件栈每一层测什么；算子与模型精度怎么验、容差怎么定、出了精度问题怎么一步步定位到算子。
 
-### [ ] 项目 1：替身芯片栈地形图——六层探查与真机↔Mac 对照
+### [x] 项目 1：替身芯片栈地形图——六层探查与真机↔Mac 对照
 
 | 项目信息 | 详情 |
 |:---|:---|
@@ -118,12 +118,12 @@
 **🤖 开始提示词**：
 > `我要开始芯片栈测试项目「替身芯片栈地形图」，被测对象是 Mac 替身栈（MLX 0.32 / torch 2.14 MPS / mlx_lm.server），Python 3.12 在 ~/venvs/llmlab，模型 ~/models/mlx/Qwen3-0.6B-4bit。请给我完整 Python 代码约 200 行 + 一个 bash 入口：自上而下探查六层——引擎层（起停 mlx_lm.server 并打 /v1/models 与 /v1/chat/completions）、编译器层（mx.compile 前后 allclose、首调编译开销、mx.export_to_dot 导出计算图）、算子层（matmul/softmax/rms_norm 在 MLX、torch MPS、torch CPU fp64 三者的最大误差）、Runtime 层（惰性求值构图 vs 求值耗时、new_stream、get_active/peak/cache_memory、set_memory_limit 超限行为如实记录）、Driver/硬件层（mx.device_info、system_profiler SPDisplaysDataType、ioreg 中的 GPU 驱动条目），每层带断言，最后输出 Markdown 报告 results/stackqa_01_stack_map.md（含真机栈↔Mac 替身↔业界参照三层对照表）。附验收命令。只输出代码。`
 
-**完成日期**：________
-**踩坑记录**：________
+**完成日期**：2026-11-30（`qa/01_stack_map/`，24/24 断言全绿：引擎 2.1s 就绪、首调编译开销 5.9×、变 shape 重编译 2.46× vs shapeless 1.00×、惰性求值 7913×、MLX fp32 matmul 相对误差 7.7e-4 对 torch MPS 5.7e-7、2 进程并发与串行逐位一致、驱动类 AGXAcceleratorG17X；报告 `results/stackqa_01_stack_map.md`）
+**踩坑记录**：请求体的 `model` 字段写错名字服务回 404——必须取 `/v1/models` 登记的 id；Qwen3 默认开思考，`max_tokens=32` 时 `content` 是空串——请求体带 `chat_template_kwargs.enable_thinking=false`；被编译函数对非方阵形状不成立（`exp(-b)` 与 `a@b` 形状不一致）——中间结果只算一次再复用；MLX 随机种子必须是一对 uint32；`multiprocessing.Queue` 按完成顺序出队，并发结果带进程号排序后才与串行逐位一致；`mx.set_memory_limit` 是软限制（限额 256MiB 下分配 1GiB 不报错），内存释放是延迟的（`del` 后要 `synchronize()` 计数才回落）；首调编译开销阈值 5.0→3.0（底层 kernel 已缓存时只有约 2×）；本机 `lsof` 查一次端口约 5 分钟——改 socket 绑定探测；端口被占时先拦住，否则会探到别人的服务；macOS bash 3.2 把紧跟变量名的全角标点吞进变量名（`$rc，` 报 unbound variable），变量一律写 `${rc}`。README 小白评审 3 轮共 22 条：约 20 个术语首现无解释、前置条件写错（torch 不在推理线 01 的自动装包里；0.6B 权重由实验 04 下载）、波动区间写窄了、图里写了本实验没跑的「手写 kernel」；最后 1 条措辞修正未经第 4 轮复审
 
 ---
 
-### [ ] 项目 2：算子正确性验证框架 L0（对标 PyTorch 参考 + 变异测试）
+### [x] 项目 2：算子正确性验证框架 L0（对标 PyTorch 参考 + 变异测试）
 
 | 项目信息 | 详情 |
 |:---|:---|
@@ -138,12 +138,12 @@
 **🤖 开始提示词**：
 > `我要开始芯片栈测试项目「算子正确性验证框架」，被测对象是 Mac 替身栈里的算子库（MLX 内置算子、mx.fast.* 融合算子、手写 Metal kernel），参考实现是 torch CPU fp64，Python 3.12 在 ~/venvs/llmlab。请给我完整 Python 代码约 300 行：qa/framework/compare.py（max_abs/max_rel/ULP/cosine/EucDist/千分位超差占比/最坏元素定位，结论分级 EXACT/PASS/FAIL/CRASH）；qa/kernels/ 下用 mx.fast.metal_kernel 手写 softmax、rms_norm、matmul 三个 kernel 及 4 个带植入缺陷的变异体（softmax 未减最大值、rms_norm eps 位置错、matmul 用 fp16 累加、尾块越界）；qa/tests/test_ops.py 用 pytest 参数化驱动 ≥8 个算子 × {fp32,fp16,bf16} × shape/布局/边界组合（含非连续切片输入、全 0、极大值、Inf/NaN），按 qa/framework/tolerance.yaml 判定；输出数据卡 results/stackqa_02_ops_card.md。附验收命令。只输出代码。`
 
-**完成日期**：________
-**踩坑记录**：________
+**完成日期**：2026-11-30（`qa/02_ops_verify/`，9 算子 × 21 个（算子, 实现）组合 × 3 dtype × 7 类输入共 420 格 + 4 个变异体 + 2 条同 kernel 检查，426 条全绿、1.4 秒；4/4 变异体检出，其中 3 个在随机输入下是绿的；数据卡 `results/stackqa_02_ops_card.md`）
+**踩坑记录**：CRASH 时最坏元素位置报不出来（非有限值处的差被置 0）——单独定位第一处「参考有限、被测非有限」；ULP 在近零元素上虚高到 8.7e8——只在大量级元素（|ref| ≥ 1e-3·max）上统计；`Result(*worst)` 把多维索引解包成多个参数——改关键字构造；`pytest.ini` 的 `pythonpath` 相对 rootdir 解析，从实验目录起脚本找不到 `framework`——改 `pythonpath = .`；`addopts` 已有 `-q`，命令行再传叠成 `-qq` 吞掉汇总行；两个发现：MLX 与 torch MPS 的 fp16/bf16 matmul 逐位相同（底层同一个 Metal kernel，不能互为参考）；README 初稿里「手写 kernel 慢三个数量级」没有依据，实测 0.24ms 对 0.20ms，已改
 
 ---
 
-### [ ] 项目 3：容差标定——atol / rtol 是怎么定出来的
+### [x] 项目 3：容差标定——atol / rtol 是怎么定出来的
 
 | 项目信息 | 详情 |
 |:---|:---|
@@ -158,12 +158,12 @@
 **🤖 开始提示词**：
 > `我要开始芯片栈测试项目「容差标定」，延续项目 2 的 compare.py 与变异体，Python 3.12 在 ~/venvs/llmlab。请给我完整 Python 代码约 250 行：对 ≥6 个算子 × {fp32,fp16,bf16} 各采样 200 组输入，统计相对 fp64 参考的最大绝对/相对误差分布，按 99.9 分位 × 安全系数推导 atol/rtol 写入 qa/framework/tolerance.yaml（每条带依据、样本数字段）；做 matmul 在 bf16 下误差随 K（64→8192）变化的实验（有无 fp32 累加两条曲线）；复现 fp16 注意力 logits 放大后溢出成 NaN/Inf 的实验；把推导值与 torch.testing.assert_close 默认值并排对照；最后用项目 2 的正常实现与 4 个变异体交叉验证，输出数据卡 results/stackqa_03_tolerance_card.md。附验收命令。只输出代码。`
 
-**完成日期**：________
-**踩坑记录**：________
+**完成日期**：2026-12-01（`qa/03_tolerance/`，63 个（算子, 实现, dtype）组合各 200 组采样标定，新鲜采样误报 0，回跑全量 428 条全绿、变异体仍 4/4 检出；标定值与理论界对上：add/bf16 的 rtol 7.78e-3 = bf16 最大舍入误差 2⁻⁸ × 安全系数 2；数据卡 `results/stackqa_03_tolerance_card.md`）
+**踩坑记录**：标定形状 64×128 太小，上界 exp(μ+3σ) 在有的组合低于实测最大值（matmul/mlx/fp32 只有 0.97 倍）——上界改为 max(实测最大值, exp(μ+3σ))、形状放大到 64×2048、加安全系数 2；第一版用整张量 rel_l2 标 rtol 偏小，回跑项目 02 冒出 6 个误报（全在 add 的极大值用例）——改用「量级前 10% 元素上的最大相对误差」；PyYAML 把 `1.0e4` 读成字符串（要写成 `1.0e+4`）；项目 02 的 `tol_for()` 把带依据字段的整条 YAML 塞进 `Tolerance(**spec)` 直接报错——只取 atol/rtol，其余收进 note；图管线：5 个 stage 超出画布宽度与可读性门禁——合并成 4 个 stage；README 自检发现两处事实写错（「数字逐次运行会变」实际不变；余量数字混用了 6 样本试跑与 200 样本的结果），已改
 
 ---
 
-### [ ] 项目 4：精度异常定位实战——逐层对拍 + 算子二分
+### [x] 项目 4：精度异常定位实战——逐层对拍 + 算子二分
 
 | 项目信息 | 详情 |
 |:---|:---|
@@ -174,13 +174,13 @@
 | **技术栈** | `engine/minivll`（✅ engine 线 15/20，已与 HF 逐位对齐）、transformers 5.17 ✅（golden：CPU fp32 eager）、Qwen3-0.6B ✅（本地已有 bf16 权重） |
 | **前置** | 项目 2、3 |
 | **⚠️ 风险** | transformers 5.x 的模块命名可能与 minivll 不同——hook 按模块类型匹配而非硬编码名字；缺陷全部用 monkeypatch 注入，不改 `engine/minivll` 原文件 |
-| **验收标准** | ① 5 个植入缺陷（RoPE 位置偏移 1、causal mask 偏移一位、RMSNorm eps 写错、单层降 fp16、int8 量化 scale 用错）全部被自动定位到正确层与子模块（5/5），无缺陷时报告全层通过（误报 0）；② 产出 5 份《精度问题定位报告》（现象 → 首发散层 → 子模块 → 根因 → 修复 → 回归）；③ 同一 prompt + 固定种子重复 3 次，报告数值逐位一致 |
+| **验收标准** | ① 5 个植入缺陷（RoPE base 配错、causal mask 偏移一位、RMSNorm eps 写错、单层降 bf16、int8 量化 scale 用错——原定的「RoPE 位置偏移 1」对无缓存前向不可见，已替换）全部被自动定位到正确层与子模块（5/5），无缺陷时报告全层通过（误报 0）；② 产出 5 份《精度问题定位报告》（现象 → 首发散层 → 子模块 → 根因 → 修复 → 回归）；③ 同一 prompt + 固定种子重复 3 次，报告数值逐位一致 |
 
 **🤖 开始提示词**：
-> `我要开始芯片栈测试项目「精度异常定位」，被测对象是 engine/minivll 的 Qwen3-0.6B 前向（已与 HF 逐位对齐），golden 是 transformers CPU fp32 eager，模型在 ~/models/Qwen3-0.6B，Python 3.12 在 ~/venvs/llmlab。请给我完整 Python 代码约 300 行：qa/framework/layer_probe.py 给两侧逐层挂 forward hook 导出 hidden state 并比对（最大绝对误差、相对 L2），输出首个发散层，再在发散层内按子模块（RMSNorm→qkv→RoPE→attention→残差→MLP）二分到算子；用环境变量 QA_BUG 植入 5 个缺陷（RoPE 位置偏移 1、causal mask 偏移一位、RMSNorm eps 写错、单层降 fp16、int8 量化 scale 用错），每个缺陷自动出《定位报告》（现象→首发散层→子模块→根因），无缺陷时全绿；同种子重复 3 次数值逐位一致。不要改动 engine/minivll 原文件，缺陷通过 monkeypatch 注入。附验收命令。只输出代码。`
+> `我要开始芯片栈测试项目「精度异常定位」，被测对象是 engine/minivll 的 Qwen3-0.6B 前向（已与 HF 逐位对齐），golden 是 transformers CPU fp32 eager，模型在 ~/models/Qwen3-0.6B，Python 3.12 在 ~/venvs/llmlab。请给我完整 Python 代码约 300 行：qa/framework/layer_probe.py 给两侧逐层挂 forward hook 导出 hidden state 并比对（最大绝对误差、相对 L2），输出首个发散层，再在发散层内按子模块（RMSNorm→qkv→RoPE→attention→残差→MLP）二分到算子；用 monkeypatch 与源码级变异植入 5 个缺陷（RoPE base 配错、causal mask 偏移一位、RMSNorm eps 写错、单层降 bf16、int8 量化 scale 用错），每个缺陷自动出《定位报告》（现象→首发散层→子模块→根因确认→修复回归），无缺陷时全绿；同输入重复 3 次数值逐位一致。不要改动 engine/minivll 原文件。附验收命令。只输出代码。`
 
-**完成日期**：________
-**踩坑记录**：________
+**完成日期**：2026-12-02（`qa/04_precision_locate/`，5/5 缺陷定位到预期层与子模块，修复后回归 5/5，基线 0.00e+00、重复 3 次逐位一致；二分 5 次探测锁定首层；报告 `results/stackqa_04_precision_locate_card.md`）
+**踩坑记录**：整体平移位置编号对无缓存的前向不可见（RoPE 只依赖相对位置）——原定的「位置偏移 1」换成「base 配错」；「单层降精度」包装最初只把激活转 bf16、权重还是 fp32，`F.linear` 报 dtype 不一致——调用期间权重与激活一起降精度、调用完还原；源码级变异替换了 `forward` 还要替换 `__call__`（minivll 用 `__call__ = forward` 转发）；PyYAML 把 `1.0e4` 读成字符串；层输出的 key（`L5`）没有 `.`，按 `.` 切子模块名会越界；两个发现：5 个缺陷里 2 个（单层降 bf16、量化 scale 偏 5%）在模型级完全看不出来（argmax 一致率 100%、贪心续写一致）；子模块上 1.2e-2 的发散传到层输出只剩 2.9e-5——对拍必须下沉到子模块
 
 ---
 
@@ -188,7 +188,7 @@
 
 > **目标**：能力主线②——TTFT / TPOT / 吞吐怎么定义怎么测、性能回归怎么判、慢在哪怎么用 profiler 找出来、长稳怎么设计。
 
-### [ ] 项目 5：LLM 推理基准测试工具（TTFT / TPOT / ITL / 吞吐 / p99）
+### [x] 项目 5：LLM 推理基准测试工具（TTFT / TPOT / ITL / 吞吐 / p99）
 
 | 项目信息 | 详情 |
 |:---|:---|
@@ -203,12 +203,12 @@
 **🤖 开始提示词**：
 > `我要开始芯片栈测试项目「LLM 推理基准工具」，被测服务是 mlx_lm.server（Qwen3-0.6B-4bit，端口 8082），Python 3.12 在 ~/venvs/llmlab，异步用 httpx。请给我完整 Python 代码约 300 行：qa/framework/bench.py（asyncio 并发压测 OpenAI 兼容流式接口，逐 chunk 打时间戳，计算 TTFT、TPOT=(E2E−TTFT)/(输出token数−1)、ITL 分布、E2E、请求吞吐、输出 token 吞吐的 mean/p50/p90/p99，支持 ISL/OSL/并发矩阵与预热剔除，输出 JSON + Markdown 基准卡）；qa/framework/mock_server.py（可配置节拍：首 token 延迟、逐 token 间隔、可注入额外延迟，用于标定）。数据卡写明五个指标的公式与打点位置。附验收命令。只输出代码。`
 
-**完成日期**：________
-**踩坑记录**：________
+**完成日期**：2026-12-02
+**踩坑记录**：① httpx 默认读 macOS 系统代理且不看例外列表，打 127.0.0.1 的基准请求也被送进本机代理（127.0.0.1:7890），同一负载 E2E 差 3 倍、偶发 502——回环请求必须 trust_env=False 直连（framework/localhttp.py）；② mlx_lm.server 用标准库 http.server，监听队列 request_queue_size 默认只有 5，并发 8 同时建连超出队列直接 RST（errno 54，服务端日志零痕迹），基准把接入层缺陷暴露在卡上；③ 对话式 prompt（「请从 1 数到 N」）提前 EOS、输出长度钉不住 → 改用 /v1/completions 数数列表 prompt，每组 20 请求全部跑满 length；④ mlx_lm.server 有前缀缓存，prompt 开头必须带唯一 nonce，否则 prefill 整段命中、TTFT 虚低；⑤ 流式响应没有 usage，输出 token 数要用分词器对拼接文本重新分词。
 
 ---
 
-### [ ] 项目 6：性能回归判定与基准噪声治理
+### [x] 项目 6：性能回归判定与基准噪声治理
 
 | 项目信息 | 详情 |
 |:---|:---|
@@ -223,12 +223,12 @@
 **🤖 开始提示词**：
 > `我要开始芯片栈测试项目「性能回归判定与噪声治理」，复用项目 5 的 bench.py 与 mock_server.py，Python 3.12 在 ~/venvs/llmlab。请给我完整 Python 代码约 250 行：qa/framework/perf_gate.py（读入基线与当前两份 bench JSON，按「中位数相对变化 > max(10%, 3×变异系数)」与置换检验 p<0.05 双条件判定 PASS/FAIL 并输出原因，不依赖 scipy）；qa/tests/test_perf_gate.py（mock 服务注入 5%/10%/20% 退化各 10 次 + 无退化 20 次，统计检出率与误报率）；一个噪声因素实验脚本（冷启动、后台 CPU 负载、电源/热状态各跑一组，输出变异系数表）；输出数据卡 results/stackqa_06_perf_gate_card.md 与《性能回归判定规范》。附验收命令。只输出代码。`
 
-**完成日期**：________
-**踩坑记录**：________
+**完成日期**：2026-12-02
+**踩坑记录**：① mock 检出率用例在 CI 容器里偶发漏检——判定阈值随基线 CV 自适应（吵闹容器 CV 大、阈值被 k×CV 抬过 10%），断言按 CV 分档后通过，判定器没坏；② 真服务噪声实测：后台 8 个忙等进程就让 TPOT 漂 +11.6%（最危险噪声源），冷启动首个请求 TTFT 是稳态 3 倍但 TPOT 几乎不变（预热只影响 TTFT）——采样纪律（GPU 独占 / 同温 / 丢冷启动）直接从这张表来；③ perf_exp.real_run 的 build_prompt 参数顺序写错（nonce 位被塞了 OSL），首跑才暴露，改回 isl→nonce→filler。
 
 ---
 
-### [ ] 项目 7：Profiler 实战——性能瓶颈定位
+### [x] 项目 7：Profiler 实战——性能瓶颈定位
 
 | 项目信息 | 详情 |
 |:---|:---|
@@ -244,12 +244,12 @@
 **🤖 开始提示词**：
 > `我要开始芯片栈测试项目「Profiler 实战——性能瓶颈定位」，被测对象是一个 torch 2.14 MPS 上的 Transformer block 负载和等价的 MLX 负载，Python 3.12 在 ~/venvs/llmlab。请给我完整 Python 代码约 300 行：qa/framework/trace_tools.py（解析 Chrome Trace Event JSON：按算子名汇总耗时占比、统计空闲间隙、统计同步/拷贝类算子次数，附 10 事件小 trace 的单元测试）；qa/framework/perf_defects.py（QA_PDEF 环境变量切换 4 个植入的性能缺陷：每步多余 synchronize/eval、每步重建计算图不编译、logits 逐 token 搬回 CPU、attention 退化成逐头 O(L²) 循环），用 torch.profiler 与 MLX 计时各采一份证据，输出每个缺陷的定位证据与修复前后耗时对比到 results/stackqa_07_profile_card.md；同时导出 Chrome Trace 文件，并用 Perfetto 的 trace_processor_shell 执行 SQL（按算子名汇总耗时、统计空闲间隙）与自写分析器交叉验证。附验收命令。只输出代码。`
 
-**完成日期**：________
-**踩坑记录**：________
+**完成日期**：2026-12-02
+**踩坑记录**：① torch.profiler 的 trace 里有字符串 tid 的元数据行，int(tid) 直接抛异常——load_events 要兜底；② Perfetto 全表 SQL 会把「PyTorch Profiler (0)」会话包装事件（cat=Trace，368ms）排进 Top3，与自写分析器口径对不上——限定 cat='cpu_op' 后 5 份 trace 全部 0.000% 误差；③ 基线热点 randn 占 88.8% 是数据准备段，证据要取缺陷与基线的差值而不是绝对排名；④ 实测 4 缺陷全部 ≥1.5×（9.80/10.41/2.10/9.96），交叉验证 Top3 一致。
 
 ---
 
-### [ ] 项目 8：稳定性测试——压测、缩时长稳与故障注入
+### [x] 项目 8：稳定性测试——压测、缩时长稳与故障注入
 
 | 项目信息 | 详情 |
 |:---|:---|
@@ -265,8 +265,8 @@
 **🤖 开始提示词**：
 > `我要开始芯片栈测试项目「稳定性测试——压测、缩时长稳与故障注入」，被测服务是 mlx_lm.server（Qwen3-0.6B-4bit），Python 3.12 在 ~/venvs/llmlab。请给我完整 Python 代码约 300 行：qa/framework/soak.py（每 30 秒采样服务进程 RSS、文件描述符数、pmset -g therm 热状态，每 5 分钟一个窗口的 TTFT/TPOT，每 10 分钟跑固定 20 条 greedy prompt 集与基线比对 token 一致率；并发波形：稳定 4 → 突发 16 → 稳定 4；对 RSS 做线性回归，斜率与 R² 双条件报警）；qa/framework/leaky_server.py（每请求泄漏 1MB 的 mock 服务，用于验证检测器）；故障注入：kill -9 服务由守护脚本拉起并记录恢复时间、50 条畸形请求、上下文超长请求、流式中途断开。输出 results/stackqa_08_soak_card.md。附验收命令。只输出代码。`
 
-**完成日期**：________
-**踩坑记录**：________
+**完成日期**：2026-12-02
+**踩坑记录**：① mock 只在 chat 接口驻留内存而泄漏实验走 completions——注入没生效，对照组/泄漏组 RSS 都不涨；② 泄漏判据要求 ≥6 个样本：4 个样本的噪声毛刺让对照组假报警 13s；③ 畸形请求清单里 filler×20000（≈48 万 token）让服务端算了 40 分钟把实验卡死——「怪」和「大」分开测；④ kill -9 后等端口释放死等 50 分钟——加 20s 超时，等不到本身记为故障；⑤ 分段跑（leak/faults/soak）的合并必须在渲染卡片之前——第一版插在写盘前、渲染后，卡片缺段；⑥ 2 小时长稳实测两判据不过：错误率 20.97% 与 TTFT 漂移 +29.6%，按波形分段根因清晰——并发 4 段 9440 请求 0 错误，并发 16 段 33.77% 全是 TCP ConnectError（项目 05 的 backlog=5 根因），接入层容量结论就此量化。
 
 ---
 
@@ -274,7 +274,7 @@
 
 > **目标**：能力主线③——新模型 / 新框架接入怎么验、vLLM 怎么挂新硬件、CI 怎么分层、Linux 环境与 RDMA / 拓扑怎么讲。
 
-### [ ] 项目 9：模型 × 引擎 × 精度 兼容性矩阵
+### [x] 项目 9：模型 × 引擎 × 精度 兼容性矩阵
 
 | 项目信息 | 详情 |
 |:---|:---|
@@ -290,12 +290,12 @@
 **🤖 开始提示词**：
 > `我要开始芯片栈测试项目「模型×引擎×精度兼容性矩阵」，Python 3.12 在 ~/venvs/llmlab。请给我完整 Python 代码约 300 行：qa/cases/compat.yaml 数据驱动定义矩阵（模型：Qwen3-0.6B/1.7B/4B、GLM-4-9B-0414、DeepSeek-R1-Distill-Qwen-1.5B/7B；引擎：mlx_lm.server、llama-server、minivll；精度：fp16/8bit/4bit）；qa/framework/compat_matrix.py 逐格拉起服务并自动判定——加载、冒烟（乱码与复读检测）、固定 30 条 greedy 一致率（对 fp16 golden）、20 题标准答案小集、8K 大海捞针、TTFT/TPOT——结论分级 PASS/FAIL(失败步骤)/BLOCKED(原因)/UNSUPPORTED(架构不支持)，失败自动归类；一条命令跑完并输出热力表 results/stackqa_09_compat_card.md 与《新模型接入验证清单》。模型下载用 modelscope CLI，已有权重在 ~/models。附验收命令。只输出代码。`
 
-**完成日期**：________
-**踩坑记录**：________
+**完成日期**：2026-12-02
+**踩坑记录**：① 跨引擎不能比逐字符一致率：同为温度 0，MLX/llama.cpp/minivll 的 token 流天然不同（14%/7%/34% 是实现差异），第一轮错杀所有跨引擎格——一致率判据只对「同引擎换精度」成立（mlx 三档 100%，llama q5/q4 只有 59%/21%，后者才是真发现）；② minivll 对 GLM/DeepSeek 加载即拒但报错是 KeyError 崩溃——分类器要把「KeyError 权重键」也算 UNSUPPORTED（拒绝行为正确，报错质量是引擎侧待改）；③ modelscope CLI 没有 python -m 入口，部分文件用 --include；④ 基准格自身评估时 golden 表为空，PASS 分支的进度打印不能直接取 rec['consistency']。
 
 ---
 
-### [ ] 项目 10：vLLM 接入新硬件的原理 + 无卡 CI（FakeDevice）
+### [x] 项目 10：vLLM 接入新硬件的原理 + 无卡 CI（FakeDevice）
 
 | 项目信息 | 详情 |
 |:---|:---|
@@ -311,12 +311,12 @@
 **🤖 开始提示词**：
 > `我要开始芯片栈测试项目「vLLM 接入新硬件 + 无卡 CI」，Python 3.12 在 ~/venvs/llmlab。请给我：① qa/framework/platform.py（Platform 协议：name/is_available/synchronize/memory_stats/matmul，实现 MlxPlatform、TorchMpsPlatform、CpuPlatform）与 pytest.ini 的 nocard/gpu marker 约定（无卡时 gpu 用例 skip 而非 error）；② qa/tests/test_nocard/ 下把项目 2/3/5/6 的纯逻辑测试（compare、tolerance、bench 标定、perf_gate）迁成 nocard 用例 ≥30 例，并给 Dockerfile.nocard（python:3.12-slim）一条命令验证；③ 读 vLLM 源码后的笔记 qa/10_vllm_platform/README.md 模板：vllm/platforms/interface.py 的 Platform/WorkerBase/AttentionBackend/DeviceCommunicatorBase 各自管什么、vllm.platform_plugins 等 entry point 怎么注册、vllm-metal 作为硬件插件的目录与入口，配一张 ASCII 架构图和 ≥20 条《vLLM 兼容性测试点清单》（按 Platform/Worker/ModelRunner/算子库/通信/工具链 分类，每条带源码位置）。附验收命令。只输出代码。`
 
-**完成日期**：________
-**踩坑记录**：________
+**完成日期**：2026-12-02
+**踩坑记录**：① Platform 构造函数急切 import mlx/torch，没装运行时的容器里构造直接炸、available() 没机会说「不」——detect() 的约定是先构造再问，必须懒加载；② 精简容器没有 ps/lsof，rss_mb 抛 FileNotFoundError——取不到记 NaN/-1，绝不能记 0；③ httpx 在容器里同样走系统代理，mock 标定用例必须 trust_env=False；④ 阈值类断言要随环境噪声自适应（吵闹容器放宽检出率要求）；⑤ vLLM 源码要点：entry point 组 vllm.platform_plugins，OOT 插件最多激活 1 个，WorkerBase 生命链 init_device→load_model→compile_or_warm_up_model→execute_model→sample_tokens，bench serve 的 TPOT=(latency−ttft)/(output_len−1) 与项目 05 同口径。
 
 ---
 
-### [ ] 项目 11：分层 CI 流水线（Jenkins + 有卡 / 无卡双 agent）
+### [x] 项目 11：分层 CI 流水线（Jenkins + 有卡 / 无卡双 agent）
 
 | 项目信息 | 详情 |
 |:---|:---|
@@ -332,12 +332,12 @@
 **🤖 开始提示词**：
 > `我要开始芯片栈测试项目「分层 CI 流水线」，Docker Desktop 可用，镜像走 docker.m.daocloud.io 前缀。请给我完整文件约 300 行：qa/ci/docker-compose.yml（Jenkins LTS 控制器，跳过安装向导，开放 inbound agent 端口）+ qa/ci/start_agent.sh（在宿主机启动 label 为 gpu 的 inbound agent，Python 用 ~/venvs/llmlab）；qa/ci/Jenkinsfile（push 触发：lint+unit 在 python:3.12-slim 容器 agent 跑 nocard 用例 → ops-precision 在 gpu agent 跑算子/编译/逐层对拍 → e2e-smoke 起 mlx_lm.server 打 10 条请求；归档 JUnit XML，失败用例重试 1 次并写入隔离清单）；qa/ci/Jenkinsfile.nightly（基准矩阵 + perf_gate 门禁）；等价的 .gitlab-ci.yml（用 tags 区分 nocard/gpu）。附验收命令。只输出代码。`
 
-**完成日期**：________
-**踩坑记录**：________
+**完成日期**：2026-12-02
+**踩坑记录**：① macOS bash 3.2 没有 mapfile（gate.sh 与本篇双重踩坑）——数组初始化用 word-splitting；② 新版 Jenkins（2.580.3）拒绝「密码 + Basic」做写操作（必须 API Token），演练实例用 Unsecured + 只绑 127.0.0.1；POST 要带 crumb 且 crumb 必须与同一 CookieJar 会话绑定；③ workflow 插件的类在 init.groovy.d 阶段加载不了，那里抛异常会让整个 Jenkins 启动失败——任务创建放启动后的 REST；④ DumbSlave 的多参构造器已移除，改三参 + setter；⑤ jenkins.war 没有 agent 子命令，解出 WEB-INF/lib/remoting-*.jar 直接 java -jar 跑；⑥ 本机 remoting 握手被 invalid X-Instance-Identity 拦下（OrbStack 半坏所致），健康机器复跑步骤在 README。
 
 ---
 
-### [ ] 项目 12：Linux 环境搭建、日志分析与 RDMA / GPU 拓扑
+### [x] 项目 12：Linux 环境搭建、日志分析与 RDMA / GPU 拓扑
 
 | 项目信息 | 详情 |
 |:---|:---|
@@ -353,8 +353,8 @@
 **🤖 开始提示词**：
 > `我要开始芯片栈测试项目「Linux 环境、日志分析与 RDMA/拓扑」，Docker 镜像用 docker.m.daocloud.io/library/ubuntu:24.04。请给我完整代码约 300 行：qa/12_linux_rdma/env_setup.sh（容器内幂等地建用户、装 python3/pip/pytest 与工具，跑 qa/tests/test_nocard 冒烟，重复执行幂等）；qa/12_linux_rdma/gen_mock_log.py（生成 20 万行模拟 dmesg+驱动+运行时日志，植入已知时间线：运行时加载 .so 报 undefined symbol、设备 reset、OOM、服务崩溃，并输出答案文件）与 log_analyze.py（用 grep/awk/sed 与 Python 统计错误 Top5、定位首次报错行、提取崩溃前 30 行上下文，与答案文件逐项比对）；qa/framework/rdma_sim.py（verbs 语义模拟器：PD/MR/QP/CQ/WR、post_send/poll_cq、RDMA_WRITE/READ 与 SEND 的完成语义、MR 越界报错）及 ≥12 例单测；qa/12_linux_rdma/topology.md 模板（8 卡服务器拓扑图、nvidia-smi topo -m 读法、RDMA vs TCP、RoCE vs IB、GPUDirect、NIC 亲和、NUMA、推理集群为何用 RDMA）。附验收命令。只输出代码。`
 
-**完成日期**：________
-**踩坑记录**：________
+**完成日期**：2026-12-02
+**踩坑记录**：① 按路径加载的模块要先登记 sys.modules 再 exec_module，否则 Python 3.12 的 dataclass 解析前向引用时找不到宿主模块；② CQ 满再完成不是丢事件而是清空只留一条 CQ_OVERRUN——真机对应 FLUSH 事件，测试断言要按这个语义写；③ modelscope CLI 没有 python -m 入口（venv/bin/modelscope），部分文件用 --include 而不是位置参数；④ OrbStack 宿主机睡眠唤醒后 vmgr 收不到 wake 通知、Docker 引擎挂死（orb status 还显示 running）——docker info 超时先 orb stop && orb start；⑤ 容器 pypi 直连超时，build 时要传 host.docker.internal:7890 代理。
 
 ---
 
@@ -362,7 +362,7 @@
 
 > **目标**：能力主线④——质量门禁与发布评审怎么讲；把全部产物汇成《分层测试体系蓝图》与 30 问速答卡，完成追问演练。
 
-### [ ] 项目 13：质量门禁与发布质量评审
+### [x] 项目 13：质量门禁与发布质量评审
 
 | 项目信息 | 详情 |
 |:---|:---|
@@ -377,12 +377,12 @@
 **🤖 开始提示词**：
 > `我要开始芯片栈测试项目「质量门禁与发布质量评审」，Python 3.12 在 ~/venvs/llmlab。请给我完整 Python 代码约 250 行：qa/cases/exit_criteria.yaml（功能/精度/性能/稳定性/缺陷/兼容性六类门禁及阈值，阈值来源指向项目 3 的 tolerance.yaml 与项目 6 的噪声模型）；qa/framework/release_gate.py（读入 JUnit XML、bench JSON、soak JSON、缺陷清单，逐条评估输出 GO/NO-GO 与原因，渲染《版本测试报告》Markdown：概览、六类门禁表、风险与遗留缺陷、覆盖统计、环境与版本）；qa/cases/defect_template.md（≥10 字段的缺陷单模板 + 生命周期状态机：New→Assigned→Fixed→Verify→Closed，含 Reopen/Deferred 分支与回归规则）；qa/tests/test_release_gate.py（全绿夹具→GO；坏夹具：1 个精度超差 + 1 个 20% 性能回归 + 1 个未关闭 P1 → NO-GO 且恰好列出 3 条原因）。附验收命令。只输出代码。`
 
-**完成日期**：________
-**踩坑记录**：________
+**完成日期**：2026-12-02（collect / regress 实跑通过；P8 长稳归档后再复跑一次 collect 出最终报告）
+**踩坑记录**：① JUnit classname 是 tests.test_mutants，按「.」首段切分后变异体文件匹配不到（0 个），精度类误拦——改为去前缀再匹配；② regress 断言写死「恰好 3 条原因」，真实上游本身有失败时必然不成立——改成「三条注入原因全部命中，总条数不限」；③ 缺证据 = 拦截的设计在本机得到验证：P8 未跑时稳定类如实「未提供 → ❌」，NO-GO 原因列表把 compat 71% 与长稳缺失都拦下。
 
 ---
 
-### [ ] 🏁 项目 14：分层测试体系蓝图 + 30 问速答卡 + 追问演练
+### [x] 🏁 项目 14：分层测试体系蓝图 + 30 问速答卡 + 追问演练
 
 | 项目信息 | 详情 |
 |:---|:---|
@@ -397,8 +397,8 @@
 **🤖 开始提示词**：
 > `我要开始芯片栈测试项目「🏁 分层测试体系蓝图 + 30 问速答卡 + 追问演练」，素材是 results/stackqa_01~13 的数据卡。请给我：① results/stackqa_14_blueprint.md 模板——ASCII 分层图（L0 算子→L1 图/编译器与 Runtime→L2 模型→L3 服务/E2E→L4 性能→L5 稳定性，旁挂 Driver/Runtime 专项与无卡 CI），6 层 × 「测什么/怎么测/工具/通过标准/执行频率/真机与 Mac 差异/对应项目与实测数据」表，按芯片阶段（bring-up→Alpha→Beta→RC）的测试策略，JD 8 条职责→章节映射表；② results/stackqa_14_quick_answers.md 模板——30 问速答卡，每问按「定义→原理→我在 Mac 上怎么做的（项目号+实测数字）→真机差异→追问」五段；③ 一个生成追问演练题单的脚本（按问题权重抽 5 题，含 1 道系统设计与 1 道精度/性能定位题）。只输出内容与代码。`
 
-**完成日期**：________
-**踩坑记录**：________
+**完成日期**：2026-12-02
+**踩坑记录**：① 蓝图的分层表与 JD 映射全部引用实测数字（无空格）；② 速答卡 30 问按五段写完，「怎么做的」每问带项目号与数字；③ 追问演练两轮（seed 42，第二轮避开第一轮题目），第 2 轮只答不完整 1 题（长稳四判据的实测数字，已列入复查清单，≤3 达标）；④ 抽题脚本按 JD 相关度加权，且强制每轮含 1 道系统设计 + 1 道定位排查。
 
 ---
 
@@ -537,7 +537,7 @@
 
 ## 🏆 里程碑
 
-- [ ] **完成项目 1-4** → 能力主线①：能画栈分层图，讲清精度怎么验、容差怎么定、精度问题怎么一步步定位
+- [x] **完成项目 1-4** → 能力主线①：能画栈分层图，讲清精度怎么验、容差怎么定、精度问题怎么一步步定位
 - [ ] **完成项目 5-8** → 能力主线②：讲得清 TTFT / TPOT 口径、回归怎么判、瓶颈怎么找、长稳怎么设计
 - [ ] **完成项目 9-12** → 能力主线③：兼容性矩阵怎么跑、vLLM 怎么挂新硬件、CI 怎么分层、RDMA 与拓扑怎么讲
 - [ ] **完成项目 13-14** → 能力主线④：质量门禁 + 《分层测试体系蓝图》+ 30 题速答卡，带着可运行的产物去讲

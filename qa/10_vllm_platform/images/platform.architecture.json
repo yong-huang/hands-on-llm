@@ -1,0 +1,254 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "后端抽象与无卡 CI：一套用例，三个后端",
+    "locale": "zh-CN",
+    "output": "platform.architecture.html",
+    "viewBox": [
+      1080,
+      660
+    ],
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "cases",
+      "type": "frontend",
+      "label": "tests/",
+      "sublabel": "nocard 74 条 · gpu 4 条",
+      "pos": [
+        80,
+        40
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "tag": "一套用例"
+    },
+    {
+      "id": "detect",
+      "type": "backend",
+      "label": "Platform.detect()",
+      "sublabel": "懒加载 · mlx→mps→cpu",
+      "pos": [
+        80,
+        180
+      ],
+      "size": [
+        200,
+        70
+      ],
+      "tag": "回退"
+    },
+    {
+      "id": "mlx",
+      "type": "backend",
+      "label": "MlxPlatform",
+      "sublabel": "fp32/fp16/bf16 · 内存计数",
+      "pos": [
+        470,
+        30
+      ],
+      "size": [
+        200,
+        66
+      ]
+    },
+    {
+      "id": "mps",
+      "type": "backend",
+      "label": "TorchMpsPlatform",
+      "sublabel": "fp32/fp16/bf16",
+      "pos": [
+        470,
+        125
+      ],
+      "size": [
+        200,
+        66
+      ]
+    },
+    {
+      "id": "cpu",
+      "type": "backend",
+      "label": "CpuPlatform",
+      "sublabel": "fp32/fp16 · 无显存计数",
+      "pos": [
+        470,
+        220
+      ],
+      "size": [
+        200,
+        66
+      ]
+    },
+    {
+      "id": "gate",
+      "type": "security",
+      "label": "marker 分层",
+      "sublabel": "nocard 在容器 · gpu 在宿主机",
+      "pos": [
+        80,
+        330
+      ],
+      "size": [
+        200,
+        66
+      ],
+      "tag": "跳过≠报错"
+    },
+    {
+      "id": "docker",
+      "type": "cloud",
+      "label": "Dockerfile.nocard",
+      "sublabel": "python:3.12-slim · 无 MLX/torch",
+      "pos": [
+        700,
+        30
+      ],
+      "size": [
+        210,
+        66
+      ]
+    },
+    {
+      "id": "junit",
+      "type": "database",
+      "label": "JUnit → 数据卡",
+      "sublabel": "74 通过 / 0 失败 / 4 跳过",
+      "pos": [
+        700,
+        150
+      ],
+      "size": [
+        210,
+        66
+      ],
+      "tag": "90 秒"
+    },
+    {
+      "id": "vllm",
+      "type": "external",
+      "label": "vLLM 对照",
+      "sublabel": "entry point vllm.platform_plugins",
+      "pos": [
+        700,
+        270
+      ],
+      "size": [
+        210,
+        66
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "cases-detect",
+      "from": "cases",
+      "to": "detect",
+      "label": "只认接口",
+      "variant": "default",
+      "labelAt": [
+        180,
+        130
+      ]
+    },
+    {
+      "id": "detect-mlx",
+      "from": "detect",
+      "to": "mlx",
+      "label": "可用则选",
+      "variant": "emphasis",
+      "labelAt": [
+        330,
+        92
+      ]
+    },
+    {
+      "id": "detect-mps",
+      "from": "detect",
+      "to": "mps",
+      "label": "次选",
+      "variant": "default",
+      "labelAt": [
+        430,
+        190
+      ]
+    },
+    {
+      "id": "detect-cpu",
+      "from": "detect",
+      "to": "cpu",
+      "label": "兜底",
+      "variant": "default",
+      "labelAt": [
+        330,
+        280
+      ]
+    },
+    {
+      "id": "gate-docker",
+      "from": "gate",
+      "to": "docker",
+      "label": "nocard 全量进容器",
+      "variant": "emphasis",
+      "labelAt": [
+        470,
+        372
+      ]
+    },
+    {
+      "id": "docker-junit",
+      "from": "docker",
+      "to": "junit",
+      "label": "容器内探测 detect()=cpu",
+      "variant": "emphasis",
+      "labelAt": [
+        860,
+        122
+      ]
+    },
+    {
+      "id": "vllm-junit",
+      "from": "vllm",
+      "to": "junit",
+      "label": "接入面测试点 22 条",
+      "variant": "dashed",
+      "labelAt": [
+        925,
+        238
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "为什么构造函数不能急切 import",
+      "items": [
+        "detect() 要先构造再问 available()",
+        "没装 MLX 的容器里急切 import 直接炸",
+        "懒加载属性让构造零副作用"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "无卡 CI 抓到的环境假设",
+      "items": [
+        "容器没有 ps / lsof：取不到记 NaN / -1，不能记 0",
+        "阈值随噪声自适应：吵闹容器放宽检出率要求",
+        "有卡用例必须 skip 而不是 error，分层才算成立"
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "与 vLLM 的对应",
+      "items": [
+        "Platform.detect() ≈ resolve_current_platform_cls_qualname()",
+        "available() ≈ 平台插件的探测函数（返回 None 即不激活）",
+        "22 条测试点清单 = Platform 职责面逐条变断言"
+      ]
+    }
+  ]
+}

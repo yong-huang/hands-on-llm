@@ -44,7 +44,10 @@ do_observe() {
 
     step "observe" "交叉验证：用新容差跑全量用例（项目 02 的 426 条 + 2 条容差自检）"
     set +e
-    QA_RESULTS_JSON="$PWD/$TMP/ops_results.json" "$env_py" -m pytest "$QA/tests" --junitxml="$TMP/junit.xml" > "$TMP/pytest.log" 2>&1
+    # 只跑实验 02 与本实验的四个测试文件：qa/tests 是全线共用的，后续实验的用例由它们自己的脚本跑
+    QA_RESULTS_JSON="$PWD/$TMP/ops_results.json" "$env_py" -m pytest \
+        "$QA/tests/test_ops.py" "$QA/tests/test_mutants.py" "$QA/tests/test_shared_kernel.py" "$QA/tests/test_tolerance.py" \
+        --junitxml="$TMP/junit.xml" > "$TMP/pytest.log" 2>&1
     rc=$?
     set -e
     grep -E "passed|failed|FAILED" "$TMP/pytest.log" | grep -v "^USDT" || true

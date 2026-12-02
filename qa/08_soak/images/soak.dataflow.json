@@ -1,0 +1,223 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "稳定性三段：泄漏检出 → 故障注入 → 两小时长稳",
+    "locale": "zh-CN",
+    "output": "soak.dataflow.html",
+    "viewBox": [
+      1080,
+      620
+    ],
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "已知答案（mock）"
+    },
+    {
+      "label": "判定器验证"
+    },
+    {
+      "label": "真服务注入"
+    },
+    {
+      "label": "长稳与证据"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "mock",
+      "type": "backend",
+      "label": "mock 服务",
+      "sublabel": "对照 + 每请求 1MB",
+      "stage": 0,
+      "row": 1,
+      "tag": "可控真值",
+      "width": 130
+    },
+    {
+      "id": "verdict",
+      "type": "security",
+      "label": "泄漏判据",
+      "sublabel": "斜率>20MB/h 且 R²≥0.8",
+      "stage": 1,
+      "row": 1,
+      "tag": "双条件",
+      "width": 136
+    },
+    {
+      "id": "faults",
+      "type": "backend",
+      "label": "故障注入",
+      "sublabel": "畸形 / 超长 / 断流 / kill -9",
+      "stage": 2,
+      "row": 2,
+      "tag": "真服务",
+      "width": 140
+    },
+    {
+      "id": "soakrun",
+      "type": "backend",
+      "label": "两小时长稳",
+      "sublabel": "并发 4↔16 波形 · GPU 独占",
+      "stage": 2,
+      "row": 0,
+      "tag": "caffeinate",
+      "width": 140,
+      "height": 58
+    },
+    {
+      "id": "samples",
+      "type": "database",
+      "label": "时间片样本",
+      "sublabel": "RSS / 句柄 / 热状态 / TTFT",
+      "stage": 3,
+      "row": 0,
+      "tag": "每 30 分钟",
+      "width": 140,
+      "height": 58
+    },
+    {
+      "id": "quality",
+      "type": "database",
+      "label": "质量漂移检测",
+      "sublabel": "20 条固定 prompt 逐字符比对",
+      "stage": 3,
+      "row": 2,
+      "tag": "每 20 分钟",
+      "width": 140
+    },
+    {
+      "id": "card",
+      "type": "database",
+      "label": "稳定性数据卡",
+      "sublabel": "四判据 + 时间序列",
+      "stage": 3,
+      "row": 1,
+      "tag": "stackqa_08",
+      "width": 140
+    }
+  ],
+  "flows": [
+    {
+      "id": "mock-verdict",
+      "from": "mock",
+      "to": "verdict",
+      "label": "检出率 / 误报率",
+      "classification": "泄漏 11s 报警 · 对照 0 误报",
+      "variant": "emphasis",
+      "labelAt": [
+        300,
+        310
+      ]
+    },
+    {
+      "id": "verdict-soakrun",
+      "from": "verdict",
+      "to": "soakrun",
+      "label": "同一判据上真服务",
+      "classification": "先验证再使用",
+      "variant": "emphasis",
+      "labelAt": [
+        398,
+        128
+      ]
+    },
+    {
+      "id": "verdict-faults",
+      "from": "verdict",
+      "to": "faults",
+      "label": "注入与判据",
+      "classification": "无 5xx 无断连",
+      "variant": "default",
+      "labelAt": [
+        398,
+        396
+      ]
+    },
+    {
+      "id": "soakrun-samples",
+      "from": "soakrun",
+      "to": "samples",
+      "label": "逐片采样",
+      "classification": "12 片",
+      "variant": "default",
+      "labelAt": [
+        820,
+        108
+      ]
+    },
+    {
+      "id": "soakrun-quality",
+      "from": "soakrun",
+      "to": "quality",
+      "label": "周期比对",
+      "classification": "6 次",
+      "variant": "default",
+      "labelAt": [
+        880,
+        310
+      ]
+    },
+    {
+      "id": "samples-card",
+      "from": "samples",
+      "to": "card",
+      "label": "四判据",
+      "classification": "错误率/斜率/一致率/漂移",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "route": "straight",
+      "labelAt": [
+        1010,
+        240
+      ]
+    },
+    {
+      "id": "quality-card",
+      "from": "quality",
+      "to": "card",
+      "label": "一致率 ≥95%",
+      "classification": "漂移检测",
+      "variant": "default",
+      "fromSide": "top",
+      "toSide": "bottom",
+      "route": "straight",
+      "labelAt": [
+        990,
+        310
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "泄漏判定为什么双条件",
+      "items": [
+        "单看斜率会误报：缓存扩张是台阶式上涨后平台化",
+        "斜率 > 20 MB/h 且 R² ≥ 0.8：泄漏组实测 R² 1.000，对照组 0.283",
+        "报警要求 ≥6 个样本：4 个样本的噪声毛刺会让对照假报警"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "故障注入的真发现",
+      "items": [
+        "21/50 条畸形请求被断连不回 400（RemoteProtocolError）",
+        "13 条静默 200：部分缺字段请求被当有效处理",
+        "kill -9 后 3.9s 恢复；16000 token 超长输入截断应答不挂死"
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "长稳的纪律",
+      "items": [
+        "GPU 独占：后台负载会让 TTFT 漂移超标（+11.6% 先例）",
+        "caffeinate -i 防休眠：休眠等于断流，数据作废",
+        "四判据：错误率 / RSS 斜率 / 质量一致率 / TTFT 漂移"
+      ]
+    }
+  ]
+}

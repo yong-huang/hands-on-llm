@@ -1,0 +1,25 @@
+# =============================================================================
+# bench.yaml — 实验 05：LLM 推理基准工具的参数
+#
+# 被测服务：mlx_lm.server + Qwen3-0.6B-4bit（真服务）；标定对象：节拍固定的 mock 服务。
+# =============================================================================
+server:
+  model: "~/models/mlx/Qwen3-0.6B-4bit"
+  tokenizer: "~/models/Qwen3-0.6B"      # 数 token 用（与服务端同一套词表）
+  port: 8096                            # 避开 gateway 线的 8081/8082/8083/8090 与实验 01 的 8095
+mock:
+  port: 8097
+  ttft_ms: 200                          # 标定节拍：首 token 200ms
+  itl_ms: 100                           #           其后每 100ms 一个 token
+  tokens: 50                            #           共 50 个 token
+  tolerance: 0.05                       # 标定判据：TTFT / TPOT / ITL p50 与设定值的相对误差 < 5%
+matrix:
+  isl: [128, 1024, 4096]                # 输入长度（token）
+  osl: [128, 512]                       # 输出长度上限（max_tokens；模型提前 EOS 时更短）
+  concurrency: [1, 4, 8]                # 并发上限（闭环：一个返回下一个才发出）
+  requests_per_group: 20                # 每组请求数
+filler: "人工智能正在改变软件工程的每一个环节，从需求分析到测试再到运维，都出现了新的工具与方法。"
+nonstream_compare: {isl: 1024, osl: 128, concurrency: 4, requests: 8}   # 流式 vs 非流式的对照
+outputs:
+  card: "../../results/stackqa_05_bench_card.md"
+  json: "tmp/bench.json"

@@ -1,0 +1,188 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Linux 与 RDMA 演练：概念摆上桌面，环境差异提前暴露",
+    "locale": "zh-CN",
+    "output": "rdma-sim.dataflow.html",
+    "viewBox": [
+      1080,
+      560
+    ],
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "模拟与生成"
+    },
+    {
+      "label": "验证"
+    },
+    {
+      "label": "产物"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "sim",
+      "type": "backend",
+      "label": "rdma_sim.py",
+      "sublabel": "QP / MR / CQ 语义模型",
+      "stage": 0,
+      "row": 0,
+      "tag": "纯 Python",
+      "width": 130
+    },
+    {
+      "id": "tests",
+      "type": "security",
+      "label": "14 条用例",
+      "sublabel": "状态机 · rkey · 越界 · 溢出",
+      "stage": 1,
+      "row": 0,
+      "tag": "nocard",
+      "width": 130
+    },
+    {
+      "id": "loggen",
+      "type": "backend",
+      "label": "loggen.py",
+      "sublabel": "400 请求 · 1% 5xx · 3% 慢",
+      "stage": 0,
+      "row": 1,
+      "tag": "造数据",
+      "width": 130
+    },
+    {
+      "id": "logcheck",
+      "type": "backend",
+      "label": "logcheck.py",
+      "sublabel": "吞吐 · 分位数 · 错误集中时段",
+      "stage": 1,
+      "row": 1,
+      "tag": "三问",
+      "width": 130
+    },
+    {
+      "id": "docker",
+      "type": "cloud",
+      "label": "Ubuntu 24.04",
+      "sublabel": "env_setup.sh 容器检查",
+      "stage": 1,
+      "row": 2,
+      "tag": "环境差异",
+      "width": 130
+    },
+    {
+      "id": "card",
+      "type": "database",
+      "label": "数据卡",
+      "sublabel": "stackqa_12_linux_rdma_card",
+      "stage": 2,
+      "row": 1,
+      "tag": "结论",
+      "width": 130
+    },
+    {
+      "id": "topo",
+      "type": "database",
+      "label": "topology.md",
+      "sublabel": "NVLink / RDMA / PCIe 速记",
+      "stage": 2,
+      "row": 2,
+      "tag": "真机对照",
+      "width": 130
+    }
+  ],
+  "flows": [
+    {
+      "id": "sim-tests",
+      "from": "sim",
+      "to": "tests",
+      "label": "语义断言",
+      "classification": "14/14 绿",
+      "variant": "emphasis"
+    },
+    {
+      "id": "loggen-check",
+      "from": "loggen",
+      "to": "logcheck",
+      "label": "serving.log",
+      "classification": "解析",
+      "variant": "default"
+    },
+    {
+      "id": "tests-card",
+      "from": "tests",
+      "to": "card",
+      "label": "模拟器结论",
+      "classification": "全绿",
+      "variant": "emphasis"
+    },
+    {
+      "id": "check-card",
+      "from": "logcheck",
+      "to": "card",
+      "label": "日志三问",
+      "classification": "1.25% 通过",
+      "variant": "default",
+      "labelAt": [
+        615,
+        316
+      ]
+    },
+    {
+      "id": "docker-card",
+      "from": "docker",
+      "to": "card",
+      "label": "环境差异",
+      "classification": "无 python3 · 0 个 libibverbs",
+      "variant": "dashed",
+      "labelAt": [
+        300,
+        316
+      ]
+    },
+    {
+      "id": "card-topo",
+      "from": "card",
+      "to": "topo",
+      "label": "缺什么去真机补",
+      "classification": "ibstat · topo -m",
+      "variant": "dashed",
+      "labelAt": [
+        530,
+        314
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "模拟器与真硬件的对应",
+      "items": [
+        "QP 状态机只进不退：RESET→INIT→RTR→RTS，跳级直接拒绝",
+        "rkey 翻译不到 / 越界 = 保护错，内存不被碰",
+        "SEND 必须对端先贴 recv 缓冲，WRITE 则不用"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "日志分析的三个问题",
+      "items": [
+        "服务了多少、错误率多少（按状态码归类）",
+        "p99 与 p50 的比值：卡顿感的粗指标",
+        "错误集中在哪些秒：单秒 ≥2 个 5xx 报集中时段"
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "容器差异第一课",
+      "items": [
+        "Ubuntu 基镜像没有 python3：CI 容器必须自带依赖",
+        "rdma-core 缺席：ibv_* 的报错路径也要测",
+        "Mac 睡眠唤醒后 Docker 引擎会挂死：orb stop && orb start"
+      ]
+    }
+  ]
+}

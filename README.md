@@ -197,6 +197,32 @@ Mac 本机可跑、零云依赖，规划全文见 [`docs/llm_gateway.md`](docs/l
 | 24 | [多实例高可用](gateway/24_multi_instance/README.md) | Redis INCR 共享限流 · 跨实例缓存 · kill 接管 | ✅ |
 | 24-31 | 多实例 / MCP / 性能工程 / 🏁四方对照收官 | 每阶段一个 ⛓️ 集成点，详见清单 | ⏳ |
 
+## 软件栈测试线（qa/）
+
+第六条线，视角是「测」：前面几条线都在造（推理服务、引擎、网关），这条线把它们的产物当被测对象，回答「没有芯片，怎么给 AI 推理芯片的软件栈做测试」。
+
+每一层拿 Mac 上的现成件顶替（MLX 当 Runtime、MPS 与手写 Metal kernel 当算子库、`mx.compile` 当图编译器、IOKit 当 Driver），在替身栈上从下往上搭测试体系：算子级正确性验证、容差标定、模型级精度定位，再往上是性能基准、兼容性矩阵、CI 与发布门禁。
+
+14 项必做 + 6 项选做，全部 Mac 本机可跑、零云依赖，规划全文见 [`docs/llm_stack_qa.md`](docs/llm_stack_qa.md)。
+
+| # | 实验 | 一句话目标 | 状态 |
+|---|---|---|---|
+| 01 | [替身芯片栈地形图](qa/01_stack_map/README.md) | 六层探查 24 条断言全绿；实测 MLX 的 GPU fp32 matmul 是 fp16 精度乘（相对误差 7.7e-4） | ✅ |
+| 02 | [算子正确性验证框架](qa/02_ops_verify/README.md) | 420 格矩阵对标 CPU fp64，426 条全绿；4/4 变异体检出，其中 3 个在随机输入下是绿的 | ✅ |
+| 03 | [容差标定](qa/03_tolerance/README.md) | 63 个组合从误差分布推出 atol/rtol，两重交叉验证误报 0（全量 428 条全绿） | ✅ |
+| 04 | [精度异常定位](qa/04_precision_locate/README.md) | 逐层对拍 + 二分：5/5 缺陷定位到层与子模块，2 个在模型级看不出来 | ✅ |
+| 05 | [LLM 推理基准测试](qa/05_bench/README.md) | mock 标定偏差 1.0% → 18 组矩阵；抓出客户端走代理（数字差 3 倍）与 mlx_lm.server 监听队列=5 的接入层缺陷 | ✅ |
+| 06 | [性能回归判定与噪声治理](qa/06_perf_gate/README.md) | 双条件判定（幅度>max(floor,k×CV) + 置换检验）：mock 检出 10/10、误报 0/20；真服务噪声 +11.6%（CPU 负载）/ +4.5%（热漂移） | ✅ |
+| 07 | [性能剖析](qa/07_profiler/README.md) | 4 个植入缺陷全部 ≥1.5×（最高 10.4×）；与 Perfetto trace_processor 交叉验证 Top3 一致、误差 0.000% | ✅ |
+| 08 | [稳定性](qa/08_soak/README.md) | 泄漏检出 11s 报警 / 对照 0 误报；故障注入抓到 21/50 畸形请求被断连不回 400；2h 长稳按波形分段定位：并发 4 段 0 错误、并发 16 段 33.77% 拒连（backlog 根因） | ✅ |
+| 09 | [兼容性矩阵](qa/09_compat/README.md) | 21 格 × 六步：PASS 15 / FAIL 4 / UNSUPPORTED 2；抓到 llama q5/q4 量化改变输出（一致率 59%/21%）与 minivll int4 输出退化 | ✅ |
+| 10 | [vLLM 插件架构与无卡 CI](qa/10_vllm_platform/README.md) | Platform 抽象三后端 + 22 条接入测试点清单；无卡容器实测 74 通过 / 0 失败 / 4 跳过（90 秒） | ✅ |
+| 11 | [Jenkins / GitLab CI](qa/11_ci_cd/README.md) | 双 agent 分层流水线（PR 分钟级 / nightly 全量）；compose + init.groovy.d 引导即代码，控制器实跑通过 | ✅ |
+| 12 | [Linux 容器与 RDMA 拓扑](qa/12_linux_rdma/README.md) | RDMA 语义模拟器 14 用例全绿 + 日志三问分析器 + Ubuntu 24.04 容器差异实测 | ✅ |
+| 13 | [发布质量门禁](qa/13_release_gate/README.md) | 六类准则逐条判定：collect 实拦（compat 71% + 长稳缺失），regress 三条注入全部命中 | ✅ |
+| 14 | 🏁 [分层测试体系蓝图 + 30 问速答卡](results/stackqa_14_blueprint.md) | 蓝图 6 层×7 列全引用实测数字；JD 8 条职责逐条映射；追问演练两轮文字稿 | ✅ |
+| 15-20 | 选做（Metal capture / 真机 24h / Soft-RoCE / RobotFramework） | 详见清单 | ⏳ |
+
 ## 仓库结构
 
 ```
@@ -207,7 +233,8 @@ hands-on-llm/
 │   ├── llm_finetune.md       # 姊妹线：LLM 微调 8 项目清单
 │   ├── llm_infra.md          # 姊妹线：AI Infra 20 项目清单
 │   ├── llm_engine_dev.md     # 姊妹线：推理引擎开发 20 项目清单
-│   └── llm_gateway.md        # 姊妹线：AI Gateway 31 项目清单
+│   ├── llm_gateway.md        # 姊妹线：AI Gateway 31 项目清单
+│   └── llm_stack_qa.md       # 姊妹线：AI 推理芯片软件栈测试 20 项目清单
 ├── inference/                     # 实验目录：两位编号 + 下划线短名
 │   ├── 01_hw_tier/           #    hw_tier.sh + README + configs/ + images/
 │   ├── 02_first_model/
@@ -279,7 +306,29 @@ hands-on-llm/
 │   ├── gateway_17_injection_card.md    # gateway 17：注入检测验收卡（holdout/误杀/零透传）
 │   ├── gateway_18_template_card.md     # gateway 18：提示词模板验收卡（渲染/版本/生命周期）
 │   ├── gateway_19_transform_card.md    # gateway 19：流式变换验收卡（剥离/重试/开关）
-│   └── gateway_20_observability_card.md  # gateway 20：可观测验收卡（日志/回放/metrics/trace）
+│   ├── gateway_20_observability_card.md  # gateway 20：可观测验收卡（日志/回放/metrics/trace）
+│   ├── stackqa_01_stack_map.md           # qa 01：替身芯片栈地形图（六层探查 24 条断言 + 真机↔Mac 对照表）
+│   ├── stackqa_02_ops_card.md            # qa 02：算子验证数据卡（误差表 + 变异体检出表）
+│   ├── stackqa_03_tolerance_card.md      # qa 03：容差标定表（63 条）+ K 曲线 + 溢出扫描
+│   └── stackqa_04_precision_locate_card.md  # qa 04：五例精度定位报告
+├── qa/                      # 软件栈测试线（把前几条线的产物当被测对象，20 项目规划，必做 14 全部完成）
+│   ├── framework/           #    全线共用框架：compare / ops / bench / perf_gate / trace_tools / soak / platform / release_gate / localhttp
+│   ├── kernels/             #    手写 Metal kernel + 变异体（冒充厂商算子库）
+│   ├── tests/               #    pytest 用例（nocard 无卡 74 条 + gpu 矩阵；分层 marker）
+│   ├── 01_stack_map/        #    替身芯片栈地形图：六层探查 24 条断言（✅）
+│   ├── 02_ops_verify/       #    算子正确性验证框架：420 格矩阵 + 变异测试（✅）
+│   ├── 03_tolerance/        #    容差标定：从误差分布推 atol/rtol（✅）
+│   ├── 04_precision_locate/ #    精度异常定位：逐层对拍 + 二分 + 根因确认（✅）
+│   ├── 05_bench/            #    推理基准：mock 标定 + 18 组矩阵 + A-B-A（✅）
+│   ├── 06_perf_gate/        #    性能回归判定：双条件 + 噪声治理（✅）
+│   ├── 07_profiler/         #    性能剖析：4 缺陷指纹 + Perfetto 交叉验证（✅）
+│   ├── 08_soak/             #    稳定性：泄漏检出 / 故障注入 / 2h 长稳（✅）
+│   ├── 09_compat/           #    兼容性矩阵：21 格 × 六步（✅）
+│   ├── 10_vllm_platform/    #    vLLM 插件接缝 + 无卡 CI 容器（✅）
+│   ├── 11_ci_cd/            #    Jenkins/GitLab 双 agent 流水线（✅）
+│   ├── 12_linux_rdma/       #    RDMA 语义模拟器 + Linux 容器差异（✅）
+│   ├── 13_release_gate/     #    发布质量门禁：六类准则 + 版本测试报告（✅）
+│   └── 14_capstone/         #    收官：蓝图 + 30 问速答卡 + 追问演练（✅）
 └── scripts/
     └── load_resources.sh     # 公共脚本：Python 环境 / HF 镜像回落 / 权重续传
 ```

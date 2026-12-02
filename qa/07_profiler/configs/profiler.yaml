@@ -1,0 +1,20 @@
+# =============================================================================
+# profiler.yaml — 实验 07：性能剖析的负载与工具配置
+#
+# 被测对象是 perf_defects.py 的小型解码循环（torch MPS，有 Metal 命令缓冲但 profiler 只看得到
+# CPU 侧算子事件）。负载调到「一个缺陷能造成 ≥1.5× 的退化」的量级：太小的矩阵乘会被 launch
+# 开销淹没，缺陷的差异看不出来。
+# =============================================================================
+workload:
+  steps: 32              # 解码步数
+  layers: 8              # Transformer block 层数
+  d: 1024                # 隐藏维度
+  heads: 16              # 注意力头数（slow_attention 缺陷按头循环 16 次）
+  prompt: 256            # prefill token 数
+repeats: 3              # 每个缺陷计时几遍取中位数（首遍含 kernel 编译，先预热丢掉）
+profile_steps: 16       # profiler 采样时跑几步（trace 太大会拖慢 trace_processor）
+perfetto:
+  trace_processor_shell: "~/tools/perfetto/mac-arm64/trace_processor_shell"
+outputs:
+  card: "../../results/stackqa_07_profiler_card.md"
+  json: "tmp/profile.json"

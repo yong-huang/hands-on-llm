@@ -1,0 +1,200 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "双 agent 流水线：PR 门禁分钟级，nightly 全量",
+    "locale": "zh-CN",
+    "output": "pipeline.dataflow.html",
+    "viewBox": [
+      1080,
+      560
+    ],
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "触发"
+    },
+    {
+      "label": "无卡层（容器）"
+    },
+    {
+      "label": "有卡层（宿主机）"
+    },
+    {
+      "label": "夜间全量"
+    },
+    {
+      "label": "发版"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "commit",
+      "type": "frontend",
+      "label": "代码提交 / PR",
+      "sublabel": "每次提交都要过门禁",
+      "stage": 0,
+      "row": 1,
+      "tag": "webhook",
+      "width": 130
+    },
+    {
+      "id": "nocard",
+      "type": "backend",
+      "label": "nocard agent",
+      "sublabel": "容器 · pytest -m nocard",
+      "stage": 1,
+      "row": 0,
+      "tag": "分钟级",
+      "width": 130
+    },
+    {
+      "id": "gpu",
+      "type": "backend",
+      "label": "gpu agent",
+      "sublabel": "MLX 矩阵 + 定位演练",
+      "stage": 2,
+      "row": 0,
+      "tag": "有卡机器",
+      "width": 130
+    },
+    {
+      "id": "nightly",
+      "type": "security",
+      "label": "nightly 排程",
+      "sublabel": "GPU 独占窗口",
+      "stage": 2,
+      "row": 2,
+      "tag": "夜里跑",
+      "width": 130,
+      "height": 58
+    },
+    {
+      "id": "bench",
+      "type": "backend",
+      "label": "基准 + 回归门禁",
+      "sublabel": "项目 05/06 的矩阵",
+      "stage": 3,
+      "row": 0,
+      "tag": "同温对比",
+      "width": 136
+    },
+    {
+      "id": "soak",
+      "type": "backend",
+      "label": "短长稳 + 故障注入",
+      "sublabel": "项目 08 缩时版",
+      "stage": 3,
+      "row": 2,
+      "tag": "缩时冒烟",
+      "width": 140,
+      "height": 58
+    },
+    {
+      "id": "gate",
+      "type": "security",
+      "label": "发布门禁",
+      "sublabel": "gate.sh collect",
+      "stage": 4,
+      "row": 1,
+      "tag": "项目 13",
+      "width": 130
+    }
+  ],
+  "flows": [
+    {
+      "id": "commit-nocard",
+      "from": "commit",
+      "to": "nocard",
+      "label": "PR 触发",
+      "classification": "先跑先拦",
+      "variant": "emphasis"
+    },
+    {
+      "id": "nocard-gpu",
+      "from": "nocard",
+      "to": "gpu",
+      "label": "绿了才上有卡",
+      "classification": "省有卡资源",
+      "variant": "emphasis"
+    },
+    {
+      "id": "commit-nightly",
+      "from": "commit",
+      "to": "nightly",
+      "label": "排程触发",
+      "classification": "夜里",
+      "variant": "dashed"
+    },
+    {
+      "id": "nightly-bench",
+      "from": "nightly",
+      "to": "bench",
+      "label": "GPU 独占",
+      "classification": "同温采样",
+      "variant": "default",
+      "labelAt": [
+        639,
+        148
+      ]
+    },
+    {
+      "id": "nightly-soak",
+      "from": "nightly",
+      "to": "soak",
+      "label": "缩时冒烟",
+      "classification": "600s",
+      "variant": "default",
+      "labelAt": [
+        639,
+        400
+      ]
+    },
+    {
+      "id": "bench-gate",
+      "from": "bench",
+      "to": "gate",
+      "label": "性能证据",
+      "classification": "bench.json",
+      "variant": "default"
+    },
+    {
+      "id": "soak-gate",
+      "from": "soak",
+      "to": "gate",
+      "label": "稳定证据",
+      "classification": "soak.json",
+      "variant": "default"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "分层策略",
+      "items": [
+        "PR：无卡用例先跑先拦（分钟级），绿了才占有卡机器",
+        "nightly：基准 / 短长稳 / 门禁汇总，GPU 独占窗口里跑",
+        "发版前：发布门禁汇总六类证据，GO / NO-GO 逐条列原因"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "引导即代码（实跑踩坑）",
+      "items": [
+        "init.groovy.d 幂等引导：realm / 标签 / 节点 / secret",
+        "workflow 插件的类在 init 阶段加载不了，任务创建走 REST",
+        "新版 Jenkins 密码 + Basic 不能写操作，演练实例用 Unsecured + 只绑本机"
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "同构迁移",
+      "items": [
+        "Jenkinsfile ↔ .gitlab-ci.yml 四阶段对齐（verify/gpu/perf/gate）",
+        "tags 对齐 agent 标签：迁移平台只换入口文件",
+        "用例与脚本零改动，是分层做对了的标志"
+      ]
+    }
+  ]
+}

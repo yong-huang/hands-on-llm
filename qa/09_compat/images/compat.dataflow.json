@@ -1,0 +1,180 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "兼容性矩阵：21 格 × 六步，一张热力表",
+    "locale": "zh-CN",
+    "output": "compat.dataflow.html",
+    "viewBox": [
+      1080,
+      560
+    ],
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "格子定义"
+    },
+    {
+      "label": "引擎拉起"
+    },
+    {
+      "label": "六步验证"
+    },
+    {
+      "label": "分级与产物"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "yaml",
+      "type": "database",
+      "label": "compat.yaml",
+      "sublabel": "21 格 · 基准格 · 判据",
+      "stage": 0,
+      "row": 0,
+      "tag": "矩阵定义",
+      "width": 130
+    },
+    {
+      "id": "weights",
+      "type": "database",
+      "label": "权重就位",
+      "sublabel": "ModelScope 16GB + 现场转 8bit",
+      "stage": 0,
+      "row": 2,
+      "tag": "前置",
+      "width": 140
+    },
+    {
+      "id": "engine",
+      "type": "backend",
+      "label": "引擎服务",
+      "sublabel": "mlx / llama / minivll",
+      "stage": 1,
+      "row": 1,
+      "tag": "加载计时",
+      "width": 130,
+      "height": 58
+    },
+    {
+      "id": "steps",
+      "type": "backend",
+      "label": "六步验证",
+      "sublabel": "冒烟→一致→答题→捞针→性能",
+      "stage": 2,
+      "row": 1,
+      "tag": "每格自动",
+      "width": 140,
+      "height": 58,
+      "yOffset": -7
+    },
+    {
+      "id": "grade",
+      "type": "security",
+      "label": "分级判定",
+      "sublabel": "PASS/FAIL/UNSUPPORTED/BLOCKED",
+      "stage": 3,
+      "row": 0,
+      "tag": "三级结论",
+      "width": 150
+    },
+    {
+      "id": "log",
+      "type": "database",
+      "label": "格日志",
+      "sublabel": "tmp/<格 id>.log 定性用",
+      "stage": 2,
+      "row": 2,
+      "tag": "UNSUPPORted 定性",
+      "width": 140
+    }
+  ],
+  "flows": [
+    {
+      "id": "yaml-engine",
+      "from": "yaml",
+      "to": "engine",
+      "label": "逐格调度",
+      "classification": "21 格",
+      "variant": "emphasis"
+    },
+    {
+      "id": "weights-engine",
+      "from": "weights",
+      "to": "engine",
+      "label": "加载",
+      "classification": "计时",
+      "variant": "default"
+    },
+    {
+      "id": "engine-steps",
+      "from": "engine",
+      "to": "steps",
+      "label": "就绪后验证",
+      "classification": "冒烟先行",
+      "variant": "emphasis"
+    },
+    {
+      "id": "steps-grade",
+      "from": "steps",
+      "to": "grade",
+      "label": "质量判据",
+      "classification": "同引擎比一致率",
+      "variant": "default",
+      "labelAt": [
+        745,
+        214
+      ]
+    },
+    {
+      "id": "engine-log",
+      "from": "engine",
+      "to": "log",
+      "label": "加载失败落日志",
+      "classification": "KeyError→UNSUPPORTED",
+      "variant": "dashed"
+    },
+    {
+      "id": "grade-log",
+      "from": "grade",
+      "to": "log",
+      "label": "拿不准看日志",
+      "classification": "拒绝 vs 崩溃",
+      "variant": "dashed",
+      "labelAt": [
+        840,
+        260
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "三级结论怎么分",
+      "items": [
+        "FAIL：跑起来了但质量不达标（复读 / 一致率低 / 捞针丢）",
+        "UNSUPPORTED：架构超出引擎映射表，加载即拒——预期行为",
+        "BLOCKED：缺权重 / 环境问题，不是模型的错"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "实测的真发现",
+      "items": [
+        "llama q5/q4 对 q8 一致率 59% / 21%：低比特量化改变输出",
+        "minivll int4 冒烟复读：自研引擎 int4 输出退化",
+        "minivll 拒绝 GLM/DeepSeek 用 KeyError 崩溃：报错要改成显式 Unsupported"
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "跨引擎的边界",
+      "items": [
+        "同为温度 0，不同实现 token 流也对不上（14% / 7% / 34%）",
+        "跨引擎格只用 冒烟 + 答题 + 捞针 判格",
+        "逐字符一致率只对「同引擎换精度」成立：mlx 三档 100%"
+      ]
+    }
+  ]
+}

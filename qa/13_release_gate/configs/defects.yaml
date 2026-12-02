@@ -1,0 +1,5 @@
+# defects.yaml — 缺陷清单（示例数据；真实项目里来自缺陷系统导出）
+# status 取值：open / assigned / in_progress / reopened 算未关闭；fixed / closed / deferred 不算
+- {id: BUG-001, severity: P2, status: open,      title: 实验室机器上 8 并发偶发 1 个请求断连（复现率约 5%，未定位）}
+- {id: BUG-002, severity: P2, status: deferred,   title: 续写接口在数数 prompt 之外的长输出长度不可控（已知限制）}
+- {id: BUG-003, severity: P3, status: closed,     title: 数据卡里千分位超差占比列在小屏幕上换行}

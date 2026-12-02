@@ -1,0 +1,149 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "精度异常定位：从模型级现象到首发散点",
+    "locale": "zh-CN",
+    "viewBox": [
+      900,
+      560
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "模型级现象"
+    },
+    {
+      "label": "逐层对拍"
+    },
+    {
+      "label": "二分与层内"
+    },
+    {
+      "label": "确认与回归"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "symptom",
+      "type": "external",
+      "label": "模型级现象",
+      "sublabel": "logits 偏差 · argmax 一致率 · 贪心续写",
+      "stage": 0,
+      "row": 0,
+      "width": 150
+    },
+    {
+      "id": "pair",
+      "type": "backend",
+      "label": "逐层对拍",
+      "sublabel": "被测 Tracer vs 参考 hook · 逐 key 比对",
+      "stage": 1,
+      "row": 0,
+      "width": 170
+    },
+    {
+      "id": "bisect",
+      "type": "backend",
+      "label": "二分找首发散层",
+      "sublabel": "28 层只要 5 次探测",
+      "stage": 2,
+      "row": 1,
+      "width": 160
+    },
+    {
+      "id": "submodule",
+      "type": "backend",
+      "label": "层内按执行顺序扫",
+      "sublabel": "input_norm → attn → post_norm → mlp",
+      "stage": 2,
+      "row": 2,
+      "width": 178
+    },
+    {
+      "id": "probe",
+      "type": "backend",
+      "label": "根因确认探针",
+      "sublabel": "频率表 · 因果性 · eps · 低精度 · 权重审计",
+      "stage": 3,
+      "row": 0,
+      "width": 160
+    },
+    {
+      "id": "fix",
+      "type": "external",
+      "label": "修复后回归",
+      "sublabel": "全链路回到基线 0",
+      "stage": 3,
+      "row": 1,
+      "width": 160
+    }
+  ],
+  "flows": [
+    {
+      "id": "symptom-pair",
+      "from": "symptom",
+      "to": "pair",
+      "label": "只能看到结果",
+      "labelAt": [
+        203,
+        200
+      ]
+    },
+    {
+      "id": "pair-bisect",
+      "from": "pair",
+      "to": "bisect",
+      "label": "每层的相对误差",
+      "variant": "emphasis"
+    },
+    {
+      "id": "bisect-submodule",
+      "from": "bisect",
+      "to": "submodule",
+      "label": "首发散层",
+      "variant": "emphasis",
+      "labelDy": 24
+    },
+    {
+      "id": "submodule-probe",
+      "from": "submodule",
+      "to": "probe",
+      "label": "首发散子模块",
+      "variant": "emphasis",
+      "labelAt": [
+        638,
+        314
+      ]
+    },
+    {
+      "id": "probe-fix",
+      "from": "probe",
+      "to": "fix",
+      "label": "根因",
+      "labelDy": 24
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "五个植入缺陷的结果（实测）",
+      "items": [
+        "RoPE base 配错 / mask 多放一位 / eps 写错：logits 偏差 4.9~24，贪心续写全不一致，首发散都在 L0",
+        "单层降 bf16 / 量化 scale 偏 5%：argmax 一致率 100%、贪心续写一致，模型级看不出来",
+        "五个全部定位到预期位置，修复后回归回到基线；二分路径如 14 → 7 → 3 → 1 → 0"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "要记住的事实",
+      "items": [
+        "只看层输出会漏掉子模块级缺陷：L5.attn 发散 1.2e-2，层输出只剩 2.9e-5",
+        "整体平移位置编号对无缓存前向不可见：RoPE 只依赖相对位置",
+        "二分的前提是发散单调向后传播：脚本用线性扫描核对"
+      ]
+    }
+  ]
+}

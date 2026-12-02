@@ -17,6 +17,8 @@ __pycache__/
 
 # 实验运行时产物（tmp/ 可重建；*.log 训练日志可重跑生成）
 inference/*/tmp/
+# Jenkins agent secret（演练实例的凭据，绝不入库）
+qa/11_ci_cd/secrets/
 inference/*/outputs/
 finetune/*/tmp/
 finetune/*/outputs/

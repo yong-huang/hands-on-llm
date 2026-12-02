@@ -1,0 +1,246 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "推理基准流水线：先证尺子，再测服务",
+    "locale": "zh-CN",
+    "output": "bench.dataflow.html",
+    "viewBox": [
+      1080.0,
+      620.0
+    ],
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "标定输入"
+    },
+    {
+      "label": "基准客户端"
+    },
+    {
+      "label": "放行判定"
+    },
+    {
+      "label": "真服务测量"
+    },
+    {
+      "label": "产物"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "mock",
+      "type": "backend",
+      "label": "mock_server",
+      "sublabel": "首 token 200ms · 间隔 100ms",
+      "stage": 0,
+      "row": 0,
+      "tag": "节拍固定",
+      "width": 130
+    },
+    {
+      "id": "cfg",
+      "type": "database",
+      "label": "bench.yaml",
+      "sublabel": "18 组矩阵 · 容差 5%",
+      "stage": 0,
+      "row": 2,
+      "tag": "配置",
+      "width": 130
+    },
+    {
+      "id": "client",
+      "type": "backend",
+      "label": "基准客户端",
+      "sublabel": "trust_env=False 直连",
+      "stage": 1,
+      "row": 1,
+      "tag": "bench_run.py",
+      "width": 130
+    },
+    {
+      "id": "gate",
+      "type": "security",
+      "label": "偏差门",
+      "sublabel": "≥5% 直接退出",
+      "stage": 2,
+      "row": 1,
+      "tag": "放行判据",
+      "width": 130
+    },
+    {
+      "id": "mlx",
+      "type": "backend",
+      "label": "mlx_lm.server",
+      "sublabel": "Qwen3-0.6B-4bit",
+      "stage": 3,
+      "row": 1,
+      "tag": "被测服务",
+      "width": 130
+    },
+    {
+      "id": "matrix",
+      "type": "backend",
+      "label": "矩阵 18 组",
+      "sublabel": "nonce 防缓存 · 数数钉长",
+      "stage": 3,
+      "row": 0,
+      "tag": "20 请求/组",
+      "width": 130
+    },
+    {
+      "id": "aba",
+      "type": "backend",
+      "label": "A-B-A 对照",
+      "sublabel": "流式→非流式→再流式",
+      "stage": 3,
+      "row": 2,
+      "tag": "顺序对照",
+      "width": 130
+    },
+    {
+      "id": "json",
+      "type": "database",
+      "label": "bench.json",
+      "sublabel": "逐组汇总 + 失败归类",
+      "stage": 4,
+      "row": 1,
+      "tag": "机器可读",
+      "width": 130
+    },
+    {
+      "id": "card",
+      "type": "database",
+      "label": "数据卡",
+      "sublabel": "标定表 + 矩阵 + 对照",
+      "stage": 4,
+      "row": 3,
+      "tag": "stackqa_05",
+      "width": 130
+    }
+  ],
+  "flows": [
+    {
+      "id": "mock-client",
+      "from": "mock",
+      "to": "client",
+      "label": "固定节拍",
+      "classification": "标定源",
+      "variant": "default"
+    },
+    {
+      "id": "cfg-client",
+      "from": "cfg",
+      "to": "client",
+      "label": "矩阵与容差",
+      "classification": "配置",
+      "variant": "default"
+    },
+    {
+      "id": "client-gate",
+      "from": "client",
+      "to": "gate",
+      "label": "测得 vs 设定",
+      "classification": "偏差比对",
+      "variant": "security",
+      "route": "straight"
+    },
+    {
+      "id": "gate-matrix",
+      "from": "gate",
+      "to": "matrix",
+      "label": "放行后开测",
+      "classification": "预热不计入",
+      "variant": "emphasis"
+    },
+    {
+      "id": "mlx-matrix",
+      "from": "mlx",
+      "to": "matrix",
+      "label": "TTFT/TPOT/ITL",
+      "classification": "闭环并发",
+      "variant": "emphasis",
+      "fromSide": "top",
+      "toSide": "bottom",
+      "route": "straight",
+      "labelAt": [
+        745,
+        218
+      ]
+    },
+    {
+      "id": "mlx-aba",
+      "from": "mlx",
+      "to": "aba",
+      "label": "同负载三连测",
+      "classification": "流式开销",
+      "variant": "default",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "route": "straight",
+      "labelAt": [
+        745,
+        314
+      ]
+    },
+    {
+      "id": "matrix-json",
+      "from": "matrix",
+      "to": "json",
+      "label": "18 组汇总",
+      "classification": "p50/p90/p99",
+      "variant": "emphasis"
+    },
+    {
+      "id": "aba-json",
+      "from": "aba",
+      "to": "json",
+      "label": "三轮对照",
+      "classification": "E2E",
+      "variant": "default"
+    },
+    {
+      "id": "json-card",
+      "from": "json",
+      "to": "card",
+      "label": "渲染",
+      "classification": "Markdown",
+      "variant": "default",
+      "route": "straight",
+      "labelAt": [
+        960,
+        330
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "先证尺子，再测服务",
+      "items": [
+        "mock 服务的节拍是设定值，测得值与它比对，偏差 ≥5% 直接退出",
+        "放行之后才打真服务：预热不计入统计",
+        "失败请求按 HTTP / 网络异常归类，不混进分位数"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "三个防坑设计",
+      "items": [
+        "trust_env=False：httpx 不再看系统代理，回环直连",
+        "nonce 唯一编号：前缀缓存无法整段命中，TTFT 不虚低",
+        "数数列表 prompt：输出长度钉到 max_tokens，组内可比"
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "产物怎么用",
+      "items": [
+        "bench.json 是项目 06 回归判定与项目 13 发布门禁的性能输入",
+        "数据卡给基线：换模型 / 换精度 / 换引擎后同矩阵重跑对比",
+        "并发 8 的 ConnectError 暴露了被测服务监听队列过小的缺陷"
+      ]
+    }
+  ]
+}

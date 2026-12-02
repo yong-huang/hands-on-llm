@@ -1,0 +1,63 @@
+// =============================================================================
+// Jenkinsfile — PR 门禁流水线（每次提交都要跑，必须在几分钟内给结论）
+//
+// 两个阶段绑两个 agent：
+//   Stage 1 nocard（容器 agent）：无卡用例全量 + 变异体冒烟 —— 秒级到分钟级，先跑先拦
+//   Stage 2 gpu   （宿主机 agent）：MLX 算子矩阵 + 定位演练 —— 需要加速器，量少而深
+// 失败归档 JUnit 与数据卡，方便在 UI 上直接看哪条准则红了。
+// =============================================================================
+
+pipeline {
+    agent none
+    options {
+        timestamps()
+        timeout(time: 30, unit: 'MINUTES')
+        buildDiscarder(logRotator(numToKeepStr: '30'))
+    }
+    stages {
+        stage('nocard 用例（容器）') {
+            agent { label 'nocard' }
+            steps {
+                dir('qa') {
+                    sh '''
+                      python -m pytest tests -m nocard -p no:cacheprovider -q \
+                        --junitxml=11_ci_cd/tmp/junit_nocard.xml
+                    '''
+                }
+            }
+            post {
+                always {
+                    junit allowEmptyResults: true, testResults: 'qa/11_ci_cd/tmp/junit_nocard.xml'
+                }
+            }
+        }
+        stage('gpu 矩阵（宿主机）') {
+            agent { label 'gpu' }
+            environment {
+                // 本机演练用 venv；真实集群上换成激活脚本的路径
+                PY = "${env.HOME}/venvs/llmlab/bin/python"
+            }
+            steps {
+                dir('qa') {
+                    sh '''
+                      PYTHONPATH=. "$PY" -m pytest tests -m "not slow and not nocard" \
+                        -p no:cacheprovider -q --junitxml=11_ci_cd/tmp/junit_gpu.xml
+                    '''
+                }
+            }
+            post {
+                always {
+                    junit allowEmptyResults: true, testResults: 'qa/11_ci_cd/tmp/junit_gpu.xml'
+                }
+            }
+        }
+    }
+    post {
+        failure {
+            echo 'PR 门禁红了：先看 nocard（快），再看 gpu 矩阵（深）。'
+        }
+        always {
+            cleanWs(deleteDirs: true, notFailBuild: true, patterns: [[pattern: 'qa/**/tmp/**', type: 'INCLUDE']])
+        }
+    }
+}

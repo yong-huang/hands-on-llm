@@ -1,0 +1,35 @@
+# =============================================================================
+# soak.yaml — 实验 08：稳定性测试参数（泄漏检出 / 故障注入 / 长稳）
+# =============================================================================
+server:
+  model: "~/models/mlx/Qwen3-0.6B-4bit"
+  tokenizer: "~/models/Qwen3-0.6B"
+  port: 8096
+leak:                                  # mock 服务：每个请求留住 mb_per_request，看检测器多快报警
+  port: 8097
+  ttft_ms: 100
+  itl_ms: 200                          # 每个请求约 1 秒 → 每秒泄漏约 1 MB，90 秒内斜率远超阈值
+  tokens: 5
+  mb_per_request: 1.0
+  max_s: 90                            # 带泄漏与不带泄漏各跑多久
+faults:
+  malformed: 50                        # 畸形请求条数（应全部得到 4xx）
+  aborts: 20                           # 流式中途断开次数
+  long_isl: 16000                      # 超长输入的 token 数
+soak:
+  duration_s: 7200                     # 全时长稳 2 小时（缩时冒烟用 --duration 覆盖）
+  slice_s: 30                          # 时间片：每 30 秒结束采一次样
+  wave_s: 600                          # 并发波形：每 10 分钟在 4 与 16 之间切换
+  concurrency: [4, 16]
+  quality_s: 600                       # 输出质量检测间隔
+  isl: 1024
+  osl: 128
+criteria:
+  error_rate_max: 0.001                # 错误率 < 0.1%
+  rss_slope_mb_h_max: 20               # RSS 斜率 < 20 MB/h（且 R² ≥ 0.8 才算泄漏）
+  quality_min: 0.95                    # 固定 prompt 集贪心输出一致率 ≥ 95%
+  ttft_drift_max: 0.20                 # 首尾 30 分钟 TTFT 中位数差 < 20%
+filler: "人工智能正在改变软件工程的每一个环节，从需求分析到测试再到运维，都出现了新的工具与方法。"
+outputs:
+  card: "../../results/stackqa_08_soak_card.md"
+  json: "tmp/soak.json"

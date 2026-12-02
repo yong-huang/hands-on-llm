@@ -30,7 +30,7 @@
       "id": "inputs",
       "type": "database",
       "label": "随机输入",
-      "sublabel": "每组合 200 组 · 逐次换种子",
+      "sublabel": "每组合 200 组 · 逐样本换种子",
       "stage": 0,
       "row": 0,
       "width": 140

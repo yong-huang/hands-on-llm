@@ -1,0 +1,39 @@
+# =============================================================================
+# perf_gate.yaml — 实验 06：性能回归判定与基准噪声治理
+#
+# 两部分：mock 实验验证判定器的检出率与误报率；真服务实验量化三类噪声源的变异系数。
+# =============================================================================
+mock:
+  port: 8097
+  ttft_ms: 100
+  itl_ms: 50                           # 每次「运行」：6 请求 × 10 token，并发 6 → 约 0.55 秒
+  requests: 6
+  tokens: 10
+  concurrency: 6
+gate:
+  floor: 0.05                          # 幅度下限：低于它的变化一律不算回归（业务口径）
+  k: 3.0                               # 噪声自适应：阈值 = max(floor, k × 基线变异系数)
+  alpha: 0.05                          # 置换检验显著性水平
+  baseline_runs: 10                    # 基线由多少次运行组成
+  current_runs: 3                      # 每次判定用多少次「当前」运行（置换检验需要 ≥ 2 个样本才可能显著）
+detection:
+  regressions: [0.10, 0.20]            # mock 注入的退化幅度（在每个 token 间隔上叠加）
+  decisions: 10                        # 每种退化做多少次独立判定 → 检出率 ≥ 9/10
+  clean_decisions: 20                  # 无退化做多少次判定 → 误报 ≤ 1/20
+real:
+  model: "~/models/mlx/Qwen3-0.6B-4bit"
+  tokenizer: "~/models/Qwen3-0.6B"
+  port: 8096
+  isl: 1024
+  osl: 128
+  requests: 8
+  concurrency: 4
+noise:
+  cold_runs: 3                         # 冷启动：服务起来后的前几次运行
+  steady_runs: 5
+  cpu_hogs: 8                          # 后台 CPU 负载：起多少个忙等进程
+  thermal_sustain_s: 60                # 热状态：持续打多久的负载再复测
+filler: "人工智能正在改变软件工程的每一个环节，从需求分析到测试再到运维，都出现了新的工具与方法。"
+outputs:
+  card: "../../results/stackqa_06_perf_gate_card.md"
+  json: "tmp/perf_gate.json"

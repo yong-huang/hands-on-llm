@@ -1,0 +1,45 @@
+# =============================================================================
+# compat.yaml — 实验 09：模型 × 引擎 × 精度 的兼容性矩阵
+#
+# 全交叉是 3 家族 × 3 引擎 × 3 精度 = 27 格以上，每格要加载模型、跑 30 条一致性、答题、大海捞针，
+# 大模型一格好几分钟。这里按「成对覆盖」裁剪：每个（模型, 引擎）、（模型, 精度）、（引擎, 精度）
+# 组合至少出现一次，Qwen3-0.6B 小杯把 3 × 3 全交叉铺满。
+# 每格的字段：model 家族 / engine / precision / path（权重）/ golden_of（一致性比对的基准格）
+# =============================================================================
+tokenizer: "~/models/Qwen3-0.6B"        # 构造 prompt、数 token 用
+ports: {mlx: 8096, llama: 8094, minivll: 8099}
+checks:
+  consistency_prompts: 30               # 固定 prompt 集贪心续写，与基准格逐字符比对
+  consistency_min: 0.90                 # 一致率低于它判 FAIL
+  max_tokens: 48
+  quiz_gap_max: 0.15                    # 答题正确率比基准格低超过它判 FAIL
+  needle_tokens: 8000                   # 大海捞针的上下文长度
+cells:
+  # ---- Qwen3-0.6B：3 引擎 × 3 精度 全交叉 ----
+  - {id: q06-mlx-bf16,  family: Qwen3,    engine: mlx,     precision: bf16,   path: "~/models/Qwen3-0.6B",                          golden_of: q06-mlx-bf16}
+  - {id: q06-mlx-8bit,  family: Qwen3,    engine: mlx,     precision: 8bit,   path: "tmp/q06-mlx-8bit",                            golden_of: q06-mlx-bf16, convert: mlx8}
+  - {id: q06-mlx-4bit,  family: Qwen3,    engine: mlx,     precision: 4bit,   path: "~/models/mlx/Qwen3-0.6B-4bit",                 golden_of: q06-mlx-bf16}
+  - {id: q06-mv-bf16,   family: Qwen3,    engine: minivll, precision: bf16,   path: "~/models/Qwen3-0.6B",                          golden_of: q06-mlx-bf16}
+  - {id: q06-mv-int8,   family: Qwen3,    engine: minivll, precision: int8,   path: "~/models/Qwen3-0.6B",                          golden_of: q06-mlx-bf16}
+  - {id: q06-mv-int4,   family: Qwen3,    engine: minivll, precision: int4,   path: "~/models/Qwen3-0.6B",                          golden_of: q06-mlx-bf16}
+  - {id: q06-llama-bf16, family: Qwen3,   engine: llama,   precision: bf16,   path: "~/models/gguf/Qwen3-0.6B-GGUF/Qwen3-0.6B-BF16.gguf",   golden_of: q06-mlx-bf16}
+  - {id: q06-llama-8bit, family: Qwen3,   engine: llama,   precision: 8bit,   path: "~/models/gguf/Qwen3-0.6B-GGUF/Qwen3-0.6B-Q8_0.gguf",   golden_of: q06-mlx-bf16}
+  - {id: q06-llama-4bit, family: Qwen3,   engine: llama,   precision: 4bit,   path: "~/models/gguf/Qwen3-0.6B-GGUF/Qwen3-0.6B-Q4_K_M.gguf", golden_of: q06-mlx-bf16}
+  # ---- Qwen3-4B：llama-server 三档量化 + mlx 4bit + minivll bf16 ----
+  - {id: q4b-llama-q8,   family: Qwen3,    engine: llama,   precision: 8bit,   path: "~/models/gguf/Qwen3-4B-Instruct-2507-GGUF/Qwen3-4B-Instruct-2507-Q8_0.gguf",   golden_of: q4b-llama-q8}
+  - {id: q4b-llama-q5,   family: Qwen3,    engine: llama,   precision: 5bit,   path: "~/models/gguf/Qwen3-4B-Instruct-2507-GGUF/Qwen3-4B-Instruct-2507-Q5_K_M.gguf", golden_of: q4b-llama-q8}
+  - {id: q4b-llama-q4,   family: Qwen3,    engine: llama,   precision: 4bit,   path: "~/models/gguf/Qwen3-4B-Instruct-2507-GGUF/Qwen3-4B-Instruct-2507-Q4_K_M.gguf", golden_of: q4b-llama-q8}
+  - {id: q4b-mlx-4bit,   family: Qwen3,    engine: mlx,     precision: 4bit,   path: "~/models/mlx/Qwen3-4B-Instruct-2507-4bit",          golden_of: q4b-llama-q8}
+  - {id: q4b-mv-bf16,    family: Qwen3,    engine: minivll, precision: bf16,   path: "~/models/Qwen3-4B-Instruct-2507",                golden_of: q4b-llama-q8}
+  - {id: q17-mlx-4bit,   family: Qwen3,    engine: mlx,     precision: 4bit,   path: "~/models/mlx/Qwen3-1.7B-4bit",                 golden_of: null}
+  # ---- GLM-4-9B：mlx 4bit；minivll 预期不支持该架构 ----
+  - {id: glm-mlx-4bit,   family: GLM-4,    engine: mlx,     precision: 4bit,   path: "~/models/mlx/GLM-4-9B-0414-4bit",              golden_of: null}
+  - {id: glm-mv-4bit,    family: GLM-4,    engine: minivll, precision: 4bit,   path: "~/models/mlx/GLM-4-9B-0414-4bit",              golden_of: null}
+  # ---- DeepSeek-R1-Distill-Qwen：mlx 4bit 两杯 + llama-server 7B；minivll 预期不支持（Qwen2 架构）----
+  - {id: ds15-mlx-4bit,  family: DeepSeek, engine: mlx,     precision: 4bit,   path: "~/models/mlx/DeepSeek-R1-Distill-Qwen-1.5B-4bit", golden_of: null}
+  - {id: ds15-mv-4bit,   family: DeepSeek, engine: minivll, precision: 4bit,   path: "~/models/mlx/DeepSeek-R1-Distill-Qwen-1.5B-4bit", golden_of: null}
+  - {id: ds7-mlx-4bit,   family: DeepSeek, engine: mlx,     precision: 4bit,   path: "~/models/mlx/DeepSeek-R1-Distill-Qwen-7B-4bit",   golden_of: null}
+  - {id: ds7-llama-q4,   family: DeepSeek, engine: llama,   precision: 4bit,   path: "~/models/gguf/DeepSeek-R1-Distill-Qwen-7B-GGUF/DeepSeek-R1-Distill-Qwen-7B-Q4_K_M.gguf", golden_of: null}
+outputs:
+  card: "../../results/stackqa_09_compat_card.md"
+  json: "tmp/compat.json"

@@ -1,0 +1,66 @@
+# =============================================================================
+# .gitlab-ci.yml — 同一套质量门禁的 GitLab 版本
+#
+# tags 里的 nocard / gpu 与 Jenkins 的两个 agent 标签对齐：runner 配置同一条流水线，
+# 迁移平台时用例与脚本零改动，只换这个文件。
+# =============================================================================
+stages:
+  - verify        # 无卡：最快反馈
+  - gpu           # 有卡：矩阵 + 定位
+  - perf          # 基准 + 回归门禁
+  - gate          # 发布门禁汇总
+
+variables:
+  PY: /Users/hyhit/venvs/llmlab/bin/python     # 演练机路径；集群上换成 runner 的 venv
+  GIT_DEPTH: "1"
+
+nocard-tests:
+  stage: verify
+  tags: [nocard]
+  image: python:3.12-slim
+  before_script:
+    - pip install pytest pyyaml numpy httpx fastapi uvicorn
+  script:
+    - cd qa && python -m pytest tests -m nocard -p no:cacheprovider -q --junitxml=../out/junit_nocard.xml
+  artifacts:
+    when: always
+    reports:
+      junit: out/junit_nocard.xml
+    paths: [out/]
+    expire_in: 1 week
+
+gpu-matrix:
+  stage: gpu
+  tags: [gpu]
+  script:
+    - cd qa && PYTHONPATH=. "$PY" -m pytest tests -m "not slow and not nocard" -p no:cacheprovider -q --junitxml=../out/junit_gpu.xml
+    - cd 04_precision_locate && ./precision_locate.sh all
+  artifacts:
+    when: always
+    reports:
+      junit: out/junit_gpu.xml
+    paths: [qa/04_precision_locate/tmp/, out/]
+    expire_in: 1 week
+
+bench-and-perf-gate:
+  stage: perf
+  tags: [gpu]
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'    # 只有夜间排程跑重活
+  script:
+    - cd qa/05_bench && ./bench.sh all
+    - cd ../06_perf_gate && ./perf_gate.sh all
+  artifacts:
+    paths: [qa/05_bench/tmp/bench.json, qa/06_perf_gate/tmp/]
+    expire_in: 1 month
+
+release-gate:
+  stage: gate
+  tags: [gpu]
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+  script:
+    - cd qa/13_release_gate && ./gate.sh collect
+  artifacts:
+    paths: [results/stackqa_13_release_report.md, qa/13_release_gate/tmp/gate.json]
+    expire_in: 1 month

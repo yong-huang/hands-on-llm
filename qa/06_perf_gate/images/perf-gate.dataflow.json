@@ -1,0 +1,213 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "性能回归判定：先量噪声，再判回归",
+    "locale": "zh-CN",
+    "output": "perf-gate.dataflow.html",
+    "viewBox": [
+      1080,
+      660
+    ],
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "样本"
+    },
+    {
+      "label": "运行级指标"
+    },
+    {
+      "label": "双条件判定"
+    },
+    {
+      "label": "结论与产物"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "base",
+      "type": "database",
+      "label": "基线 10 次运行",
+      "sublabel": "GO 版本 · 同机同负载",
+      "stage": 0,
+      "row": 0,
+      "tag": "每请求 TPOT",
+      "width": 130
+    },
+    {
+      "id": "cur",
+      "type": "database",
+      "label": "当前 3 次运行",
+      "sublabel": "待判定版本",
+      "stage": 0,
+      "row": 2,
+      "tag": "每请求 TPOT",
+      "width": 130
+    },
+    {
+      "id": "metric",
+      "type": "backend",
+      "label": "运行级指标",
+      "sublabel": "每请求 TPOT 取中位数",
+      "stage": 1,
+      "row": 1,
+      "tag": "抗离群点",
+      "width": 130
+    },
+    {
+      "id": "amp",
+      "type": "backend",
+      "label": "幅度条件",
+      "sublabel": "> max(floor 5%, 3×基线CV)",
+      "stage": 2,
+      "row": 0,
+      "tag": "防噪声误报",
+      "width": 136
+    },
+    {
+      "id": "perm",
+      "type": "backend",
+      "label": "置换检验",
+      "sublabel": "p < 0.05 · 重分 1 万次",
+      "stage": 2,
+      "row": 2,
+      "tag": "防小样本巧合",
+      "width": 136
+    },
+    {
+      "id": "verdict",
+      "type": "security",
+      "label": "PASS / FAIL",
+      "sublabel": "两条同时成立才 FAIL",
+      "stage": 3,
+      "row": 1,
+      "tag": "附原因",
+      "width": 130
+    },
+    {
+      "id": "noise",
+      "type": "database",
+      "label": "噪声系数表",
+      "sublabel": "冷 +0.9% · 负载 +11.6% · 热 +4.5%",
+      "stage": 3,
+      "row": 3,
+      "tag": "真服务实测",
+      "width": 160
+    },
+    {
+      "id": "spec",
+      "type": "database",
+      "label": "判定规范",
+      "sublabel": "regression_spec.md",
+      "stage": 3,
+      "row": 0,
+      "tag": "CI 引用",
+      "width": 136
+    }
+  ],
+  "flows": [
+    {
+      "id": "base-metric",
+      "from": "base",
+      "to": "metric",
+      "label": "基线分布",
+      "classification": "刻画正常",
+      "variant": "default"
+    },
+    {
+      "id": "cur-metric",
+      "from": "cur",
+      "to": "metric",
+      "label": "本次分布",
+      "classification": "3 次取中位",
+      "variant": "default"
+    },
+    {
+      "id": "metric-amp",
+      "from": "metric",
+      "to": "amp",
+      "label": "中位数变化",
+      "classification": "delta",
+      "variant": "emphasis"
+    },
+    {
+      "id": "metric-perm",
+      "from": "metric",
+      "to": "perm",
+      "label": "混池重分",
+      "classification": "p 值",
+      "variant": "emphasis"
+    },
+    {
+      "id": "amp-verdict",
+      "from": "amp",
+      "to": "verdict",
+      "label": "幅度超阈",
+      "classification": "条件一",
+      "variant": "default"
+    },
+    {
+      "id": "perm-verdict",
+      "from": "perm",
+      "to": "verdict",
+      "label": "差异显著",
+      "classification": "条件二",
+      "variant": "default"
+    },
+    {
+      "id": "verdict-spec",
+      "from": "verdict",
+      "to": "spec",
+      "label": "阈值与实现出处",
+      "classification": "规范同步",
+      "variant": "dashed",
+      "labelAt": [
+        798,
+        216
+      ]
+    },
+    {
+      "id": "verdict-noise",
+      "from": "verdict",
+      "to": "noise",
+      "label": "CV 出处",
+      "classification": "噪声量化",
+      "variant": "dashed",
+      "labelAt": [
+        800,
+        420
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "为什么是双条件",
+      "items": [
+        "只看幅度：噪声大的机器天天误报，最后没人看门禁",
+        "只看 p 值：稳定机器上 1% 的抖动也判回归，鸡毛蒜皮",
+        "两条同时成立才算 FAIL，只满足其一给提示不拦截"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "阈值怎么自适应",
+      "items": [
+        "floor 5% 是业务下限：噪声再小也不为 3% 的抖动报警",
+        "k×CV 是放宽项：本机 mock CV 0.34%，真服务 0.9-1.5%",
+        "阈值始终 ≥ floor：吵闹机器放宽，安静机器不放水"
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "三条采样纪律",
+      "items": [
+        "GPU 独占：后台 8 个忙等进程就让 TPOT 漂 +11.6%",
+        "同温对比：持续负载 60s 后仍有 +4.5% 漂移",
+        "冷启动丢弃：首请求 TTFT 1829ms 是稳态 632ms 的 3 倍"
+      ]
+    }
+  ]
+}

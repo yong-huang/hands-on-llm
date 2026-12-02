@@ -1,0 +1,178 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "性能剖析流水线：计时 → trace 证据 → 交叉验证",
+    "locale": "zh-CN",
+    "output": "profiler.dataflow.html",
+    "viewBox": [
+      1080,
+      560
+    ],
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "被测与负载"
+    },
+    {
+      "label": "采集"
+    },
+    {
+      "label": "分析"
+    },
+    {
+      "label": "证据与产物"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "defects",
+      "type": "backend",
+      "label": "perf_defects",
+      "sublabel": "4 个植入缺陷 + 基线",
+      "stage": 0,
+      "row": 1,
+      "tag": "torch MPS",
+      "width": 130
+    },
+    {
+      "id": "timer",
+      "type": "backend",
+      "label": "计时 3 遍",
+      "sublabel": "预热后取中位数",
+      "stage": 1,
+      "row": 0,
+      "tag": "提速倍数",
+      "width": 130
+    },
+    {
+      "id": "prof",
+      "type": "backend",
+      "label": "torch.profiler",
+      "sublabel": "Chrome Trace 导出",
+      "stage": 1,
+      "row": 2,
+      "tag": "CPU 侧算子",
+      "width": 130
+    },
+    {
+      "id": "own",
+      "type": "backend",
+      "label": "自写分析器",
+      "sublabel": "热点 · 空闲 · 同步计数",
+      "stage": 2,
+      "row": 0,
+      "tag": "trace_tools",
+      "width": 130
+    },
+    {
+      "id": "perfetto",
+      "type": "external",
+      "label": "trace_processor",
+      "sublabel": "SQL 汇总 cat=cpu_op",
+      "stage": 2,
+      "row": 2,
+      "tag": "交叉验证",
+      "width": 130
+    },
+    {
+      "id": "card",
+      "type": "database",
+      "label": "数据卡",
+      "sublabel": "证据表 + 交叉验证表",
+      "stage": 3,
+      "row": 1,
+      "tag": "stackqa_07",
+      "width": 130
+    }
+  ],
+  "flows": [
+    {
+      "id": "defects-timer",
+      "from": "defects",
+      "to": "timer",
+      "label": "4 缺陷 × 3 遍",
+      "classification": "预热后中位数",
+      "variant": "emphasis"
+    },
+    {
+      "id": "defects-prof",
+      "from": "defects",
+      "to": "prof",
+      "label": "采 trace",
+      "classification": "16 步采样",
+      "variant": "default"
+    },
+    {
+      "id": "prof-own",
+      "from": "prof",
+      "to": "own",
+      "label": "JSON 解析",
+      "classification": "独立路径 A",
+      "variant": "emphasis",
+      "labelAt": [
+        540,
+        240
+      ]
+    },
+    {
+      "id": "prof-perfetto",
+      "from": "prof",
+      "to": "perfetto",
+      "label": "SQL 汇总",
+      "classification": "独立路径 B",
+      "variant": "emphasis",
+      "labelAt": [
+        380,
+        428
+      ]
+    },
+    {
+      "id": "own-card",
+      "from": "own",
+      "to": "card",
+      "label": "计数差证据",
+      "classification": "定位",
+      "variant": "default"
+    },
+    {
+      "id": "perfetto-card",
+      "from": "perfetto",
+      "to": "card",
+      "label": "Top3 对表",
+      "classification": "交叉验证",
+      "variant": "default"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "四类缺陷的 trace 指纹",
+      "items": [
+        "多余同步：空闲间隙总时长 38.6 → 270.2ms，次数不变",
+        "重复搬运：最热算子变成 aten::to（1250 次）",
+        "GPU↔CPU 往返：aten::item 0 → 136 次",
+        "按头循环：matmul+softmax 816 → 7344 次"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "为什么交叉验证",
+      "items": [
+        "两条解析路径完全独立：Python JSON vs C++ SQL",
+        "Perfetto 全表统计会把「PyTorch Profiler (0)」包装事件排第一",
+        "限定 cat='cpu_op' 后 5 份 trace 全部 0.000% 误差"
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "MPS 的边界",
+      "items": [
+        "torch.profiler 在 MPS 只有 CPU 侧算子事件",
+        "GPU kernel 时间要 Instruments 的 Metal capture（选做 16）",
+        "基线热点 randn 占 88.8%：数据准备段要先剔除再看"
+      ]
+    }
+  ]
+}

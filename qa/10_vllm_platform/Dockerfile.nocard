@@ -1,0 +1,21 @@
+# =============================================================================
+# Dockerfile.nocard — 无卡 CI 镜像：只有 Python，没有 MLX、没有 torch、没有任何加速器运行时
+#
+# 构建（上下文是 qa/）：docker build -f 10_vllm_platform/Dockerfile.nocard -t qa-nocard .
+# 运行：                 docker run --rm -v "$PWD/10_vllm_platform/tmp:/out" qa-nocard
+# 镜像里只装纯 Python 依赖：pytest（跑用例）、pyyaml / numpy（比对与统计）、
+# httpx / fastapi / uvicorn（mock 服务 + 基准客户端）。有卡的用例靠 importorskip / marker 跳过。
+# =============================================================================
+FROM python:3.12-slim
+
+RUN pip install --no-cache-dir pytest pyyaml numpy httpx fastapi uvicorn
+
+WORKDIR /work
+COPY pytest.ini ./
+COPY framework ./framework
+COPY tests ./tests
+# test_rdma_sim.py 按路径加载这个模拟器（纯 Python，无卡可跑）
+COPY 12_linux_rdma/rdma_sim.py ./12_linux_rdma/rdma_sim.py
+
+# -m nocard：只跑无卡用例（含 slow 的 mock 标定）；JUnit 与容器内的后端探测结果都落 /out 供数据卡汇总
+CMD ["sh", "-c", "python -c 'from framework.platform import detect; open(\"/out/backend.txt\", \"w\").write(detect().name)' && python -m pytest tests -m nocard -p no:cacheprovider -v --junitxml=/out/junit.xml"]

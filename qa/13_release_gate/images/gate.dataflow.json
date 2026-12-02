@@ -1,0 +1,200 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "发布质量门禁：六类证据，逐条判定",
+    "locale": "zh-CN",
+    "output": "gate.dataflow.html",
+    "viewBox": [
+      1080,
+      620
+    ],
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "证据收集"
+    },
+    {
+      "label": "门禁判定"
+    },
+    {
+      "label": "结论与报告"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "junit",
+      "type": "database",
+      "label": "JUnit",
+      "sublabel": "pytest 全量（功能）",
+      "stage": 0,
+      "row": 0,
+      "tag": "项目 02-04",
+      "width": 128
+    },
+    {
+      "id": "bench",
+      "type": "database",
+      "label": "bench.json",
+      "sublabel": "基准矩阵（性能）",
+      "stage": 0,
+      "row": 1,
+      "tag": "项目 05",
+      "width": 128
+    },
+    {
+      "id": "compat",
+      "type": "database",
+      "label": "compat.json",
+      "sublabel": "兼容矩阵（兼容）",
+      "stage": 0,
+      "row": 2,
+      "tag": "项目 09",
+      "width": 128
+    },
+    {
+      "id": "soak",
+      "type": "database",
+      "label": "soak.json",
+      "sublabel": "长稳（稳定）",
+      "stage": 0,
+      "row": 3,
+      "tag": "项目 08",
+      "width": 128
+    },
+    {
+      "id": "gate",
+      "type": "security",
+      "label": "release_gate",
+      "sublabel": "六类准则逐条判定",
+      "stage": 1,
+      "row": 2,
+      "tag": "缺证据即拦截",
+      "width": 136
+    },
+    {
+      "id": "verdict",
+      "type": "security",
+      "label": "GO / NO-GO",
+      "sublabel": "NO-GO 必须列原因",
+      "stage": 2,
+      "row": 1,
+      "tag": "附原因列表",
+      "width": 128
+    },
+    {
+      "id": "report",
+      "type": "database",
+      "label": "版本测试报告",
+      "sublabel": "门禁表 + 缺陷表 + 覆盖",
+      "stage": 2,
+      "row": 3,
+      "tag": "stackqa_13",
+      "width": 140
+    }
+  ],
+  "flows": [
+    {
+      "id": "junit-gate",
+      "from": "junit",
+      "to": "gate",
+      "label": "功能",
+      "classification": "100% 通过",
+      "variant": "default",
+      "labelAt": [
+        232,
+        140
+      ]
+    },
+    {
+      "id": "bench-gate",
+      "from": "bench",
+      "to": "gate",
+      "label": "性能",
+      "classification": "≤ 10%",
+      "variant": "default",
+      "labelAt": [
+        228,
+        218
+      ]
+    },
+    {
+      "id": "compat-gate",
+      "from": "compat",
+      "to": "gate",
+      "label": "兼容",
+      "classification": "≥ 80%",
+      "variant": "default",
+      "labelAt": [
+        228,
+        296
+      ]
+    },
+    {
+      "id": "soak-gate",
+      "from": "soak",
+      "to": "gate",
+      "label": "稳定",
+      "classification": "稳定",
+      "variant": "default",
+      "labelAt": [
+        150,
+        430
+      ]
+    },
+    {
+      "id": "gate-verdict",
+      "from": "gate",
+      "to": "verdict",
+      "label": "判定",
+      "classification": "双态",
+      "variant": "emphasis",
+      "labelAt": [
+        520,
+        200
+      ]
+    },
+    {
+      "id": "verdict-report",
+      "from": "verdict",
+      "to": "report",
+      "label": "渲染",
+      "classification": "Markdown",
+      "variant": "default",
+      "labelAt": [
+        890,
+        290
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "门禁的两个设计原则",
+      "items": [
+        "只做判定不替人做决定：NO-GO 逐条列原因，让人能对着改",
+        "缺证据就是拦截：没跑长稳，稳定类直接「未提供 → 不满足」",
+        "阈值可追溯：每条准则标注来自哪个实验"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "元验证（regress）",
+      "items": [
+        "三处坏数据：TPOT ×1.2 / 定位缺 1 / 未关闭 P1",
+        "断言三条注入原因全部被拦下——防门禁漏放",
+        "上游自身的失败也在原因里：门禁如实反映版本状态"
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "本机实测",
+      "items": [
+        "P8 未跑时判一次：NO-GO，稳定类「未提供」被如实拦截",
+        "compat 71% < 80%：项目 09 的 4 个 FAIL 格如实进入门禁",
+        "regress：三条注入全部命中（原因共 5 条，含上游自身失败）"
+      ]
+    }
+  ]
+}

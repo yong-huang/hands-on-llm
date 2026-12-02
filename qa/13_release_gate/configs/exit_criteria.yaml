@@ -1,0 +1,24 @@
+# =============================================================================
+# exit_criteria.yaml — 发布验收准则（六类门禁）
+#
+# 每条阈值都写明来源：精度的阈值来自实验 03 的容差标定，性能的回归下限来自实验 06 的噪声实验，
+# 稳定的阈值就是实验 08 的长稳判据，缺陷的上限是团队约定（P0 / P1 必须清零才能发版）。
+# =============================================================================
+function:            # 功能：所有自动化用例通过（pytest -m "not slow"）
+  pass_rate: 1.0
+precision:           # 精度：实验 04 的定位演练必须全部命中（框架抓不到缺陷就不能放行精度修复）
+  locate_hit_rate: 1.0
+performance:         # 性能：相对基线的回归下限（实验 06：噪声带内的抖动不算回归）
+  ttft_regression_max: 0.10
+  tpot_regression_max: 0.10
+stability:           # 稳定：实验 08 的四个长稳判据
+  soak_error_rate_max: 0.001
+  soak_rss_slope_max: 20
+  soak_quality_min: 0.95
+  soak_ttft_drift_max: 0.20
+defects:             # 缺陷：未关闭的 P0 / P1 必须为 0；P2 允许带病发版的数量
+  p0_open_max: 0
+  p1_open_max: 0
+  p2_open_max: 5
+compat:              # 兼容：实验 09 的矩阵通过率（UNSUPPORTED / BLOCKED 的格子算未通过，需在报告里单独说明）
+  pass_rate_min: 0.80

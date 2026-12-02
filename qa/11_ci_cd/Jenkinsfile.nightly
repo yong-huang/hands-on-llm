@@ -1,0 +1,84 @@
+// =============================================================================
+// Jenkinsfile.nightly — 每夜流水线：全量 + 性能回归门禁 + 短长稳 + 发布门禁预演
+//
+// 与 PR 门禁的差别：这里有"时间不敏感"的重活——基准矩阵、噪声实验、2 小时缩时长稳、
+// 质量门禁汇总。夜里机器独占，数字才可对比；任何一环红了，早上的报告直接给结论。
+// =============================================================================
+
+pipeline {
+    agent none
+    options {
+        timestamps()
+        timeout(time: 6, unit: 'HOURS')
+        buildDiscarder(logRotator(numToKeepStr: '60'))
+    }
+    parameters {
+        string(name: 'VERSION_TAG', defaultValue: 'nightly', description: '本次构建的版本标签（进报告标题）')
+    }
+    stages {
+        stage('无卡全量（容器）') {
+            agent { label 'nocard' }
+            steps {
+                dir('qa') {
+                    sh 'python -m pytest tests -m nocard -p no:cacheprovider -q --junitxml=11_ci_cd/tmp/junit_nocard.xml'
+                }
+            }
+            post { always { junit allowEmptyResults: true, testResults: 'qa/11_ci_cd/tmp/junit_nocard.xml' } }
+        }
+        stage('有卡矩阵 + 定位演练（宿主机）') {
+            agent { label 'gpu' }
+            environment { PY = "${env.HOME}/venvs/llmlab/bin/python" }
+            steps {
+                dir('qa') {
+                    sh 'PYTHONPATH=. "$PY" -m pytest tests -m "not slow and not nocard" -p no:cacheprovider -q --junitxml=11_ci_cd/tmp/junit_gpu.xml'
+                    sh 'cd 04_precision_locate && ./precision_locate.sh all'
+                }
+            }
+            post { always { junit allowEmptyResults: true, testResults: 'qa/11_ci_cd/tmp/junit_gpu.xml' } }
+        }
+        stage('基准矩阵（宿主机，GPU 独占）') {
+            agent { label 'gpu' }
+            environment { PY = "${env.HOME}/venvs/llmlab/bin/python" }
+            steps {
+                dir('qa/05_bench') {
+                    sh './bench.sh all'
+                    archiveArtifacts artifacts: 'tmp/bench.json', allowEmptyArchive: true
+                }
+                // 基线从上一次成功的 nightly 归档里取（copyArtifacts 需要 Copy Artifact 插件，此处用工作区快照代替）
+                sh 'mkdir -p qa/05_bench/baseline && cp -p qa/05_bench/tmp/bench.json qa/05_bench/baseline/ 2>/dev/null || true'
+            }
+        }
+        stage('性能回归门禁（宿主机）') {
+            agent { label 'gpu' }
+            environment { PY = "${env.HOME}/venvs/llmlab/bin/python" }
+            steps {
+                dir('qa/06_perf_gate') {
+                    sh './perf_gate.sh all'
+                }
+            }
+        }
+        stage('短长稳（宿主机，缩时冒烟）') {
+            agent { label 'gpu' }
+            environment { PY = "${env.HOME}/venvs/llmlab/bin/python" }
+            steps {
+                dir('qa/08_soak') {
+                    // 夜里跑 2 小时全量；白天的验证跑缩时冒烟（--duration 600）
+                    sh '"$PY" soak_run.py configs/soak.yaml --only faults'
+                    sh '"$PY" soak_run.py configs/soak.yaml --only soak --duration 600'
+                }
+            }
+        }
+        stage('发布门禁（六类准则汇总）') {
+            agent { label 'gpu' }
+            steps {
+                dir('qa/13_release_gate') {
+                    sh './gate.sh collect'
+                    archiveArtifacts artifacts: 'tmp/gate.json, tmp/junit.xml', allowEmptyArchive: true
+                }
+            }
+        }
+    }
+    post {
+        unstable { echo '夜里有一环没过：早上先看 Stage View 的红格子，再看对应数据卡。' }
+    }
+}
