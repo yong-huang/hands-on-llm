@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "ppl 与任务分：双指标与相关性边界",
+    "locale": "zh-CN",
+    "viewBox": [
+      980,
+      460
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "题库"
+    },
+    {
+      "label": "逐模型判定"
+    },
+    {
+      "label": "便宜指标"
+    },
+    {
+      "label": "产出"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "bank",
+      "type": "database",
+      "label": "精选题库 100 题",
+      "sublabel": "eval/07 · 带质量元数据",
+      "stage": 0,
+      "row": 0,
+      "width": 140
+    },
+    {
+      "id": "task",
+      "type": "backend",
+      "label": "逐模型判定",
+      "sublabel": "6 模型 · 归一化 EM · 断点续跑",
+      "stage": 1,
+      "row": 0,
+      "width": 150
+    },
+    {
+      "id": "ppl",
+      "type": "backend",
+      "label": "滑窗困惑度",
+      "sublabel": "题面语料 · 512 窗 stride 256",
+      "stage": 2,
+      "row": 0,
+      "width": 140
+    },
+    {
+      "id": "scatter",
+      "type": "external",
+      "label": "散点卡",
+      "sublabel": "ppl × 准确率 · 边界结论",
+      "stage": 3,
+      "row": 0,
+      "width": 140
+    }
+  ],
+  "flows": [
+    {
+      "id": "bank-task",
+      "from": "bank",
+      "to": "task",
+      "label": "题面+答案"
+    },
+    {
+      "id": "task-ppl",
+      "from": "task",
+      "to": "ppl",
+      "label": "题面语料"
+    },
+    {
+      "id": "ppl-scatter",
+      "from": "ppl",
+      "to": "scatter",
+      "label": "三口径分表"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "实测结论（6 模型）",
+      "items": [
+        "同家族（Qwen3 三档）皮尔逊 -0.81：ppl 越低准确率越高，强相关",
+        "跨家族散点即反例：GLM 17.76 与 Qwen 14.55 接近但 tokenizer 不同，不可比",
+        "DeepSeek 关思考直答 3%/7.1%：口径声明的必要性再次验证"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "适用边界",
+      "items": [
+        "ppl 用于同家族快速回归与训练监控（秒级出数）",
+        "跨家族选型只看任务分，ppl 帮不上忙",
+        "语料用题面本身：两个指标才在测同一件事"
+      ]
+    }
+  ]
+}

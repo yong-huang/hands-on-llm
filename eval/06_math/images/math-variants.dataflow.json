@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "数学推理三口径：直答、CoT 与自洽投票",
+    "locale": "zh-CN",
+    "viewBox": [
+      980,
+      480
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "输入"
+    },
+    {
+      "label": "三口径"
+    },
+    {
+      "label": "投票与判分"
+    },
+    {
+      "label": "产出"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "gsm",
+      "type": "database",
+      "label": "GSM8K 100 题",
+      "sublabel": "seed 42 抽样 · eval/02 题库",
+      "stage": 0,
+      "row": 0,
+      "width": 140
+    },
+    {
+      "id": "variants",
+      "type": "backend",
+      "label": "三种解题口径",
+      "sublabel": "直答 T0 · CoT T0 · SC 采样 5 条 T0.7",
+      "stage": 1,
+      "row": 0,
+      "width": 170
+    },
+    {
+      "id": "vote",
+      "type": "backend",
+      "label": "多数投票",
+      "sublabel": "归一化答案计数 · 样例自检",
+      "stage": 2,
+      "row": 1,
+      "width": 130
+    },
+    {
+      "id": "em",
+      "type": "backend",
+      "label": "归一化 EM",
+      "sublabel": "eval/03 判分器 math_equal",
+      "stage": 2,
+      "row": 0,
+      "width": 130
+    },
+    {
+      "id": "card",
+      "type": "external",
+      "label": "数据卡",
+      "sublabel": "三口径分表 + 增益与开销",
+      "stage": 3,
+      "row": 0,
+      "width": 130
+    }
+  ],
+  "flows": [
+    {
+      "id": "gsm-variants",
+      "from": "gsm",
+      "to": "variants",
+      "label": "100 题"
+    },
+    {
+      "id": "variants-em",
+      "from": "variants",
+      "to": "em",
+      "label": "数值",
+      "labelAt": [
+        470,
+        205
+      ]
+    },
+    {
+      "id": "variants-vote",
+      "from": "variants",
+      "to": "vote",
+      "label": "5 票",
+      "labelDy": 16
+    },
+    {
+      "id": "vote-em",
+      "from": "vote",
+      "to": "em",
+      "label": "多数票",
+      "fromSide": "top",
+      "toSide": "bottom",
+      "labelDy": -16
+    },
+    {
+      "id": "em-card",
+      "from": "em",
+      "to": "card",
+      "label": "三口径分表"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "两种温度，一个目的",
+      "items": [
+        "直答 / CoT 用温度 0：口径确定性，重跑逐字一致",
+        "SC 用温度 0.7：投票的多样性正来自采样随机性",
+        "温度是口径定义的一部分，数据卡显式标注"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "增益怎么读",
+      "items": [
+        "CoT−直答为正：推理过程帮了模型；为负：小模型被推理干扰",
+        "SC−CoT为正：多样性换正确率，代价是 5 倍推理时间",
+        "结论不预设，卡面如实记录正负"
+      ]
+    }
+  ]
+}

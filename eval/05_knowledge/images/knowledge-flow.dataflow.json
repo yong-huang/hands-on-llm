@@ -1,0 +1,166 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "知识评测与选项偏置：三口径跑分矩阵",
+    "locale": "zh-CN",
+    "viewBox": [
+      920,
+      560
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "题库"
+    },
+    {
+      "label": "三口径"
+    },
+    {
+      "label": "跑分"
+    },
+    {
+      "label": "结论"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "bank",
+      "type": "database",
+      "label": "eval/02 题库",
+      "sublabel": "C-Eval + MMLU 各抽 60 题（seed 42）",
+      "stage": 0,
+      "row": 1,
+      "width": 150
+    },
+    {
+      "id": "plain",
+      "type": "backend",
+      "label": "0shot 原序",
+      "sublabel": "基线分数",
+      "stage": 1,
+      "row": 0,
+      "width": 110
+    },
+    {
+      "id": "rot",
+      "type": "backend",
+      "label": "0shot 轮换",
+      "sublabel": "A-D 重排 · gold 同步改写",
+      "stage": 1,
+      "row": 1,
+      "width": 120
+    },
+    {
+      "id": "few",
+      "type": "backend",
+      "label": "5shot 原序",
+      "sublabel": "5 道示例题（不与考题重叠）",
+      "stage": 1,
+      "row": 2,
+      "width": 120
+    },
+    {
+      "id": "runner",
+      "type": "backend",
+      "label": "串行跑分 × 6 模型",
+      "sublabel": "6 模型 ← eval/01 注册表",
+      "stage": 2,
+      "row": 1,
+      "width": 150
+    },
+    {
+      "id": "bias",
+      "type": "backend",
+      "label": "偏置量化",
+      "sublabel": "原序分 − 轮换分 · ≥5 分标敏感",
+      "stage": 3,
+      "row": 0,
+      "width": 130
+    },
+    {
+      "id": "card",
+      "type": "external",
+      "label": "数据卡",
+      "sublabel": "results/eval_05_knowledge_card.md",
+      "stage": 3,
+      "row": 2,
+      "width": 140
+    }
+  ],
+  "flows": [
+    {
+      "id": "bank-plain",
+      "from": "bank",
+      "to": "plain",
+      "label": "原序题"
+    },
+    {
+      "id": "bank-rot",
+      "from": "bank",
+      "to": "rot",
+      "label": "轮换版",
+      "labelDy": 13
+    },
+    {
+      "id": "bank-few",
+      "from": "bank",
+      "to": "few",
+      "label": "原序题+示例",
+      "labelDy": 13
+    },
+    {
+      "id": "plain-runner",
+      "from": "plain",
+      "to": "runner",
+      "label": "基线"
+    },
+    {
+      "id": "rot-runner",
+      "from": "rot",
+      "to": "runner",
+      "label": "轮换分",
+      "labelDy": 13
+    },
+    {
+      "id": "few-runner",
+      "from": "few",
+      "to": "runner",
+      "label": "few-shot"
+    },
+    {
+      "id": "runner-bias",
+      "from": "runner",
+      "to": "bias",
+      "label": "分差"
+    },
+    {
+      "id": "runner-card",
+      "from": "runner",
+      "to": "card",
+      "label": "分表"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "口径设计",
+      "items": [
+        "轮换只动「正确答案落在哪个字母」，题目内容不变",
+        "轮换后 gold 的 A-D 分布均匀是硬断言（实现自检）",
+        "5-shot 示例与考题零重叠（种子隔离，脚本断言）"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "读分须知",
+      "items": [
+        "偏置差 ±5 分内视为抽样波动，超过才标「选项敏感」",
+        "分差为正 = 原序占优（可能靠位置记忆）",
+        "串行口径：并发会破坏逐字复现（实验 04 实测）"
+      ]
+    }
+  ]
+}

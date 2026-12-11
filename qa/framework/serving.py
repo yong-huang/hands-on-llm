@@ -76,7 +76,16 @@ def mlx_server(model_dir: str, port: int, host: str = "127.0.0.1", log_path: str
     try:
         base = f"http://{host}:{port}"
         data = _wait_ready(base, proc, ready_timeout_s, "mlx_lm.server")
-        yield Server(base, data[0]["id"], proc.pid)   # 请求体的 model 字段必须用登记的 id（写错名字服务回 404）
+        # /v1/models 可能列出 mlx_lm 服务端「模型缓存」里的历史模型（首个未必是本次加载的）：
+        # 必须选与本次 model 目录匹配的 id，否则请求会点名缓存里的旧模型，串模型。
+        ids = [d["id"] for d in data]
+        want = Path(model_dir).expanduser().resolve()
+        picked = ids[-1]
+        for i in ids:
+            if i == str(want) or i.endswith("/" + want.name) or i.endswith(want.name):
+                picked = i
+                break
+        yield Server(base, picked, proc.pid)   # 请求体的 model 字段必须用与本次加载匹配的 id
     finally:
         _stop(proc, log)
 

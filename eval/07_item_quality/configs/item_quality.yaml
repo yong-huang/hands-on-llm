@@ -1,0 +1,24 @@
+# =============================================================================
+# item_quality.yaml — 实验 07：题目质量指标与精选规则的声明
+#
+# 数据源是 eval/05 的逐题判定（0shot-原序口径）：每题在 6 个模型上各有 1 次观测，
+# 观测数少但口径统一——难度与区分度都用它算，不做跨口径混算。
+# =============================================================================
+observations: "../05_knowledge/tmp/knowledge_results.jsonl"
+models: [q06-mlx-4bit, q17-mlx-4bit, q4b-mlx-4bit, glm-mlx-4bit, ds15-mlx-4bit, ds7-mlx-4bit]
+banks:
+  ceval: "../02_dataset_audit/data/ceval.jsonl"
+  mmlu: "../02_dataset_audit/data/mmlu.jsonl"
+  gsm8k: "../02_dataset_audit/data/gsm8k.jsonl"
+audit:
+  max_question_chars: 4000
+  min_discrimination: 0.34        # 区分度下限（6 模型分半，满分 1.0；低于它测不出强弱差）
+select:
+  total: 100
+  quotas: {easy: 30, medium: 40, hard: 30}   # 难度分层配额
+  bands:                            # 难度 p 分档（按观测正确率）
+    - [0.0, 0.5, "hard"]
+    - [0.5, 0.8, "medium"]
+    - [0.8, 1.01, "easy"]
+outputs:
+  card: "results/eval_07_item_quality_card.md"

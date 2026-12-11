@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "LLM-as-judge 骨架：答卷生成 → 四维评审",
+    "locale": "zh-CN",
+    "viewBox": [
+      980,
+      460
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "输入"
+    },
+    {
+      "label": "答卷生成"
+    },
+    {
+      "label": "judge 评审与解析"
+    },
+    {
+      "label": "产出"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "bank",
+      "type": "database",
+      "label": "精选题库",
+      "sublabel": "eval/07 · 抽 20 题",
+      "stage": 0,
+      "row": 0,
+      "width": 130
+    },
+    {
+      "id": "gen",
+      "type": "backend",
+      "label": "答卷生成",
+      "sublabel": "温度 0 · 80 条 · 断点续跑",
+      "stage": 1,
+      "row": 0,
+      "width": 140
+    },
+    {
+      "id": "judge",
+      "type": "backend",
+      "label": "GLM-9B 评审 + 解析",
+      "sublabel": "四维 rubric · 正则抽 JSON",
+      "stage": 2,
+      "row": 0,
+      "width": 160
+    },
+    {
+      "id": "score",
+      "type": "database",
+      "label": "评分明细",
+      "sublabel": "80 条 · 一致性待验",
+      "stage": 3,
+      "row": 0,
+      "width": 130
+    }
+  ],
+  "flows": [
+    {
+      "id": "bank-gen",
+      "from": "bank",
+      "to": "gen",
+      "label": "考题"
+    },
+    {
+      "id": "gen-judge",
+      "from": "gen",
+      "to": "judge",
+      "label": "答卷"
+    },
+    {
+      "id": "judge-score",
+      "from": "judge",
+      "to": "score",
+      "label": "评分"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "骨架两道防线",
+      "items": [
+        "JSON 结构化输出：评分可解析可计数，不靠正则硬抠自由文本",
+        "一致性自检：同答卷重复打 3 次取众数，验证稳定性"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "实测结果",
+      "items": [
+        "解析率 100%（80/80）：正则 + 四字段校验兜底",
+        "四维均分 15.3/20：judge 给出的评分分布合理"
+      ]
+    }
+  ]
+}

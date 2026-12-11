@@ -1,0 +1,29 @@
+# =============================================================================
+# ppl_task.yaml — 实验 09：便宜指标（perplexity）与任务分的相关性边界
+#
+# 任务分：精选题库（eval/07 的 100 题）× 6 模型，直答/简答口径，判定级准确率。
+# ppl：同一批题的题面文本拼接为固定语料，逐模型算困惑度（同一 tokenizer 家族的模型
+# 才可比——这正是实验要展示的边界：Qwen3 三档同族可比，GLM/DeepSeek 跨族不可比）。
+# 产出散点卡：同家族内 ppl 与任务分的相关系数 vs 跨家族的反例。
+# =============================================================================
+registry: "../01_model_inventory/configs/models.yaml"
+selected_bank: "../07_item_quality/data/selected_100.jsonl"
+ppl_corpus_chars: 6000          # 固定语料长度（拼接精选库题面）
+ppl_stride: 256                 # 滑窗步长（token）
+inference:
+  temperature: 0
+  max_tokens: 64                # 选择题短答；数学题走直答
+  enable_thinking: false
+  concurrency: 1
+  request_timeout_s: 300
+  retries: 3
+models:
+  - q06-mlx-4bit
+  - q17-mlx-4bit
+  - q4b-mlx-4bit
+  - glm-mlx-4bit
+  - ds15-mlx-4bit
+  - ds7-mlx-4bit
+outputs:
+  results: "tmp/ppl_task.jsonl"
+  card: "results/eval_09_ppl_card.md"

@@ -1,0 +1,52 @@
+# =============================================================================
+# datasets.yaml — 实验 02：评测题库的来源声明与抽样口径
+#
+# 「题目从哪来、抽多少、怎么保证可复现」全部声明在此。三套公开题库经同一套
+# 归一化 schema（uid / question / choices / answer / answer_type）落成本地 jsonl，
+# 项目 3 的判分器与项目 4 的跑分引擎只认这份 schema，不再各自解析原始数据集。
+#
+# 抽样可复现的关键：seed 钉死 42，抽样用 random.Random(42).sample 取下标再排序——
+# 不依赖 datasets 库的 shuffle 实现（跨版本可能变），同 seed 任何机器抽出的都是同 200 题。
+# =============================================================================
+hf_endpoint: https://hf-mirror.com     # 国内网络常态：huggingface.co 直连不通，走镜像（scripts/load_resources.sh 同款回落）
+seed: 42
+sample_size: 200
+datasets:
+  gsm8k:                               # 小学数学应用题：开放作答，考「算出数值」
+    repo: openai/gsm8k
+    config: main
+    split: test
+    answer_type: numeric               # 答案是数值（原始串含推理过程，"#### 数字"收尾）
+  mmlu:                                # 多学科选择题：考「知识面」
+    repo: cais/mmlu
+    config: all                        # 57 科合并集，test 14042 题
+    split: test
+    answer_type: choice
+  ceval:                               # 中文多科目选择题：考「中文知识面」
+    repo: ceval/ceval-exam
+    config: per_subject                # 无 all 档：逐个科目 config 拉 val 再合并
+    split: val                         # test 不公开答案，val 才带 answer 列（52 科合计 1346 题）
+    answer_type: choice
+    # 科目表显式声明（字母序）：抽样全集 = 52 科全量行，不能从「抽样结果里出现过哪些科目」
+    # 反推——200 条样本可能恰好漏掉小科目，离线复验的全集就会错位（实测踩过：52 科只还原出 51 科）
+    subjects: [accountant, advanced_mathematics, art_studies, basic_medicine, business_administration,
+               chinese_language_and_literature, civil_servant, clinical_medicine, college_chemistry,
+               college_economics, college_physics, college_programming, computer_architecture,
+               computer_network, discrete_mathematics, education_science, electrical_engineer,
+               environmental_impact_assessment_engineer, fire_engineer, high_school_biology,
+               high_school_chemistry, high_school_chinese, high_school_geography, high_school_history,
+               high_school_mathematics, high_school_physics, high_school_politics,
+               ideological_and_moral_cultivation, law, legal_professional, logic, mao_zedong_thought,
+               marxism, metrology_engineer, middle_school_biology, middle_school_chemistry,
+               middle_school_geography, middle_school_history, middle_school_mathematics,
+               middle_school_physics, middle_school_politics, modern_chinese_history,
+               operating_system, physician, plant_protection, probability_and_statistics,
+               professional_tour_guide, sports_science, tax_accountant, teacher_qualification,
+               urban_and_rural_planner, veterinary_medicine]
+audit:                                 # 体检阈值：超了就在数据卡上亮黄牌
+  max_question_chars: 4000             # 超长题：后续塞进 prompt 会挤占上下文
+  max_duplicates: 0                    # 重复题（question 去空白后完全相同）：泄题式膨胀，必须为 0
+outputs:
+  data_dir: "data"                     # 抽样题库落盘处（入库：下游实验直接读，不必重联网）
+  card: "results/eval_02_dataset_card.md"
+  json: "tmp/audit.json"

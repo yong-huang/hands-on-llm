@@ -1,0 +1,224 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "被测对象注册表：16 格矩阵的统一探针",
+    "locale": "zh-CN",
+    "viewBox": [
+      1160,
+      620
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "registry",
+      "type": "frontend",
+      "label": "configs/models.yaml",
+      "sublabel": "被测对象注册表 · 16 格单一事实源",
+      "pos": [
+        60,
+        96
+      ],
+      "size": [
+        280,
+        76
+      ]
+    },
+    {
+      "id": "probe",
+      "type": "backend",
+      "label": "探针口径",
+      "sublabel": "温度 0 · max_tokens 64 · 双问逐字比对",
+      "pos": [
+        60,
+        380
+      ],
+      "size": [
+        280,
+        76
+      ]
+    },
+    {
+      "id": "eng_mlx",
+      "type": "backend",
+      "label": "mlx_lm.server",
+      "sublabel": "端口 8321 · 6 格（bf16 / 4bit）",
+      "pos": [
+        490,
+        64
+      ],
+      "size": [
+        300,
+        76
+      ]
+    },
+    {
+      "id": "eng_llama",
+      "type": "backend",
+      "label": "llama-server",
+      "sublabel": "端口 8322 · 3 格（GGUF q4）",
+      "pos": [
+        490,
+        240
+      ],
+      "size": [
+        300,
+        76
+      ]
+    },
+    {
+      "id": "eng_mv",
+      "type": "backend",
+      "label": "minivll（自研）",
+      "sublabel": "端口 8323 · 5 格，2 格预期 UNSUPPORTED",
+      "pos": [
+        490,
+        416
+      ],
+      "size": [
+        300,
+        76
+      ]
+    },
+    {
+      "id": "json_out",
+      "type": "cloud",
+      "label": "tmp/inventory.json",
+      "sublabel": "逐格结论 · 机器可读",
+      "pos": [
+        900,
+        240
+      ],
+      "size": [
+        230,
+        76
+      ]
+    },
+    {
+      "id": "card",
+      "type": "frontend",
+      "label": "数据卡",
+      "sublabel": "results/eval_01_inventory_card.md",
+      "pos": [
+        900,
+        416
+      ],
+      "size": [
+        230,
+        76
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "被测端点：起一个 → 探一个 → 收一个",
+      "wraps": [
+        "eng_mlx",
+        "eng_llama",
+        "eng_mv"
+      ],
+      "pad": 18
+    }
+  ],
+  "connections": [
+    {
+      "id": "cfg-probe",
+      "from": "registry",
+      "to": "probe",
+      "label": "口径来源",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelAt": [
+        200,
+        186
+      ]
+    },
+    {
+      "id": "probe-mlx",
+      "from": "probe",
+      "to": "eng_mlx",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "probe-llama",
+      "from": "probe",
+      "to": "eng_llama",
+      "label": "温度 0 双问",
+      "fromSide": "right",
+      "toSide": "left",
+      "labelAt": [
+        470,
+        334
+      ]
+    },
+    {
+      "id": "probe-mv",
+      "from": "probe",
+      "to": "eng_mv",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "mlx-json",
+      "from": "eng_mlx",
+      "to": "json_out",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "llama-json",
+      "from": "eng_llama",
+      "to": "json_out",
+      "label": "逐格结论",
+      "fromSide": "right",
+      "toSide": "left",
+      "labelAt": [
+        878,
+        332
+      ]
+    },
+    {
+      "id": "mv-json",
+      "from": "eng_mv",
+      "to": "json_out",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "json-card",
+      "from": "json_out",
+      "to": "card",
+      "label": "渲染",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelAt": [
+        1015,
+        330
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "三档结论",
+      "items": [
+        "READY：服务就绪，且温度 0 双问逐字一致",
+        "UNSUPPORTED：按预期加载即拒（minivll 只映射 Qwen3 dense 架构）",
+        "FAIL：违反预期——该起没起 / 该挂没挂 / 两次输出不一致"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "为什么是「温度 0 双问」",
+      "items": [
+        "贪心解码是机器性质：同一权重两次推理应给同一串字",
+        "逐字一致是全线分数可复现的前提，先验引擎再跑评测",
+        "思考型模型的推理写在 reasoning_content，比对取整条 message"
+      ]
+    }
+  ]
+}

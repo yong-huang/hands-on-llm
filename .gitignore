@@ -24,6 +24,7 @@ finetune/*/tmp/
 finetune/*/outputs/
 infra/*/tmp/
 qa/*/tmp/
+eval/*/tmp/
 *.log
 nohup.out
 

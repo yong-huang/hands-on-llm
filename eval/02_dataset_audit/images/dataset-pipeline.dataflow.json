@@ -1,0 +1,170 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "题库地基：三套公开题库的获取、抽样与体检",
+    "locale": "zh-CN",
+    "viewBox": [
+      880,
+      540
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "来源（镜像）"
+    },
+    {
+      "label": "抽样与归一化"
+    },
+    {
+      "label": "体检"
+    },
+    {
+      "label": "产出"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "mirror",
+      "type": "external",
+      "label": "hf-mirror.com",
+      "sublabel": "GSM8K 1319 · MMLU 14042 · C-Eval 260",
+      "stage": 0,
+      "row": 1,
+      "width": 150
+    },
+    {
+      "id": "fetch",
+      "type": "backend",
+      "label": "拉取",
+      "sublabel": "镜像首连易断 · 重试兜底",
+      "stage": 1,
+      "row": 0,
+      "width": 120
+    },
+    {
+      "id": "sample",
+      "type": "backend",
+      "label": "抽样",
+      "sublabel": "seed 42 · 每库 200 条",
+      "stage": 1,
+      "row": 1,
+      "width": 110
+    },
+    {
+      "id": "normalize",
+      "type": "backend",
+      "label": "归一化",
+      "sublabel": "uid/question/choices/answer 统一 schema",
+      "stage": 1,
+      "row": 2,
+      "width": 150
+    },
+    {
+      "id": "audit",
+      "type": "backend",
+      "label": "体检",
+      "sublabel": "字段 · 答案 · 重复 · 超长",
+      "stage": 2,
+      "row": 1,
+      "width": 132
+    },
+    {
+      "id": "offline",
+      "type": "backend",
+      "label": "离线复验",
+      "sublabel": "HF_HUB_OFFLINE=1 重抽比对",
+      "stage": 2,
+      "row": 2,
+      "width": 130
+    },
+    {
+      "id": "data",
+      "type": "database",
+      "label": "题库 data/*.jsonl",
+      "sublabel": "600 题入库 · 下游共享",
+      "stage": 3,
+      "row": 1,
+      "width": 150
+    },
+    {
+      "id": "card",
+      "type": "external",
+      "label": "体检卡",
+      "sublabel": "results/eval_02_dataset_card.md",
+      "stage": 3,
+      "row": 0,
+      "width": 150
+    }
+  ],
+  "flows": [
+    {
+      "id": "mirror-fetch",
+      "from": "mirror",
+      "to": "fetch",
+      "label": "3 套题库"
+    },
+    {
+      "id": "fetch-sample",
+      "from": "fetch",
+      "to": "sample",
+      "label": "原始行",
+      "labelAt": [
+        315,
+        200
+      ]
+    },
+    {
+      "id": "sample-normalize",
+      "from": "sample",
+      "to": "normalize",
+      "label": "同 seed 钉下标",
+      "labelAt": [
+        315,
+        314
+      ]
+    },
+    {
+      "id": "normalize-audit",
+      "from": "normalize",
+      "to": "audit",
+      "label": "600 条"
+    },
+    {
+      "id": "audit-data",
+      "from": "audit",
+      "to": "data",
+      "label": "全过入库"
+    },
+    {
+      "id": "data-card",
+      "from": "data",
+      "to": "card",
+      "label": "渲染",
+      "fromSide": "top",
+      "toSide": "bottom"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "体检结论（2026-12-08 实测）",
+      "items": [
+        "600 条字段完整率 100%，答案全部合法（choice ∈ A-D，数值含数字）",
+        "重复 0、超长 0（阈值：题干 ≤ 4000 字）",
+        "答案分布只记录不判定：选项偏置留给项目 5 的轮换实验量化"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "离线复验是硬断言",
+      "items": [
+        "HF_HUB_OFFLINE=1 重载缓存，同 seed 重抽样，uid 逐条一致",
+        "题库是一次性成本：断网随时还原同一份 200 题",
+        "hf-mirror 首连易断：datasets 内置 5 次重试 + 脚本外层 3 次"
+      ]
+    }
+  ]
+}

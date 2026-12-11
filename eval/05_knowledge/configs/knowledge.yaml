@@ -1,0 +1,40 @@
+# =============================================================================
+# knowledge.yaml — 实验 05：知识评测与选项偏置的口径声明
+#
+# 三处引用零写死：模型 ← eval/01 注册表、题目 ← eval/02 题库、判分 ← eval/03 判分器。
+# 三个口径回答两个问题：
+#   0-shot 原序 vs 0-shot 轮换  → 选项位置偏置（同一道题换选项顺序，分数掉不掉）
+#   0-shot 原序 vs 5-shot 原序  → few-shot 示例带来的增益
+# 选项轮换：把 A-D 的内容顺序按 seed 42 重排并同步改写标准答案字母——题目内容不变，
+# 只有「正确答案落在哪个字母上」变了。轮换后的 gold 分布必须均匀（各 ≈25%），
+# 这是轮换实现自检的硬断言。
+# =============================================================================
+registry: "../01_model_inventory/configs/models.yaml"
+sample_size: 60                    # 每库抽 60 题（与 eval/02 的 200 题库解耦）
+seed: 42                           # 考题抽样与选项轮换共用（轮换再逐题 +i 错开）
+shots: 5                           # few-shot 口径的示例数
+shots_seed: 43                     # 示例题的抽样种子（与考题种子不同，且断言不与考题重叠）
+datasets:
+  ceval:                           # 中文知识（四选一）
+    path: "../02_dataset_audit/data/ceval.jsonl"
+  mmlu:                            # 英文知识（四选一）
+    path: "../02_dataset_audit/data/mmlu.jsonl"
+inference:
+  temperature: 0
+  max_tokens: 256                # 选择题只需字母；关思考后不会长篇推理
+  enable_thinking: false
+  concurrency: 1                 # 实验 04 实测：并发破坏逐字复现；偏置差阈值 ±5 分经不起漂移
+  request_timeout_s: 300
+  retries: 3
+bias:
+  sensitive_gap: 5.0             # 原序与轮换准确率差 ≥ 5 分 → 标「选项敏感」并留样例
+models:
+  - q06-mlx-4bit
+  - q17-mlx-4bit
+  - q4b-mlx-4bit
+  - glm-mlx-4bit
+  - ds15-mlx-4bit
+  - ds7-mlx-4bit
+outputs:
+  results: "tmp/knowledge_results.jsonl"
+  card: "results/eval_05_knowledge_card.md"

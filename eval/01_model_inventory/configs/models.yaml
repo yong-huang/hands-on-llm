@@ -1,0 +1,50 @@
+# =============================================================================
+# models.yaml — eval 线被测对象注册表（实验 01 建立，全线后续实验共用）
+#
+# 「评测谁」必须先于「怎么评」。这里声明评测线的被测矩阵：6 个模型家族实例
+# （Qwen3 三档 / GLM-4-9B / DeepSeek 蒸馏两档）× 3 种运行时（mlx_lm.server /
+# llama-server / minivll），按成对覆盖裁剪成 16 格：权重×引擎的组合至少出现一次，
+# 0.6B 小杯铺满全交叉。后续实验（跑分 / judge / 排行榜 / 回归）一律引用本表，
+# 不再各自写死模型路径。
+#
+# 每格字段：
+#   id        格子唯一名（数据卡与 jsonl 结果里引用它）
+#   family    模型家族（同家族共享 tokenizer 与架构）
+#   engine    mlx | llama | minivll
+#   precision 精度档（bf16 / 4bit / q4 …；minivll 的 int8/int4 由启动参数现场量化）
+#   path      权重路径（gguf 指到具体文件）
+#   expect    ok = 预期可用；unsupported = 预期加载阶段失败（minivll 只映射了
+#             Qwen3 dense 架构，GLM-4 与 Qwen2 系都不在算子映射表里——
+#             「失败方式符合预期」本身也是注册表要验的断言）
+#   note      这格为什么在矩阵里
+# =============================================================================
+ports: {mlx: 8321, llama: 8322, minivll: 8323}   # eval 线专用端口段（qa 线用 809x，避免串台）
+probe:                                            # 探针口径：全线「确定性」的统一定义
+  prompt: "用一句话解释什么是 KV cache。"
+  max_tokens: 64
+  temperature: 0          # 温度 0 = 贪心解码，是逐字对比的前提
+  ready_timeout_s: {mlx: 240, llama: 240, minivll: 300}
+cells:
+  # ---- Qwen3-0.6B：3 引擎全交叉（本线的锚点小杯：最快，调试口径全靠它）----
+  - {id: q06-mlx-bf16,   family: Qwen3,   engine: mlx,     precision: bf16, path: "~/models/Qwen3-0.6B",            expect: ok, note: bf16 全精度锚点，4bit/量化格的对照基准}
+  - {id: q06-mlx-4bit,   family: Qwen3,   engine: mlx,     precision: 4bit, path: "~/models/mlx/Qwen3-0.6B-4bit",   expect: ok, note: 评测线主力档：4bit 是速度/内存甜点}
+  - {id: q06-llama-q4,   family: Qwen3,   engine: llama,   precision: q4,   path: "~/models/gguf/Qwen3-0.6B-GGUF/Qwen3-0.6B-Q4_K_M.gguf", expect: ok, note: GGUF Q4_K_M：llama.cpp 生态的对应档}
+  - {id: q06-mv-bf16,    family: Qwen3,   engine: minivll, precision: bf16, path: "~/models/Qwen3-0.6B",            expect: ok, note: 自研引擎 bf16：engine 线产物的评测入口}
+  - {id: q06-mv-int8,    family: Qwen3,   engine: minivll, precision: int8, path: "~/models/Qwen3-0.6B",            expect: ok, note: 自研 weight-only int8（启动时现场量化导出）}
+  - {id: q06-mv-int4,    family: Qwen3,   engine: minivll, precision: int4, path: "~/models/Qwen3-0.6B",            expect: ok, note: 自研 weight-only int4}
+  # ---- Qwen3-1.7B / 4B：主力尺寸，mlx 4bit + llama q4 + minivll bf16 ----
+  - {id: q17-mlx-4bit,   family: Qwen3,   engine: mlx,     precision: 4bit, path: "~/models/mlx/Qwen3-1.7B-4bit",   expect: ok, note: 中杯：judge 的 fallback 候选}
+  - {id: q4b-mlx-4bit,   family: Qwen3,   engine: mlx,     precision: 4bit, path: "~/models/mlx/Qwen3-4B-Instruct-2507-4bit", expect: ok, note: 大杯主力：推理线/评测线的对照组模型}
+  - {id: q4b-llama-q4,   family: Qwen3,   engine: llama,   precision: q4,   path: "~/models/gguf/Qwen3-4B-Instruct-2507-GGUF/Qwen3-4B-Instruct-2507-Q4_K_M.gguf", expect: ok, note: 大杯 GGUF 档：长上下文实验用（llama ctx 可拉满）}
+  - {id: q4b-mv-bf16,    family: Qwen3,   engine: minivll, precision: bf16, path: "~/models/Qwen3-4B-Instruct-2507", expect: ok, note: 大杯 × 自研引擎：加载最慢的一格，验证注册表覆盖到它}
+  # ---- GLM-4-9B：mlx 4bit 可用；minivll 预期 UNSUPPORTED（架构不在映射表）----
+  - {id: glm-mlx-4bit,   family: GLM-4,   engine: mlx,     precision: 4bit, path: "~/models/mlx/GLM-4-9B-0414-4bit", expect: ok, note: 本机最大的本地模型：judge 的首选}
+  - {id: glm-mv-4bit,    family: GLM-4,   engine: minivll, precision: 4bit, path: "~/models/mlx/GLM-4-9B-0414-4bit", expect: unsupported, note: minivll 未映射 GLM 架构：应在加载阶段报错，不能带病运行}
+  # ---- DeepSeek-R1-Distill：mlx 4bit 两杯 + llama 7B；minivll 预期 UNSUPPORTED（Qwen2 架构）----
+  - {id: ds15-mlx-4bit,  family: DeepSeek, engine: mlx,    precision: 4bit, path: "~/models/mlx/DeepSeek-R1-Distill-Qwen-1.5B-4bit", expect: ok, note: 推理型小杯（带 <think>）：评测判分要会处理思考段}
+  - {id: ds15-mv-4bit,   family: DeepSeek, engine: minivll, precision: 4bit, path: "~/models/mlx/DeepSeek-R1-Distill-Qwen-1.5B-4bit", expect: unsupported, note: Qwen2 架构不在 minivll 映射表：预期加载即拒}
+  - {id: ds7-mlx-4bit,   family: DeepSeek, engine: mlx,    precision: 4bit, path: "~/models/mlx/DeepSeek-R1-Distill-Qwen-7B-4bit",  expect: ok, note: 推理型大杯}
+  - {id: ds7-llama-q4,   family: DeepSeek, engine: llama,  precision: q4,   path: "~/models/gguf/DeepSeek-R1-Distill-Qwen-7B-GGUF/DeepSeek-R1-Distill-Qwen-7B-Q4_K_M.gguf", expect: ok, note: 推理型大杯的 GGUF 档}
+outputs:
+  card: "results/eval_01_inventory_card.md"    # 相对仓库根；由主脚本解析
+  json: "tmp/inventory.json"                   # 机器可读结果，后续实验（回归/排行榜）直接吃

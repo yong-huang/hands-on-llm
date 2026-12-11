@@ -1,0 +1,28 @@
+# =============================================================================
+# math.yaml — 实验 06：数学推理三口径（直答 / CoT / CoT+self-consistency）
+#
+# 判分沿用 eval/03 的归一化 EM；题库取 eval/02 的 GSM8K 100 题（seed 42）。
+# self-consistency 的采样温度是 0.7——投票的多样性正来自采样随机性，这是该口径的
+# 定义的一部分（与全线「温度 0 确定性」口径不同，数据卡会显式标注）。
+# =============================================================================
+registry: "../01_model_inventory/configs/models.yaml"
+dataset:
+  path: "../02_dataset_audit/data/gsm8k.jsonl"
+  sample_size: 100
+  seed: 42
+inference:
+  temperature_direct: 0        # 直答：贪心
+  temperature_cot: 0           # CoT：贪心（单条推理路径）
+  temperature_sc: 0.7          # self-consistency：采样才有路径多样性，T=0 是口径定义的一部分
+  max_tokens: 512
+  enable_thinking: false
+  sc_samples: 5                # CoT 采样条数（多数投票）
+  request_timeout_s: 300
+  retries: 3
+models:
+  - q06-mlx-4bit
+  - q17-mlx-4bit
+  - q4b-mlx-4bit
+outputs:
+  results: "tmp/math_results.jsonl"
+  card: "results/eval_06_math_card.md"

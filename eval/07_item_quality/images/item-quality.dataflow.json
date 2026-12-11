@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "题目精选：从逐题判定到 100 题精选库",
+    "locale": "zh-CN",
+    "viewBox": [
+      920,
+      540
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "输入"
+    },
+    {
+      "label": "指标"
+    },
+    {
+      "label": "筛选"
+    },
+    {
+      "label": "产出"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "obs",
+      "type": "database",
+      "label": "eval/05 逐题判定",
+      "sublabel": "6 模型 × 120 题 × 1 观测",
+      "stage": 0,
+      "row": 1,
+      "width": 150
+    },
+    {
+      "id": "agg",
+      "type": "backend",
+      "label": "聚合观测",
+      "sublabel": "每题每模型取均值",
+      "stage": 1,
+      "row": 1,
+      "width": 130
+    },
+    {
+      "id": "metrics",
+      "type": "backend",
+      "label": "难度 + 区分度",
+      "sublabel": "p = 观测均值 · D = 组间差",
+      "stage": 2,
+      "row": 1,
+      "width": 140
+    },
+    {
+      "id": "reject",
+      "type": "backend",
+      "label": "规则淘汰",
+      "sublabel": "全员对/全错/区分度不足/超长",
+      "stage": 2,
+      "row": 0,
+      "width": 140
+    },
+    {
+      "id": "select",
+      "type": "backend",
+      "label": "分层精选",
+      "sublabel": "易/中/难配额 · 含淘汰池补齐（fill）",
+      "stage": 2,
+      "row": 2,
+      "width": 140
+    },
+    {
+      "id": "sel",
+      "type": "database",
+      "label": "精选库 100 题",
+      "sublabel": "selected_100.jsonl · 带质量元数据",
+      "stage": 3,
+      "row": 1,
+      "width": 140
+    },
+    {
+      "id": "rej",
+      "type": "database",
+      "label": "淘汰档案",
+      "sublabel": "rejected.jsonl · 逐条带原因",
+      "stage": 3,
+      "row": 0,
+      "width": 140
+    },
+    {
+      "id": "card",
+      "type": "external",
+      "label": "数据卡",
+      "sublabel": "results/eval_07_item_quality_card.md",
+      "stage": 3,
+      "row": 2,
+      "width": 140
+    }
+  ],
+  "flows": [
+    {
+      "id": "obs-agg",
+      "from": "obs",
+      "to": "agg",
+      "label": "逐题判定"
+    },
+    {
+      "id": "agg-metrics",
+      "from": "agg",
+      "to": "metrics",
+      "label": "p 与 D"
+    },
+    {
+      "id": "metrics-select",
+      "from": "metrics",
+      "to": "select",
+      "label": "合格题",
+      "labelAt": [
+        560,
+        345
+      ]
+    },
+    {
+      "id": "metrics-reject",
+      "from": "metrics",
+      "to": "reject",
+      "label": "不合格题"
+    },
+    {
+      "id": "select-sel",
+      "from": "select",
+      "to": "sel",
+      "label": "100 题"
+    },
+    {
+      "id": "reject-rej",
+      "from": "reject",
+      "to": "rej",
+      "label": "56 条带原因"
+    },
+    {
+      "id": "sel-card",
+      "from": "sel",
+      "to": "card",
+      "label": "汇总",
+      "labelAt": [
+        745,
+        345
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "两条质量坐标",
+      "items": [
+        "难度 p = 观测正确率均值：越小越难",
+        "区分度 D = 高能力组均值 − 低能力组均值：越大越能分出强弱",
+        "全员对/全员错的题测不出差异，按规则淘汰但档案可追溯"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "补齐不隐瞒",
+      "items": [
+        "严格入选 64 题 + 淘汰池补齐 36 题（带 fill 标记与原因）",
+        "easy 档候选为 0：6 模型观测下难度离散化，提高观测次数是正解",
+        "fill 标记是下游实验（19/22）分层处理的接口"
+      ]
+    }
+  ]
+}

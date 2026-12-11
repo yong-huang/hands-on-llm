@@ -1,0 +1,171 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "跑分引擎骨架：三件前置的接线点",
+    "locale": "zh-CN",
+    "viewBox": [
+      880,
+      540
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "前置声明（01-03 产物）"
+    },
+    {
+      "label": "引擎"
+    },
+    {
+      "label": "验收"
+    },
+    {
+      "label": "产出"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "reg",
+      "type": "external",
+      "label": "eval/01 注册表",
+      "sublabel": "Qwen3 三档模型矩阵",
+      "stage": 0,
+      "row": 0,
+      "width": 140
+    },
+    {
+      "id": "bank",
+      "type": "database",
+      "label": "eval/02 题库",
+      "sublabel": "GSM8K 200 条抽 50（seed 42）",
+      "stage": 0,
+      "row": 1,
+      "width": 140
+    },
+    {
+      "id": "graders",
+      "type": "external",
+      "label": "eval/03 判分器",
+      "sublabel": "四档判定 · 83 用例背书",
+      "stage": 0,
+      "row": 2,
+      "width": 140
+    },
+    {
+      "id": "engine",
+      "type": "backend",
+      "label": "run_engine.py",
+      "sublabel": "并发推理 · 断点续跑",
+      "stage": 1,
+      "row": 1,
+      "width": 130
+    },
+    {
+      "id": "verify",
+      "type": "backend",
+      "label": "确定性复验",
+      "sublabel": "重跑对照文件逐条比对",
+      "stage": 2,
+      "row": 0,
+      "width": 130
+    },
+    {
+      "id": "detail",
+      "type": "database",
+      "label": "run_results.jsonl",
+      "sublabel": "逐条判定 + 全文输出",
+      "stage": 2,
+      "row": 1,
+      "width": 140
+    },
+    {
+      "id": "resume",
+      "type": "backend",
+      "label": "续跑演示",
+      "sublabel": "删 20 条 → 补齐 → 逐字一致",
+      "stage": 2,
+      "row": 2,
+      "width": 130
+    },
+    {
+      "id": "card",
+      "type": "external",
+      "label": "首跑分卡",
+      "sublabel": "results/eval_04_first_run_card.md",
+      "stage": 3,
+      "row": 1,
+      "width": 140
+    }
+  ],
+  "flows": [
+    {
+      "id": "reg-engine",
+      "from": "reg",
+      "to": "engine",
+      "label": "3 模型"
+    },
+    {
+      "id": "bank-engine",
+      "from": "bank",
+      "to": "engine",
+      "label": "50 题",
+      "labelDy": 13
+    },
+    {
+      "id": "graders-engine",
+      "from": "graders",
+      "to": "engine",
+      "label": "判分"
+    },
+    {
+      "id": "engine-detail",
+      "from": "engine",
+      "to": "detail",
+      "label": "逐行追加"
+    },
+    {
+      "id": "detail-verify",
+      "from": "detail",
+      "to": "verify",
+      "label": "对照重跑"
+    },
+    {
+      "id": "detail-resume",
+      "from": "detail",
+      "to": "resume",
+      "label": "删 20 补齐",
+      "labelAt": [
+        530,
+        314
+      ]
+    },
+    {
+      "id": "detail-card",
+      "from": "detail",
+      "to": "card",
+      "label": "汇总"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "首跑口径",
+      "items": [
+        "GSM8K 50 题（seed 42 钉下标，不取头部避免偏科）",
+        "温度 0 + 关思考 + 并发 4：实验 01 已验温度 0 双问逐字一致",
+        "三处引用全部来自 01-03 产物，引擎零写死路径"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "引擎合格线",
+      "items": [
+        "确定性复验：同配置重跑，判定/抽取/原文逐题一致",
+        "续跑演示：删 20 条再补齐，补回与删除前逐字一致",
+        "NO_ANSWER 单独盯：模型答了但判分器抽不出，是尺子的问题"
+      ]
+    }
+  ]
+}

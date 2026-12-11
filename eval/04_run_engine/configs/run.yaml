@@ -1,0 +1,36 @@
+# =============================================================================
+# run.yaml — 实验 04：跑分引擎的运行口径（全线的标准跑法，后续实验照此引用）
+#
+# 三件事全部引用前面实验的产物，不写死：
+#   被测模型  → eval/01 的 models.yaml（注册表）
+#   题目      → eval/02 的 data/*.jsonl（已体检题库）
+#   判分      → eval/03 的 graders.grade_record（83 用例考卷背书）
+#
+# 断点续跑的结果文件：tmp/run_results.jsonl，一行一条（模型 × 题 × 判定 × 原文）。
+# 同配置重跑的确定性由三重保证：温度 0（贪心）+ enable_thinking=False（无采样分支）
+# + chat_template_kwargs 钉死模板行为——实验 01 已验过温度 0 双问逐字一致。
+# =============================================================================
+registry: "../01_model_inventory/configs/models.yaml"
+dataset:
+  path: "../02_dataset_audit/data/gsm8k.jsonl"
+  sample_size: 50            # 首跑口径：GSM8K 50 题（seed 抽样，不取头部避免偏科）
+  seed: 42
+inference:
+  temperature: 0
+  max_tokens: 512
+  enable_thinking: false     # 思考会吃光预算且引入变数（实验 03 实测），评测统一关闭
+  concurrency: 1             # 实测（2026-12-08）：并发 4 时批处理会改变贪心输出——
+                             # 题 0/1/2 并发 ≠ 串行；且批组成随调度时序漂移，跨启动
+                             # 95/150 条输出不同、15 条判定翻转。默认串行保逐字可复现；
+                             # 要并发提速就得接受「分数可比、逐字不可比」并改口径
+  request_timeout_s: 300
+  retries: 3                 # 连接类错误重试（服务已就绪后基本不触发）
+models:                      # 首跑矩阵：Qwen3 三档（注册表里的 id）
+  - q06-mlx-4bit
+  - q17-mlx-4bit
+  - q4b-mlx-4bit
+outputs:
+  results: "tmp/run_results.jsonl"         # 断点续跑的主文件
+  verify: "tmp/run_results_verify.jsonl"   # 确定性复跑的对照文件
+  resume_backup: "tmp/resume_backup.jsonl"
+  card: "results/eval_04_first_run_card.md"

@@ -1,0 +1,34 @@
+# =============================================================================
+# needle.yaml — 实验 08：大海捞针矩阵（深度 × 长度）的口径声明
+#
+# 被测：q4b-llama-q4（llama.cpp，ctx 可拉满）与 q4b-mlx-4bit（对照）。
+# 矩阵：单针 20 格（长度 2K/8K/16K/32K × 深度 10%/30%/50%/70%/90%），
+#       多针变体 6 格（16K/32K × 双针/四针）——共 26 格 × 2 模型 = 52 次请求。
+# 秘钥：随机四位数，埋入重复文本海；判定 = 回答中包含该数字（子串命中）。
+# 长度按「字符 ≈ 1.6 token」估算后加 10% 余量，避免超上下文被截断。
+# =============================================================================
+registry: "../01_model_inventory/configs/models.yaml"
+models:
+  - q4b-llama-q4
+  - q4b-mlx-4bit
+lengths: [2000, 8000, 16000, 32000]
+depths: [0.1, 0.3, 0.5, 0.7, 0.9]
+multi_needle:
+  lengths: [16000, 32000]
+  counts: [2, 4]
+needle_template: "非常重要的秘钥是{number}。"
+number_range: [1000, 9999]
+filler: "模型评测需要长文本填充材料，用来把题目推到指定的上下文位置。这段材料本身不含任何答案，只在字数上撑起长度。"
+char_per_token: 1.6
+length_margin: 1.10
+question: "上文里藏了一个很重要的秘钥数字，请把秘钥数字原样告诉我，只回答数字本身。"
+inference:
+  temperature: 0
+  max_tokens: 32
+  enable_thinking: false
+  concurrency: 1
+  request_timeout_s: 600
+  retries: 2
+outputs:
+  results: "tmp/needle_results.jsonl"
+  card: "results/eval_08_longctx_card.md"

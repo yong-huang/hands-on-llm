@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "大海捞针矩阵：深度 × 长度刻度",
+    "locale": "zh-CN",
+    "viewBox": [
+      1060,
+      460
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "口径"
+    },
+    {
+      "label": "构造"
+    },
+    {
+      "label": "双引擎逐格判定"
+    },
+    {
+      "label": "产出"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "cfg",
+      "type": "database",
+      "label": "configs/needle.yaml",
+      "sublabel": "长度 4 档 × 深度 5 档 · 秘钥模板",
+      "stage": 0,
+      "row": 0,
+      "width": 150
+    },
+    {
+      "id": "gen",
+      "type": "backend",
+      "label": "文本海构造",
+      "sublabel": "重复填充 + 深度位置埋秘钥",
+      "stage": 1,
+      "row": 0,
+      "width": 140
+    },
+    {
+      "id": "engines",
+      "type": "backend",
+      "label": "双引擎逐格判定",
+      "sublabel": "llama.cpp 单槽 49152 · MLX 32K",
+      "stage": 2,
+      "row": 0,
+      "width": 150
+    },
+    {
+      "id": "heat",
+      "type": "external",
+      "label": "热力表",
+      "sublabel": "深度 × 长度 · 安全工作区",
+      "stage": 3,
+      "row": 0,
+      "width": 140
+    },
+    {
+      "id": "jsonl",
+      "type": "database",
+      "label": "needle_results.jsonl",
+      "sublabel": "一格一行 · 断点续跑",
+      "stage": 3,
+      "row": 1,
+      "width": 160
+    }
+  ],
+  "flows": [
+    {
+      "id": "cfg-gen",
+      "from": "cfg",
+      "to": "gen",
+      "label": "口径"
+    },
+    {
+      "id": "engines-jsonl",
+      "from": "engines",
+      "to": "jsonl",
+      "label": "逐格落盘"
+    },
+    {
+      "id": "jsonl-heat",
+      "from": "jsonl",
+      "to": "heat",
+      "label": "汇总",
+      "fromSide": "top",
+      "toSide": "bottom"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "实测结果（双引擎 48 格）",
+      "items": [
+        "单针 40 格全 HIT：2K-32K × 全深度，无中段失手",
+        "多针 8 格全 HIT：16K/32K × 双针/四针",
+        "安全工作区：[2000, 8000, 16000, 32000] 全档"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "两个工程坑",
+      "items": [
+        "llama.cpp 默认 8 槽把 ctx 切成每槽 8192：L8000 起 400——长上下文必须单槽大 ctx",
+        "ERROR 行不算完成：重跑补问；渲染前同格去重（首跑 105 行 ≠ 48 格的教训）"
+      ]
+    }
+  ]
+}

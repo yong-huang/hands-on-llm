@@ -1,0 +1,34 @@
+# =============================================================================
+# judge.yaml — 实验 10：LLM-as-judge 骨架的口径声明
+#
+# judge = GLM-4-9B-0414-4bit（本机最大的本地模型），被测 = 精选题库 100 题上的
+# 4 模型答卷（Qwen3 三档 × 每题 1 条）。rubric 4 维 × 1-5 分，JSON 输出。
+# =============================================================================
+registry: "../01_model_inventory/configs/models.yaml"
+judge_model: glm-mlx-4bit
+judge_port: 8321
+selected_bank: "../07_item_quality/data/selected_100.jsonl"
+candidates:
+  - q06-mlx-4bit
+  - q17-mlx-4bit
+  - q4b-mlx-4bit
+  - ds15-mlx-4bit
+sample_per_candidate: 20        # 每候选抽 20 题 → 4 × 20 = 80 条答卷
+sample_seed: 42
+rubric_dimensions:
+  - relevance                   # 相关性
+  - accuracy                    # 准确性
+  - completeness                # 完整性
+  - clarity                     # 清晰度
+rubric_scale: "1-5"
+inference:
+  temperature: 0
+  max_tokens_judge: 512
+  max_tokens_answer: 256
+  enable_thinking: false
+  concurrency: 1
+  request_timeout_s: 300
+  retries: 3
+outputs:
+  results: "tmp/judge_results.jsonl"
+  card: "results/eval_10_judge_card.md"

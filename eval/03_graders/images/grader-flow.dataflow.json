@@ -1,0 +1,208 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "判分器：模型输出的文本 → 结构化判定",
+    "locale": "zh-CN",
+    "viewBox": [
+      880,
+      540
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "输入"
+    },
+    {
+      "label": "抽取层"
+    },
+    {
+      "label": "判定与复核"
+    },
+    {
+      "label": "产出"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "raw",
+      "type": "external",
+      "label": "模型原始输出",
+      "sublabel": "温度 0 · 30 条真实样本",
+      "stage": 0,
+      "row": 1,
+      "width": 140
+    },
+    {
+      "id": "choice",
+      "type": "backend",
+      "label": "选择题抽取",
+      "sublabel": "答案是X / (B) / 裸字母行",
+      "stage": 1,
+      "row": 0,
+      "width": 130
+    },
+    {
+      "id": "math",
+      "type": "backend",
+      "label": "数学归一化",
+      "sublabel": "#### / 千分位 / 单位 / 分数",
+      "stage": 1,
+      "row": 1,
+      "width": 130
+    },
+    {
+      "id": "refusal",
+      "type": "backend",
+      "label": "拒答识别",
+      "sublabel": "抱歉 / 无法 / 信息不足",
+      "stage": 1,
+      "row": 2,
+      "width": 120
+    },
+    {
+      "id": "pytest",
+      "type": "external",
+      "label": "单元测试",
+      "sublabel": "83 用例：变体 + 反例防误伤",
+      "stage": 2,
+      "row": 0,
+      "width": 130
+    },
+    {
+      "id": "grade",
+      "type": "backend",
+      "label": "统一判定",
+      "sublabel": "CORRECT / WRONG / NO_ANSWER / REFUSED",
+      "stage": 2,
+      "row": 1,
+      "width": 150
+    },
+    {
+      "id": "review",
+      "type": "backend",
+      "label": "逐条复核",
+      "sublabel": "30 条抽检 ≥ 28/30",
+      "stage": 3,
+      "row": 1,
+      "width": 120
+    },
+    {
+      "id": "detail",
+      "type": "database",
+      "label": "判分明细",
+      "sublabel": "tmp/spot_check.json",
+      "stage": 3,
+      "row": 0,
+      "width": 130
+    },
+    {
+      "id": "card",
+      "type": "external",
+      "label": "数据卡",
+      "sublabel": "results/eval_03_graders_card.md",
+      "stage": 3,
+      "row": 2,
+      "width": 140
+    }
+  ],
+  "flows": [
+    {
+      "id": "raw-choice",
+      "from": "raw",
+      "to": "choice",
+      "label": "choice 题"
+    },
+    {
+      "id": "raw-math",
+      "from": "raw",
+      "to": "math",
+      "label": "numeric 题",
+      "labelDy": 13
+    },
+    {
+      "id": "raw-refusal",
+      "from": "raw",
+      "to": "refusal",
+      "label": "意图检测",
+      "labelDy": 13
+    },
+    {
+      "id": "choice-grade",
+      "from": "choice",
+      "to": "grade",
+      "label": "字母"
+    },
+    {
+      "id": "math-grade",
+      "from": "math",
+      "to": "grade",
+      "label": "数值",
+      "labelDy": 13
+    },
+    {
+      "id": "refusal-grade",
+      "from": "refusal",
+      "to": "grade",
+      "label": "拒答标记"
+    },
+    {
+      "id": "pytest-grade",
+      "from": "pytest",
+      "to": "grade",
+      "label": "考卷",
+      "labelAt": [
+        530,
+        200
+      ]
+    },
+    {
+      "id": "grade-detail",
+      "from": "grade",
+      "to": "detail",
+      "label": "判定"
+    },
+    {
+      "id": "detail-review",
+      "from": "detail",
+      "to": "review",
+      "label": "抽检",
+      "labelAt": [
+        745,
+        200
+      ]
+    },
+    {
+      "id": "review-card",
+      "from": "review",
+      "to": "card",
+      "label": "复核后出卡",
+      "labelAt": [
+        745,
+        314
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "抽取层的三条纪律",
+      "items": [
+        "强模式（答案是X）优先取最后一处，弱模式（括号/裸字母行）兜底",
+        "复述选项（「A 说……B 说……」）不该触发抽取：裸字母必须独立成行",
+        "抽不出就 NO_ANSWER，不瞎猜——判分器错判比模型错答更伤评测"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "两段独立验收",
+      "items": [
+        "第一段：83 个单元用例全绿（含拒答、空输出、反例防误伤）",
+        "第二段：30 条真实输出判分后逐条复核，一致率 ≥ 28/30",
+        "NO_ANSWER 单独盯：模型答了但尺子抽不出，是尺子的问题"
+      ]
+    }
+  ]
+}
